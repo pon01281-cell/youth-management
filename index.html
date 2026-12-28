@@ -825,6 +825,40 @@ nav.sidenav button{justify-content:flex-start!important}
   #page-report .rpt-page-break{page-break-before:auto;break-before:auto}
 }
 
+
+/* ---------- 심방 관리 월별 캘린더 ---------- */
+.vcal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.vcal-nav{display:flex;align-items:center;gap:6px}
+.vcal-title{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-0.02em;min-width:110px;text-align:center}
+.vcal-legend{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--ink-3);font-weight:600}
+.vcal-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.vcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.vcal-dow{text-align:center;font-size:12px;font-weight:700;color:var(--ink-3);padding:6px 0}
+.vcal-dow.sun{color:var(--red)}
+.vcal-dow.sat{color:var(--blue)}
+.vcal-cell{min-height:76px;background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:6px 6px 5px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:border-color .15s,background .15s,transform .1s;font-family:inherit;vertical-align:top;min-width:0}
+.vcal-cell:hover{border-color:var(--blue);background:#f5f9ff}
+.vcal-cell:active{transform:scale(0.98)}
+.vcal-cell.other{opacity:.38;background:var(--bg)}
+.vcal-cell.today{border-color:var(--blue);background:#f0f6ff}
+.vcal-cell.sel{border:2px solid var(--blue);background:#eff6ff}
+.vcal-d{font-size:12.5px;font-weight:700;color:var(--ink-2);line-height:1.2}
+.vcal-d.sun{color:var(--red)}
+.vcal-d.sat{color:var(--blue)}
+.vcal-cell.today .vcal-d{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:#fff;width:22px;height:22px;border-radius:50%;font-size:11.5px}
+.vcal-chip{display:block;width:100%;font-size:10.5px;font-weight:700;line-height:1.25;padding:2px 5px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.vcal-chip.done{background:var(--blue-soft);color:var(--blue-text)}
+.vcal-chip.plan{background:#e6f7f1;color:#087f5b}
+.vcal-more{font-size:10px;font-weight:700;color:var(--ink-3);padding-left:2px}
+.vcal-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:12px}
+.vcal-seg button{border:0;background:transparent;padding:9px 10px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--ink-3);cursor:pointer}
+.vcal-seg button.on{background:#fff;color:var(--blue-text);box-shadow:0 2px 6px rgba(0,0,0,.07)}
+@media(max-width:640px){
+  .vcal-grid{gap:4px}
+  .vcal-cell{min-height:60px;padding:4px 3px;border-radius:9px}
+  .vcal-chip{font-size:9.5px;padding:1px 3px}
+}
+
 </style>
 </head>
 <body>
@@ -2050,19 +2084,147 @@ async function savePosterImage(){
 
 /* ---------- 6. 심방 관리 ---------- */
 let visitFilter='';
-function prefillVisit(name){visitFilter=name;renderVisits();const s=$('visitName');if(s)s.value=name}
+let visitCalMonth=thisMonth();
+let visitSelDate=todayStr();
+function shiftMonthStr(ym,delta){
+  const [y,m]=ym.split('-').map(Number);
+  const d=new Date(y,m-1+delta,1);
+  return d.getFullYear()+'-'+p2(d.getMonth()+1);
+}
+function prefillVisit(name){
+  visitFilter=name;renderVisits();
+  const s=$('visitName');if(s)s.value=name;
+}
+function openVisitModal(dateStr){
+  visitSelDate=dateStr;
+  const existing=(store.visits||[]).filter(v=>v.date===dateStr||v.next===dateStr);
+  let mode='plan';
+  const bg=document.createElement('div');
+  bg.className='modal-bg';
+  bg.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px';
+  const box=document.createElement('div');
+  box.style.cssText='background:#fff;border-radius:20px;width:100%;max-width:440px;max-height:88vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.22)';
+  const draw=()=>{
+    box.innerHTML=`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h3 style="margin:0;font-size:18px">${esc(dateStr)} 심방</h3>
+        <button type="button" class="small" id="vmClose">닫기</button>
+      </div>
+      ${existing.length?`<div style="margin-bottom:14px;padding:10px 12px;background:var(--bg);border-radius:12px">
+        <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:6px">이 날 심방 내역 (${existing.length}건)</div>
+        ${existing.map(v=>`<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:13px">
+          <div><b>${esc(v.name)}</b> <span class="badge ${v.next===dateStr||v.status==='plan'?'teal':'blue'}" style="font-size:10px;padding:1px 6px">${v.next===dateStr?'다음예정':v.status==='plan'?'예정':'완료'}</span><div style="color:var(--ink-2);margin-top:2px;white-space:pre-line">${esc(v.content)}</div></div>
+          <button type="button" class="small danger" data-vmdel="${v.id}">삭제</button>
+        </div>`).join('')}
+      </div>`:''}
+      <div class="vcal-seg">
+        <button type="button" class="${mode==='plan'?'on':''}" data-vmode="plan">심방 예정 잡기</button>
+        <button type="button" class="${mode==='done'?'on':''}" data-vmode="done">심방 기록하기</button>
+      </div>
+      <div class="grid two">
+        <label class="f">대상자<select id="vmName">${ALL_NAMES.map(n=>`<option ${n===visitFilter?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+        <label class="f">날짜<input type="date" id="vmDate" value="${esc(dateStr)}"></label>
+      </div>
+      <label class="f">내용 / 메모<textarea id="vmContent" placeholder="${mode==='plan'?'장소, 동행자, 참고사항 (비워도 저장돼요)':'심방 내용, 기도제목 등'}" style="min-height:86px"></textarea></label>
+      <label class="f">다음 심방일 (선택)<input type="date" id="vmNext"></label>
+      <div class="row" style="justify-content:flex-end;margin-top:8px">
+        <button type="button" id="vmCancel">취소</button>
+        <button type="button" class="primary" id="vmSave">${mode==='plan'?'일정 저장':'기록 저장'}</button>
+      </div>`;
+    box.querySelector('#vmClose').onclick=box.querySelector('#vmCancel').onclick=()=>bg.remove();
+    box.querySelectorAll('[data-vmode]').forEach(b=>b.onclick=()=>{mode=b.dataset.vmode;draw()});
+    box.querySelectorAll('[data-vmdel]').forEach(b=>b.onclick=async()=>{
+      if(!(await askConfirm('이 심방 항목을 삭제할까요?')))return;
+      store.visits=store.visits.filter(v=>v.id!==b.dataset.vmdel);
+      await kvSave('visits');bg.remove();renderVisits();toast('삭제했어요.');
+    });
+    box.querySelector('#vmSave').onclick=async()=>{
+      const name=box.querySelector('#vmName').value;
+      const date=box.querySelector('#vmDate').value;
+      const raw=box.querySelector('#vmContent').value.trim();
+      const next=box.querySelector('#vmNext').value;
+      if(!date){toast('날짜를 선택해 주세요.');return}
+      const content=raw||(mode==='plan'?'심방 예정':'심방 완료');
+      store.visits.push({id:uid(),name,date,content,next,status:mode});
+      const ok=await kvSave('visits');
+      visitCalMonth=date.slice(0,7);
+      visitSelDate=date;
+      bg.remove();renderVisits();
+      toast(ok?(mode==='plan'?'심방 일정을 저장했어요.':'심방 기록을 저장했어요.'):'이 기기에만 저장됐어요.');
+    };
+  };
+  bg.onclick=e=>{if(e.target===bg)bg.remove()};
+  bg.append(box);document.body.append(bg);draw();
+}
 function renderVisits(){
   const care=careList(thisMonth(),8);
   const names=visitFilter?store.visits.filter(v=>v.name===visitFilter):store.visits;
   const list=[...names].sort((a,b)=>b.date.localeCompare(a.date));
+  const [cy,cm]=visitCalMonth.split('-').map(Number);
+  const firstDow=new Date(cy,cm-1,1).getDay();
+  const lastDay=new Date(cy,cm,0).getDate();
+  const prevLast=new Date(cy,cm-1,0).getDate();
+  const today=todayStr();
+  const dayItems={};
+  const pushDay=(d,obj)=>{if(!d)return;(dayItems[d]=dayItems[d]||[]).push(obj)};
+  (store.visits||[]).forEach(v=>{
+    pushDay(v.date,{name:v.name,type:v.status==='plan'?'plan':'done'});
+    if(v.next)pushDay(v.next,{name:'예정·'+v.name,type:'plan'});
+  });
+  let cells='';
+  for(let i=firstDow-1;i>=0;i--){
+    const d=prevLast-i;
+    const pm=shiftMonthStr(visitCalMonth,-1);
+    const ds=pm+'-'+p2(d);
+    cells+=`<button type="button" class="vcal-cell other" data-vdate="${ds}"><span class="vcal-d">${d}</span></button>`;
+  }
+  for(let d=1;d<=lastDay;d++){
+    const ds=visitCalMonth+'-'+p2(d);
+    const dow=(firstDow+d-1)%7;
+    const items=dayItems[ds]||[];
+    const cls=['vcal-cell'];
+    if(ds===today)cls.push('today');
+    if(ds===visitSelDate)cls.push('sel');
+    const chips=items.slice(0,2).map(it=>`<span class="vcal-chip ${it.type}">${esc(it.name)}</span>`).join('');
+    const more=items.length>2?`<span class="vcal-more">+${items.length-2}건</span>`:'';
+    cells+=`<button type="button" class="${cls.join(' ')}" data-vdate="${ds}"><span class="vcal-d ${dow===0?'sun':dow===6?'sat':''}">${d}</span>${chips}${more}</button>`;
+  }
+  const totalCells=firstDow+lastDay;
+  const rem=(7-(totalCells%7))%7;
+  for(let d=1;d<=rem;d++){
+    const nm=shiftMonthStr(visitCalMonth,1);
+    const ds=nm+'-'+p2(d);
+    cells+=`<button type="button" class="vcal-cell other" data-vdate="${ds}"><span class="vcal-d">${d}</span></button>`;
+  }
   $('page-visits').innerHTML=`
-  <div class="page-head"><div><h2>심방 관리</h2><p>지체별 심방 기록과 다음 심방 일정을 챙겨요</p></div></div>
+  <div class="page-head">
+    <div><h2>심방 관리</h2><p>캘린더 날짜를 눌러 심방 일정을 바로 입력하고, 지체별 이력을 챙겨요</p></div>
+    <button type="button" class="primary" id="vcalAddToday">+ 오늘 심방 입력</button>
+  </div>
+  <div class="card">
+    <div class="vcal-head">
+      <div class="vcal-nav">
+        <button type="button" class="small" id="vcalPrev">‹</button>
+        <div class="vcal-title">${cy}년 ${cm}월</div>
+        <button type="button" class="small" id="vcalNext">›</button>
+        <button type="button" class="small" id="vcalToday">오늘</button>
+      </div>
+      <div class="vcal-legend">
+        <span><i style="background:#087f5b"></i>예정</span>
+        <span><i style="background:#3182f6"></i>완료</span>
+      </div>
+    </div>
+    <div class="vcal-grid">
+      <div class="vcal-dow sun">일</div><div class="vcal-dow">월</div><div class="vcal-dow">화</div><div class="vcal-dow">수</div><div class="vcal-dow">목</div><div class="vcal-dow">금</div><div class="vcal-dow sat">토</div>
+      ${cells}
+    </div>
+  </div>
   ${care.length?`<div class="card"><h3>챙겨야 할 분들 (결석 많은 순)</h3><div class="list">${care.map(c=>`<div class="item"><div class="grow"><div class="title">${esc(c.name)}</div><div class="sub">${esc(c.dept)} · 결석 ${c.absent}회</div></div><button class="soft small" data-vname="${esc(c.name)}">기록하기</button></div>`).join('')}</div></div>`:''}
   <div class="grid two" style="align-items:start">
     <div class="card"><h3>심방 기록 추가</h3>
       <div class="grid two">
         <label class="f">이름<select id="visitName">${ALL_NAMES.map(n=>`<option ${n===visitFilter?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
-        <label class="f">날짜<input type="date" id="visitDate" value="${todayStr()}"></label>
+        <label class="f">날짜<input type="date" id="visitDate" value="${esc(visitSelDate||todayStr())}"></label>
       </div>
       <label class="f">내용<textarea id="visitContent" placeholder="심방 내용, 기도제목 등"></textarea></label>
       <label class="f">다음 심방일 (선택)<input type="date" id="visitNext"></label>
@@ -2070,16 +2232,23 @@ function renderVisits(){
     </div>
     <div class="card">
       <div class="card-head"><h3>심방 이력</h3><select id="visitFilterSel" style="width:auto;min-height:36px;padding:6px 12px"><option value="">전체 보기</option>${ALL_NAMES.map(n=>`<option ${n===visitFilter?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
-      ${list.length?'<div class="list">'+list.map(v=>`<div class="item" style="align-items:flex-start"><div class="grow"><div class="title">${esc(v.name)} <span class="hint" style="font-weight:500">${esc(v.date)}${v.next?' · 다음 '+esc(v.next):''}</span></div><div class="sub" style="color:var(--ink-2);margin-top:4px;white-space:pre-line">${esc(v.content)}</div></div><button class="small danger" data-vdel="${v.id}">삭제</button></div>`).join('')+'</div>':'<p class="hint">아직 심방 기록이 없어요.</p>'}
+      ${list.length?'<div class="list">'+list.map(v=>`<div class="item" style="align-items:flex-start"><div class="grow"><div class="title">${esc(v.name)} <span class="badge ${v.status==='plan'?'teal':'blue'}" style="font-size:10px;padding:1px 6px;margin-left:4px">${v.status==='plan'?'예정':'완료'}</span> <span class="hint" style="font-weight:500">${esc(v.date)}${v.next?' · 다음 '+esc(v.next):''}</span></div><div class="sub" style="color:var(--ink-2);margin-top:4px;white-space:pre-line">${esc(v.content)}</div></div><button class="small danger" data-vdel="${v.id}">삭제</button></div>`).join('')+'</div>':'<p class="hint">아직 심방 기록이 없어요.</p>'}
     </div>
   </div>`;
+  $('vcalPrev').onclick=()=>{visitCalMonth=shiftMonthStr(visitCalMonth,-1);renderVisits()};
+  $('vcalNext').onclick=()=>{visitCalMonth=shiftMonthStr(visitCalMonth,1);renderVisits()};
+  $('vcalToday').onclick=()=>{visitCalMonth=thisMonth();visitSelDate=todayStr();renderVisits()};
+  $('vcalAddToday').onclick=()=>openVisitModal(todayStr());
+  $('page-visits').querySelectorAll('[data-vdate]').forEach(btn=>{
+    btn.onclick=()=>openVisitModal(btn.dataset.vdate);
+  });
   document.querySelectorAll('[data-vname]').forEach(b=>b.onclick=()=>prefillVisit(b.dataset.vname));
   $('visitFilterSel').onchange=e=>{visitFilter=e.target.value;renderVisits()};
   $('visitAdd').onclick=async()=>{
     const name=$('visitName').value,date=$('visitDate').value,content=$('visitContent').value.trim(),next=$('visitNext').value;
     if(!date||!content){toast('날짜와 내용을 적어 주세요.');return}
-    store.visits.push({id:uid(),name,date,content,next});
-    const ok=await kvSave('visits');visitFilter=name;renderVisits();
+    store.visits.push({id:uid(),name,date,content,next,status:'done'});
+    const ok=await kvSave('visits');visitFilter=name;visitCalMonth=date.slice(0,7);visitSelDate=date;renderVisits();
     toast(ok?'심방 기록을 저장했어요.':'이 기기에만 저장됐어요.');
   };
   document.querySelectorAll('[data-vdel]').forEach(b=>b.onclick=async()=>{
