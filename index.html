@@ -523,10 +523,10 @@ tr:last-child td{border-bottom:0}
 
 /* ---------- Modal ---------- */
 .modal-bg{
-  position:fixed;inset:0;background:rgba(25,31,40,.42);
-  z-index:80;display:none;align-items:center;justify-content:center;padding:16px;
+  position:fixed;inset:0;background:rgba(25,31,40,.45);
+  z-index:120;display:none;align-items:center;justify-content:center;padding:16px;
 }
-.modal-bg.open,.modal-bg.on{display:flex}
+.modal-bg.open,.modal-bg.on{display:flex!important}
 .modal{
   background:#fff;border-radius:24px;padding:24px;
   width:100%;max-width:480px;max-height:90dvh;overflow-y:auto;
@@ -1805,9 +1805,10 @@ function openPasteNoteModal(){
       </div>
     </div>`;
     document.body.appendChild(wrap);
-    $('pnClose').onclick=()=>wrap.classList.remove('on');
-    $('pnCancel').onclick=()=>wrap.classList.remove('on');
-    wrap.onclick=e=>{if(e.target===wrap)wrap.classList.remove('on')};
+    const hidePn=()=>{wrap.classList.remove('open','on');wrap.style.display='none'};
+    $('pnClose').onclick=hidePn;
+    $('pnCancel').onclick=hidePn;
+    wrap.onclick=e=>{if(e.target===wrap)hidePn()};
   }
   let parsed=null;
   const pv=$('pnPreview');
@@ -1913,13 +1914,14 @@ function openPasteNoteModal(){
     const ok1=await kvSave('ynCustom');
     await kvSave('ynTodos');
     const ok2=addedEv>0?await kvSave('events'):true;
-    wrap.classList.remove('on');
+    wrap.classList.remove('open','on');wrap.style.display='none';
     ynTab='notes';ynOpenId=noteId;
     renderNotes();updateNavCounts();renderDashboard();if(currentPage==='events')renderEvents();
     toast((ok1&&ok2)?`저장 완료! 교제록 1 · 할 일 ${addedTodos} · 일정 ${addedEv}건 등록`:'기기에 저장했어요 (서버 연결 확인)');
   };
-  wrap.classList.add('on');
-  setTimeout(()=>$('pnRaw').focus(),80);
+  wrap.classList.add('open','on');
+  wrap.style.display='flex';
+  setTimeout(()=>{try{$('pnRaw').focus()}catch(e){}},120);
 }
 
 function renderNotes(){
@@ -2034,10 +2036,10 @@ function renderNotes(){
   <div class="page-head">
     <div>
       <h2>회장단 교제록</h2>
-      <p>교제록 ${allNotes.length}건 · 할 일 ${openCnt}건 남음 · 미정 ${allPending.length}건</p>
+      <p>교제록 ${allNotes.length}건 · 할 일 ${openCnt}건 남음 · 미정 ${allPending.length}건 · v1229</p>
     </div>
     <div class="row">
-      <button type="button" class="primary" id="ynPasteBtn">+ 교제록 붙여넣기</button>
+      <button type="button" class="primary" id="ynPasteBtn" onclick="openPasteNoteModal()">+ 교제록 붙여넣기</button>
     </div>
   </div>
   <div class="row mb" style="justify-content:space-between;flex-wrap:wrap">
