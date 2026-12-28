@@ -2673,7 +2673,7 @@ function renderRules(){
   if(rulesEdit){
     $('page-rules').innerHTML=`
     <div class="page-head">
-      <div><h2>청년회 규정</h2><p>수정 후 저장하면 전체 기기에 반영돼요</p></div>
+      <div><h2>청년회 규정 및 메뉴얼</h2><p>수정 후 저장하면 전체 기기에 반영돼요</p></div>
     </div>
     <div class="card">
       <label class="f">규정 내용<textarea id="rulesText" style="min-height:460px;font-size:13.5px;line-height:1.65">${esc(editText)}</textarea></label>
@@ -2696,7 +2696,7 @@ function renderRules(){
     }).join('');
     $('page-rules').innerHTML=`
     <div class="page-head">
-      <div><h2>청년회 규정</h2><p>${esc(RULES_DOC.title)} · 원문 그대로 문단과 표로 정리했어요</p></div>
+      <div><h2>청년회 규정 및 메뉴얼</h2><p>${esc(RULES_DOC.title)} · 원문 그대로 문단과 표로 정리했어요</p></div>
       <button type="button" class="primary" id="rulesEditBtn">규정 수정</button>
     </div>
     <div class="rules-toc">${toc}</div>
@@ -2708,7 +2708,7 @@ function renderRules(){
     const blocks=rawText.split(/\n(?=\d+\.\s+|제\d+조|부칙)/).filter(s=>s.trim());
     $('page-rules').innerHTML=`
     <div class="page-head">
-      <div><h2>청년회 규정</h2><p>문단별로 정리해 보고 바로 수정할 수 있어요</p></div>
+      <div><h2>청년회 규정 및 메뉴얼</h2><p>문단별로 정리해 보고 바로 수정할 수 있어요</p></div>
       <button type="button" class="primary" id="rulesEditBtn">규정 수정</button>
     </div>
     ${blocks.map(a=>{const lines=a.split('\n');return `<section class="rules-sec"><h3 class="rules-sec-head">${esc(lines[0])}</h3>${lines.slice(1).filter(l=>l.trim()).map(renderRulesLine).join('')}</section>`}).join('')}`;
@@ -3492,7 +3492,7 @@ const NAV_GROUPS=[
     ['visits','심방 관리'],
     ['vehicles','차량 관리'],
     ['budget','예산 관리'],
-    ['rules','청년회 규정'],
+    ['rules','청년회 규정 및 메뉴얼'],
     ['report','월별 출석 보고'],
     ['members','회원 관리']
   ]}
