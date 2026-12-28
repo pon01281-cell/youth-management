@@ -750,64 +750,69 @@ nav.sidenav button{justify-content:flex-start!important}
 }
 
 
-/* ---------- 2027년 광양교회 청년회 조직도 ---------- */
-.org-board{background:linear-gradient(180deg,#f5f9ff 0%,#ffffff 100%);border:1px solid var(--line-soft);border-radius:24px;padding:30px 22px 34px;box-shadow:var(--shadow-sm)}
-.org-banner{text-align:center;margin-bottom:26px}
-.org-banner-year{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);color:var(--blue-text);font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;margin-bottom:8px;letter-spacing:-0.01em}
-.org-banner-title{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-0.04em;margin:0}
-.org-tree{display:flex;flex-direction:column;align-items:center;max-width:960px;margin:0 auto}
-.org-pastor{width:146px;height:146px;border-radius:50%;background:linear-gradient(180deg,#2580f7 0%,#3a8ef9 100%);border:5px solid #93c5fd;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 10px 26px rgba(49,130,246,.24)}
-.org-pastor-role{font-size:14.5px;font-weight:700;padding-bottom:7px;margin-bottom:7px;border-bottom:1.5px solid rgba(255,255,255,.55);min-width:92px}
-.org-pastor-name{font-size:17px;font-weight:800;letter-spacing:-0.02em}
-.org-vline{width:3px;height:26px;background:#b0b8c1;border-radius:2px}
-.org-vline-sm{width:2.5px;height:18px;background:#b0b8c1;margin:0 auto}
-.org-exec{width:100%;max-width:500px;background:linear-gradient(180deg,#2580f7 0%,#1b64da 100%);color:#fff;border-radius:28px;padding:22px 24px;text-align:center;box-shadow:0 12px 28px rgba(27,100,218,.22)}
-.org-box-title{font-size:17px;font-weight:800;letter-spacing:0.02em;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.3}
-.org-box-title::before,.org-box-title::after{content:'';width:5px;height:5px;background:#fff;border-radius:1px;display:inline-block}
-.org-exec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;text-align:left;font-size:15px;font-weight:700;letter-spacing:-0.01em;line-height:1.4}
-.org-exec-row,.org-dept-row{display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap;font-size:15px;line-height:1.4;letter-spacing:-0.01em;min-height:24px}
-.org-exec-row .r,.org-dept-row .rk{opacity:.92;font-weight:600}
-.org-exec-row .v,.org-dept-row .rv{font-weight:800;text-align:right}
-.org-branch-top{width:66.66%;height:20px;border-top:3px solid #b0b8c1;border-left:3px solid #b0b8c1;border-right:3px solid #b0b8c1;border-radius:4px 4px 0 0;position:relative}
-.org-branch-top::before{content:'';position:absolute;left:50%;top:-3px;width:3px;height:20px;background:#b0b8c1;transform:translateX(-50%)}
-.org-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%;align-items:start}
-.org-col{display:flex;flex-direction:column;align-items:center;min-width:0}
-.org-dept-stack{display:flex;flex-direction:column;gap:20px;width:100%}
-.org-dept-group{width:100%;display:flex;flex-direction:column;align-items:center}
-.org-dept-head{width:100%;border:0;background:linear-gradient(180deg,#52b4f9 0%,#2894f6 100%);color:#fff;border-radius:28px;padding:22px 24px 18px;box-shadow:0 8px 20px rgba(40,148,246,.2);text-align:center;cursor:pointer;font-family:inherit;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .28s ease;position:relative;overflow:hidden}
-.org-dept-head::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 48%);pointer-events:none}
-.org-dept-head:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(40,148,246,.28)}
-.org-dept-head:active{transform:scale(0.985)}
-.org-dept-group.is-open .org-dept-head{box-shadow:0 14px 30px rgba(27,100,218,.3),0 0 0 3px rgba(82,180,249,.32)}
-.org-dept-head.fellow{background:linear-gradient(180deg,#5eb8fa 0%,#2d97f5 100%)}
-.org-dept-head.college{background:linear-gradient(180deg,#56b4fa 0%,#268ef2 100%)}
-.org-dept-leaders{display:flex;flex-direction:column;gap:8px;width:100%}
-.org-dept-toggle-pill{margin-top:14px;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:-0.01em;transition:background .2s ease}
-.org-dept-head:hover .org-dept-toggle-pill{background:rgba(255,255,255,.32)}
-.org-chev{width:14px;height:14px;transition:transform .38s cubic-bezier(.22,1,.36,1)}
-.org-dept-group.is-open .org-chev{transform:rotate(180deg)}
-.org-drawer{width:100%;display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-8px);transition:grid-template-rows .42s cubic-bezier(.22,1,.36,1),opacity .32s ease,transform .42s cubic-bezier(.22,1,.36,1);pointer-events:none}
-.org-dept-group.is-open .org-drawer{grid-template-rows:1fr;opacity:1;transform:translateY(0);pointer-events:auto}
-.org-drawer-inner{overflow:hidden;width:100%;display:flex;flex-direction:column;align-items:center}
-.org-vline-anim{width:2.5px;height:18px;background:#b0b8c1;transform-origin:top;transform:scaleY(0);transition:transform .32s cubic-bezier(.22,1,.36,1)}
-.org-dept-group.is-open .org-vline-anim{transform:scaleY(1)}
-.org-members{width:100%;background:#fff;border:2px solid #d0e5fd;border-radius:24px;padding:18px 18px 20px;box-shadow:0 6px 20px rgba(15,23,42,.06);display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-bottom:2px}
-.org-mcol{display:flex;flex-direction:column;gap:6px;min-width:0}
-.org-m{font-size:15px;font-weight:700;color:var(--ink);line-height:1.4;text-align:center;letter-spacing:-0.01em;padding:3px 6px;border-radius:8px;opacity:0;transform:translateY(8px) scale(.96)}
-.org-dept-group.is-open .org-m{animation:orgMemberPop .36s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--i,0) * 26ms)}
-@keyframes orgMemberPop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-.org-m.muted{color:#8b95a1;font-weight:600}
-.org-m.match{background:#fef08a;border-radius:8px;padding:3px 8px}
+/* ---------- 2027년 광양교회 청년회 조직도 (시안 A: 토스 화이트 미니멀) ---------- */
+.org-board{background:transparent;padding:4px 0 24px}
+.org-banner{text-align:center;margin-bottom:20px}
+.org-banner-year{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);color:var(--blue-text);font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:999px;margin-bottom:8px;letter-spacing:-0.01em}
+.org-banner-title{font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-0.03em;margin:0}
+.org-tree{display:flex;flex-direction:column;align-items:center;width:100%;max-width:1080px;margin:0 auto}
+.org-pastor-pill{display:inline-flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--blue);border-radius:999px;padding:11px 24px;box-shadow:0 6px 18px rgba(49,130,246,.14);font-size:15px;font-weight:800;color:var(--blue-text);letter-spacing:-0.01em}
+.org-pastor-pill .rk{font-weight:600;color:var(--blue);opacity:.9}
+.org-vline{width:2.5px;height:20px;background:#d1d6db;border-radius:2px}
+.org-card{width:100%;background:#fff;border:1.5px solid #e5e8eb;border-radius:24px;padding:20px;box-shadow:0 6px 20px rgba(15,23,42,.04);transition:border-color .22s ease,box-shadow .26s ease,transform .18s cubic-bezier(.22,1,.36,1)}
+.org-card.org-exec{max-width:580px}
+.org-card.org-dept{cursor:pointer;text-align:left;font-family:inherit;display:block}
+.org-card.org-dept:hover{border-color:#bdd7fa;box-shadow:0 10px 24px rgba(49,130,246,.08)}
+.org-card.org-dept:active{transform:scale(0.99)}
+.org-card.org-dept.is-open{border-color:var(--blue);box-shadow:0 12px 28px rgba(49,130,246,.14)}
+.org-card-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.org-badge{display:inline-flex;align-items:center;padding:5px 12px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:-0.01em}
+.org-badge.exec{background:#e8f3ff;color:#1b64da}
+.org-badge.dong{background:#e6f7f2;color:#087f5b}
+.org-badge.onyu{background:#fff4e0;color:#b46a00}
+.org-badge.fellow{background:#f3e8ff;color:#6d28d9}
+.org-badge.college{background:#e8f3ff;color:#1b64da}
+.org-hd-right{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink-3);transition:color .2s}
+.org-card.is-open .org-hd-right{color:var(--blue)}
+.org-chev{width:16px;height:16px;transition:transform .36s cubic-bezier(.22,1,.36,1)}
+.org-card.is-open .org-chev{transform:rotate(180deg)}
+.org-role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.org-role-pill{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f7f8fa;border-radius:12px;padding:11px 14px;font-size:14.5px;line-height:1.35;letter-spacing:-0.01em;white-space:nowrap}
+.org-role-pill .rk{color:#6b7684;font-weight:500}
+.org-role-pill .rv{color:#191f28;font-weight:800}
+.org-cols{display:grid;grid-template-columns:1fr;gap:14px;width:100%;align-items:start}
+.org-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.org-drawer{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s cubic-bezier(.22,1,.36,1),opacity .28s ease}
+.org-card.is-open .org-drawer{grid-template-rows:1fr;opacity:1}
+.org-drawer-inner{overflow:hidden}
+.org-drawer-body{margin-top:16px;padding-top:14px;border-top:1.5px solid #eef0f3}
+.org-sub-lbl{font-size:12.5px;font-weight:700;color:#6b7684;margin-bottom:10px}
+.org-chip-groups{display:grid;grid-template-columns:1fr;gap:12px}
+.org-chip-row{display:flex;flex-wrap:wrap;gap:7px}
+.org-chip{display:inline-flex;align-items:center;justify-content:center;padding:6px 11px;border-radius:10px;font-size:13.5px;font-weight:700;letter-spacing:-0.01em;opacity:0;transform:translateY(6px) scale(.95)}
+.org-chip.b{background:#e8f3ff;color:#1b64da}
+.org-chip.s{background:#fff0f3;color:#c2255c}
+.org-chip.muted{background:#f2f4f6;color:#8b95a1;font-weight:600}
+.org-chip.match{background:#fef08a;color:#191f28;box-shadow:0 0 0 2px #facc15}
+.org-card.is-open .org-chip{animation:orgChipPop .34s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--i,0) * 20ms)}
+@keyframes orgChipPop{from{opacity:0;transform:translateY(6px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.org-legend{margin-top:10px;font-size:12px;color:#8b95a1}
 .org-count-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
-.org-count-pill{background:var(--bg);color:var(--ink-2);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px}
-@media(max-width:860px){
-  .org-board{padding:22px 14px 26px}
-  .org-cols{grid-template-columns:1fr;gap:18px}
-  .org-branch-top{display:none}
-  .org-exec{padding:22px 24px;border-radius:28px}
-  .org-exec-grid{grid-template-columns:1fr;gap:8px;font-size:15px}
-  .org-pastor{width:128px;height:128px}
-  .org-banner-title{font-size:22px}
+.org-count-pill{background:#fff;border:1px solid #e5e8eb;color:var(--ink-2);font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:999px}
+@media(min-width:720px){
+  .org-banner-title{font-size:26px}
+  .org-cols{grid-template-columns:1fr 1fr;gap:16px}
+  .org-card{padding:22px}
+  .org-chip-groups{grid-template-columns:1fr 1fr;gap:14px}
+}
+@media(min-width:1100px){
+  .org-cols{grid-template-columns:repeat(3,1fr);gap:18px}
+  .org-chip-groups{grid-template-columns:1fr}
+}
+@media(max-width:440px){
+  .org-role-grid{grid-template-columns:1fr;gap:7px}
+  .org-card{padding:18px 16px;border-radius:20px}
+  .org-role-pill{padding:10px 13px;font-size:14.5px}
 }
 
 
@@ -2355,33 +2360,37 @@ function renderOrgDept(d,q){
   const allNames=[...d.brothers,...d.sisters];
   const hasHit=q&&allNames.some(m=>(typeof m==='string'?m:m.n).replace(/\s+/g,'').toLowerCase().includes(q));
   const isOpen=!!(hasHit||orgOpenDepts[d.name]);
-  const fmtM=(m,idx)=>{
+  const badgeCls=d.name==='동행부'?'dong':d.name==='온유부'?'onyu':d.name==='친교부'?'fellow':'college';
+  const fmtChip=(m,kind,idx)=>{
     const name=typeof m==='string'?m:m.n;
     const muted=typeof m==='object'&&!!m.m;
     const hit=q&&name.replace(/\s+/g,'').toLowerCase().includes(q);
-    return `<div class="org-m ${muted?'muted':''} ${hit?'match':''}" style="--i:${idx}">${esc(name)}</div>`;
+    return `<span class="org-chip ${muted?'muted':kind} ${hit?'match':''}" style="--i:${idx}">${esc(name)}</span>`;
   };
-  return `<div class="org-dept-group ${isOpen?'is-open':''}" data-orggrp="${esc(d.name)}">
-    <button type="button" class="org-dept-head ${d.cls}" data-orgtoggle="${esc(d.name)}" aria-expanded="${isOpen}">
-      <div class="org-box-title">${esc(d.name)}</div>
-      <div class="org-dept-leaders">
-        ${d.leaders.map(([rk,rv])=>`<div class="org-dept-row"><span class="rk">${esc(rk)} :</span><span class="rv">${esc(rv)}</span></div>`).join('')}
-      </div>
-      <div class="org-dept-toggle-pill">
-        <span class="org-tp-lbl">조직원 ${allNames.length}명 ${isOpen?'접기':'보기'}</span>
-        <svg class="org-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-      </div>
-    </button>
+  return `<button type="button" class="org-card org-dept ${isOpen?'is-open':''}" data-orgtoggle="${esc(d.name)}" aria-expanded="${isOpen}">
+    <div class="org-card-hd">
+      <span class="org-badge ${badgeCls}">${esc(d.name)}</span>
+      <span class="org-hd-right">
+        <span class="org-tp-lbl">${allNames.length}명 · ${isOpen?'접기':'펼치기'}</span>
+        <svg class="org-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </span>
+    </div>
+    <div class="org-role-grid">
+      ${d.leaders.map(([rk,rv])=>`<div class="org-role-pill"><span class="rk">${esc(rk)}</span><span class="rv">${esc(rv)}</span></div>`).join('')}
+    </div>
     <div class="org-drawer">
       <div class="org-drawer-inner">
-        <div class="org-vline-anim"></div>
-        <div class="org-members">
-          <div class="org-mcol">${d.brothers.map((m,i)=>fmtM(m,i)).join('')}</div>
-          <div class="org-mcol">${d.sisters.map((m,i)=>fmtM(m,i)).join('')}</div>
+        <div class="org-drawer-body">
+          <div class="org-sub-lbl">부서원 (형제 ${d.brothers.length} · 자매 ${d.sisters.length})</div>
+          <div class="org-chip-groups">
+            <div class="org-chip-row">${d.brothers.map((m,i)=>fmtChip(m,'b',i)).join('')}</div>
+            <div class="org-chip-row">${d.sisters.map((m,i)=>fmtChip(m,'s',d.brothers.length+i)).join('')}</div>
+          </div>
+          <div class="org-legend">파란 칩: 형제 · 분홍 칩: 자매 · 회색 칩: 군복무/휴학 등</div>
         </div>
       </div>
     </div>
-  </div>`;
+  </button>`;
 }
 function renderAttendance(){
   const o=ORG_CHART_2027;
@@ -2390,7 +2399,7 @@ function renderAttendance(){
   const allOpen=[o.dong,o.onyu,o.fellow,o.college].every(d=>orgOpenDepts[d.name]);
   $('page-attendance').innerHTML=`
   <div class="page-head">
-    <div><h2>청년회 조직도</h2><p>부서 카드를 누르면 조직원이 펼쳐져요</p></div>
+    <div><h2>청년회 조직도</h2><p>부서 카드를 누르면 부서원이 펼쳐져요</p></div>
     <div class="row">
       <button type="button" class="small" id="orgToggleAllBtn">${allOpen?'모두 접기':'모두 펼치기'}</button>
       <input type="search" id="orgSearchInput" placeholder="이름 검색 (예: 최재영)" value="${esc(orgSearch)}" style="width:185px;background:#fff">
@@ -2402,27 +2411,27 @@ function renderAttendance(){
       <h3 class="org-banner-title">${esc(o.title)}</h3>
     </div>
     <div class="org-tree">
-      <div class="org-pastor">
-        <div class="org-pastor-role">${esc(o.pastor.role)}</div>
-        <div class="org-pastor-name">${esc(o.pastor.name)}</div>
+      <div class="org-pastor-pill">
+        <span class="rk">${esc(o.pastor.role)}</span>
+        <span>${esc(o.pastor.name)}</span>
       </div>
       <div class="org-vline"></div>
-      <div class="org-exec">
-        <div class="org-box-title">회장단</div>
-        <div class="org-exec-grid">
-          ${o.exec.map(([r,n])=>`<div class="org-exec-row"><span class="r">${esc(r)} :</span><span class="v">${esc(n)}</span></div>`).join('')}
+      <div class="org-card org-exec">
+        <div class="org-card-hd">
+          <span class="org-badge exec">회장단</span>
+          <span class="org-hd-right">${o.exec.length}명</span>
+        </div>
+        <div class="org-role-grid">
+          ${o.exec.map(([r,n])=>`<div class="org-role-pill"><span class="rk">${esc(r)}</span><span class="rv">${esc(n)}</span></div>`).join('')}
         </div>
       </div>
       <div class="org-vline"></div>
-      <div class="org-branch-top"></div>
       <div class="org-cols">
         <div class="org-col">${renderOrgDept(o.dong,q)}</div>
         <div class="org-col">${renderOrgDept(o.onyu,q)}</div>
         <div class="org-col">
-          <div class="org-dept-stack">
-            ${renderOrgDept(o.fellow,q)}
-            ${renderOrgDept(o.college,q)}
-          </div>
+          ${renderOrgDept(o.fellow,q)}
+          ${renderOrgDept(o.college,q)}
         </div>
       </div>
     </div>
@@ -2435,13 +2444,12 @@ function renderAttendance(){
   </div>`;
   document.querySelectorAll('[data-orgtoggle]').forEach(btn=>btn.onclick=()=>{
     const name=btn.dataset.orgtoggle;
-    const grp=btn.closest('.org-dept-group');
-    const next=!grp.classList.contains('is-open');
+    const next=!btn.classList.contains('is-open');
     orgOpenDepts[name]=next;
-    grp.classList.toggle('is-open',next);
+    btn.classList.toggle('is-open',next);
     btn.setAttribute('aria-expanded',String(next));
     const lbl=btn.querySelector('.org-tp-lbl');
-    if(lbl)lbl.textContent=lbl.textContent.replace(/(보기|접기)$/,next?'접기':'보기');
+    if(lbl)lbl.textContent=lbl.textContent.replace(/(펼치기|접기)$/,next?'접기':'펼치기');
     const ab=$('orgToggleAllBtn');
     if(ab){
       const eo=[o.dong,o.onyu,o.fellow,o.college].every(d=>orgOpenDepts[d.name]);
