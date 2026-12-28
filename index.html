@@ -1446,10 +1446,11 @@ function toast(msg){
   const el=$('toast');el.textContent=msg;el.classList.add('show');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
 }
-function askConfirm(title,desc){
+function askConfirm(title,desc,yesLabel){
   return new Promise(res=>{
     $('cfTitle').textContent=title||'삭제할까요?';
     $('cfDesc').textContent=desc||'삭제한 내용은 되돌릴 수 없어요.';
+    $('cfYes').textContent=yesLabel||'삭제';
     $('cfModal').classList.add('open');
     const done=v=>{$('cfModal').classList.remove('open');$('cfYes').onclick=$('cfNo').onclick=null;res(v)};
     $('cfYes').onclick=()=>done(true);
@@ -1771,7 +1772,7 @@ function initAuth(){
     }finally{btn.disabled=false;btn.textContent='가입하고 시작하기'}
   };
   $('logoutBtn').onclick=async()=>{
-    if(!(await askConfirm('로그아웃할까요?','다시 로그인하면 모든 데이터를 볼 수 있어요.')))return;
+    if(!(await askConfirm('로그아웃할까요?','다시 로그인하면 모든 데이터를 볼 수 있어요.','로그아웃')))return;
     clearSession();
     closeDrawer();
     setAuthMode('login');
