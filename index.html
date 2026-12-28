@@ -1573,10 +1573,10 @@ function attMember(name){return ATT.members.find(m=>m.name===name)}
 function monthDates(month){return ATT.dates.filter(d=>d.date.slice(0,7)===month&&d.date<=todayStr())}
 function personStat(name,month){
   const m=attMember(name);const ds=monthDates(month);
-  let present=0,absent=0;
-  ds.forEach(d=>{const v=m&&m.checks?m.checks[d.date]:undefined;if(v===true)present++;else if(v===false)absent++});
-  const total=present+absent;
-  return {present,absent,total,rate:total?Math.round(present/total*100):null};
+  let present=0,absent=0,unchecked=0;
+  ds.forEach(d=>{const v=m&&m.checks?m.checks[d.date]:undefined;if(v===true)present++;else if(v===false)absent++;else unchecked++});
+  const total=ds.length;
+  return {present,absent,unchecked,total,rate:total?Math.round(present/total*100):null};
 }
 function deptStat(dept,month){
   const people=TARGETS.filter(t=>dept==='전체'||t.dept===dept);
@@ -2232,24 +2232,25 @@ function renderEvents(){
       </div>
     </div>`;
   }else{
-    const list=[...store.events].sort((a,b)=>a.start.localeCompare(b.start));
-    mainHtml=`<div class="card"><h3>전체 일정 (${list.length}건)</h3><div class="list">
-      ${list.map(e=>{const past=dday(e.end||e.start)<0;return `<div class="item" style="${past?'opacity:.55':''}">
-        <span class="badge ${past?'gray':evTone(e.title)}">${past?'지남':ddayLabel(e)}</span>
+    const today=todayStr();
+    const list=[...store.events].filter(e=>(e.end||e.start)>=today).sort((a,b)=>a.start.localeCompare(b.start));
+    mainHtml=`<div class="card"><h3>다가오는 교회일정 (${list.length}건)</h3><div class="list">
+      ${list.length?list.map(e=>`<div class="item">
+        <span class="badge ${evTone(e.title)}">${ddayLabel(e)}</span>
         <div class="grow">
           <div class="title">${esc(e.title)}</div>
           <div class="sub">${esc(e.start)}${e.end&&e.end!==e.start?' ~ '+esc(e.end):''}${e.time?' · '+esc(e.time):''}${e.memo?' · '+esc(e.memo):''}</div>
         </div>
         <button type="button" class="small" data-evedit="${e.id}">수정</button>
         <button type="button" class="small danger" data-evdel="${e.id}">삭제</button>
-      </div>`}).join('')}
+      </div>`).join(''):'<p class="hint">오늘 이후 예정된 일정이 없어요.</p>'}
     </div></div>`;
   }
 
   $('page-events').innerHTML=`
   <div class="page-head">
     <div>
-      <h2>일정</h2>
+      <h2>교회일정</h2>
       <p>날짜를 누르면 상세 일정을 보고 바로 추가·수정할 수 있어요</p>
     </div>
     <div class="row">
@@ -3822,7 +3823,7 @@ const NAV_GROUPS=[
   {label:'주요',items:[
     ['dashboard','대시보드'],
     ['notes','회장단 교제록'],
-    ['events','일정'],
+    ['events','교회일정'],
     ['attendance','청년회 조직도']
   ]},
   {label:'사역 · 운영',items:[
