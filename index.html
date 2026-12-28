@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<script>try{if(localStorage.getItem('ym:theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -49,6 +50,80 @@
   --shadow:0 2px 12px rgba(25,31,40,.04);
   --shadow-lg:0 12px 32px rgba(25,31,40,.10);
 }
+/* ---------- 다크 모드 (토스 다크 스타일) ---------- */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101013;
+  --surface:#1b1b1f;
+  --surface-subtle:#24242a;
+  --surface-hover:#2c2c34;
+  --ink:#f2f4f6;
+  --ink-2:#d1d6db;
+  --ink-3:#b0b8c1;
+  --muted:#8b95a1;
+  --muted-2:#6b7684;
+  --line:#2e2e36;
+  --line-soft:#25252c;
+  --blue:#4593fc;
+  --blue-hover:#3182f6;
+  --blue-soft:rgba(69,147,252,.16);
+  --blue-text:#74b0ff;
+  --teal:#18c9a7;
+  --teal-soft:rgba(24,201,167,.16);
+  --teal-text:#4ee2c4;
+  --red:#ff5a67;
+  --red-soft:rgba(255,90,103,.16);
+  --red-text:#ff8690;
+  --amber:#ffb020;
+  --amber-soft:rgba(255,176,32,.16);
+  --amber-text:#ffd073;
+  --purple:#977dff;
+  --purple-soft:rgba(151,125,255,.16);
+  --purple-text:#bca9ff;
+  --shadow:0 4px 18px rgba(0,0,0,.35);
+}
+html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .mbar,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .org-card,
+html[data-theme="dark"] .org-pastor-pill,
+html[data-theme="dark"] .org-count-pill,
+html[data-theme="dark"] .motto-banner,
+html[data-theme="dark"] .flame-card-inner,
+html[data-theme="dark"] .att-pie-card,
+html[data-theme="dark"] .b27-kpi{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)}
+html[data-theme="dark"] .org-role-pill,
+html[data-theme="dark"] .item,
+html[data-theme="dark"] .cal-cell,
+html[data-theme="dark"] .vcal-cell,
+html[data-theme="dark"] .segbar,
+html[data-theme="dark"] .online-box,
+html[data-theme="dark"] .user-box{background:var(--surface-subtle)!important;border-color:var(--line)!important}
+html[data-theme="dark"] .org-role-pill .rv{color:var(--ink)}
+html[data-theme="dark"] .org-role-pill .rk{color:var(--ink-3)}
+html[data-theme="dark"] .org-badge.dong{background:rgba(24,201,167,.18);color:#4ee2c4}
+html[data-theme="dark"] .org-badge.onyu{background:rgba(255,176,32,.18);color:#ffd073}
+html[data-theme="dark"] .org-badge.fellow{background:rgba(151,125,255,.18);color:#bca9ff}
+html[data-theme="dark"] .org-badge.college,
+html[data-theme="dark"] .org-badge.exec{background:rgba(69,147,252,.18);color:#74b0ff}
+html[data-theme="dark"] .org-chip.b{background:rgba(69,147,252,.2);color:#8fc1ff}
+html[data-theme="dark"] .org-chip.s{background:rgba(255,90,130,.2);color:#ff9bb3}
+html[data-theme="dark"] .org-chip.muted{background:#2c2c34;color:#8b95a1}
+html[data-theme="dark"] .org-drawer-body{border-top-color:var(--line)}
+html[data-theme="dark"] .org-vline{background:#3a3a45}
+html[data-theme="dark"] .rules-toc{background:rgba(27,27,31,.92)!important;border-color:var(--line)!important}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea{background:var(--surface-subtle)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-theme="dark"] button.soft,
+html[data-theme="dark"] button.small,
+html[data-theme="dark"] button.icon{background:var(--surface-subtle);color:var(--ink-2);border-color:var(--line)}
+.theme-toggle-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:13.5px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,transform .12s;font-family:inherit;white-space:nowrap}
+.theme-toggle-btn:hover{background:var(--surface-hover)}
+.theme-toggle-btn:active{transform:scale(.97)}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;padding:0;min-height:100%}
@@ -1702,6 +1777,7 @@ function renderDashboard(){
       <p>${month.replace('-','년 ')}월 현황${attLoaded?'':' · 출석 기록을 불러오는 중이에요'}</p>
     </div>
     <div class="row">
+      <button type="button" class="theme-toggle-btn" id="dashThemeBtn" aria-label="화면 테마 전환">${document.documentElement.dataset.theme==='dark'?'☀️ 라이트모드':'🌙 다크모드'}</button>
       <button class="soft" data-go="notes">회장단 교제록 (${allNotes.length})</button>
       <button class="primary" data-go="events">일정 캘린더</button>
     </div>
@@ -1744,6 +1820,13 @@ function renderDashboard(){
     </div>
   </div>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
+  const tb=$('dashThemeBtn');
+  if(tb)tb.onclick=()=>{
+    const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=next;
+    try{localStorage.setItem('ym:theme',next)}catch(e){}
+    tb.textContent=next==='dark'?'☀️ 라이트모드':'🌙 다크모드';
+  };
   document.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{showPage('visits');prefillVisit(b.dataset.visit)});
   document.querySelectorAll('[data-open-note]').forEach(el=>el.onclick=()=>{ynTab='notes';ynOpenId=el.dataset.openNote;showPage('notes')});
 }
