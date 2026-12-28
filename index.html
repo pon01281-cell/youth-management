@@ -1496,6 +1496,9 @@ function clearSession(){
   if(prevId&&typeof removePresence==='function')removePresence(prevId);
   applySessionUI();
 }
+function isAdmin(){
+  return !!(currentUser&&currentUser.role==='관리자');
+}
 function applySessionUI(){
   const gate=$('authGate'),ub=$('userBox');
   if(currentUser){
@@ -1508,6 +1511,10 @@ function applySessionUI(){
     gate.hidden=false;
     ub.hidden=true;
     document.body.classList.add('auth-locked');
+  }
+  if(typeof buildNav==='function'&&$('sidenav')&&typeof NAV_GROUPS!=='undefined'){
+    buildNav();
+    if(typeof currentPage!=='undefined'&&currentPage==='members'&&!isAdmin()&&typeof showPage==='function')showPage('dashboard');
   }
 }
 function setAuthErr(msg){
@@ -3764,6 +3771,10 @@ function openMemberModal(existing){
 function renderMembers(){
   const root=$('page-members');
   if(!root)return;
+  if(!isAdmin()){
+    root.innerHTML=`<div class="card"><h3>접근 권한 없음</h3><p class="hint">회원 관리는 <b>관리자</b> 권한 계정에서만 이용할 수 있어요.</p></div>`;
+    return;
+  }
   const users=getUsers();
   const onlineList=getOnlineList();
   const onlineMap={};
@@ -3944,10 +3955,12 @@ function bindCalSwipe(el,onPrev,onNext){
 })();
 
 function buildNav(){
-  $('sidenav').innerHTML=NAV_GROUPS.map(g=>
-    `<div class="nav-group-label">${g.label}</div>`+
-    g.items.map(([id,label])=>`<button type="button" data-page="${id}" aria-pressed="${id===currentPage}">${ICONS[id]}<span>${label}</span>${id==='notes'?'<span class="nav-cnt" id="cntNotes"></span>':''}</button>`).join('')
-  ).join('');
+  $('sidenav').innerHTML=NAV_GROUPS.map(g=>{
+    const items=g.items.filter(([id])=>id!=='members'||isAdmin());
+    if(!items.length)return '';
+    return `<div class="nav-group-label">${g.label}</div>`+
+      items.map(([id,label])=>`<button type="button" data-page="${id}" aria-pressed="${id===currentPage}">${ICONS[id]}<span>${label}</span>${id==='notes'?'<span class="nav-cnt" id="cntNotes"></span>':''}</button>`).join('');
+  }).join('');
   document.querySelectorAll('nav.sidenav button').forEach(b=>b.onclick=()=>{showPage(b.dataset.page);closeDrawer()});
   updateNavCounts();
 }
@@ -3959,6 +3972,10 @@ function updateNavCounts(){
   }
 }
 function showPage(id){
+  if(id==='members'&&!isAdmin()){
+    toast('관리자만 볼 수 있는 메뉴예요.');
+    id='dashboard';
+  }
   currentPage=id;
   const meta=PAGES.find(p=>p[0]===id);
   if(meta)$('mbarTitle').textContent=meta[1];
