@@ -764,6 +764,67 @@ nav.sidenav button{justify-content:flex-start!important}
   .org-banner-title{font-size:22px}
 }
 
+
+/* ---------- 월별 출석 보고 인쇄/PDF 전용 공식 보고서 레이아웃 ---------- */
+.print-only{display:none}
+.rpt-print-head{
+  border-bottom:2.5px solid #191f28;
+  padding-bottom:12px;
+  margin-bottom:14px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+}
+.rpt-print-brand{font-size:11px;font-weight:700;color:#3182f6;letter-spacing:0.06em;margin-bottom:4px}
+.rpt-print-title{font-size:22px;font-weight:800;color:#191f28;margin:0;letter-spacing:-0.03em}
+.rpt-print-meta{font-size:11.5px;color:#4e5968;text-align:right;line-height:1.55;white-space:nowrap}
+.rpt-sign-table{border-collapse:collapse;font-size:11px;margin-left:auto}
+.rpt-sign-table th,.rpt-sign-table td{border:1px solid #8b95a1;padding:4px 14px;text-align:center}
+.rpt-sign-table th{background:#f2f4f6;font-weight:700;color:#333d4b}
+.rpt-sign-table td{height:38px;width:72px}
+.rpt-print-foot{margin-top:16px;padding-top:10px;border-top:1px solid #d1d6db;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#6b7684}
+@media print{
+  @page{size:A4 portrait;margin:11mm 12mm}
+  html,body{background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .print-only{display:block!important}
+  .rpt-print-head.print-only{display:flex!important}
+  .rpt-print-foot.print-only{display:flex!important}
+  .rules-top-btn,#authOverlay{display:none!important}
+  .app,.main,main.content,.content-inner{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  #page-report.on{display:block!important}
+  #page-report .card{
+    background:#fff!important;
+    border:1px solid #d1d6db!important;
+    border-radius:10px!important;
+    box-shadow:none!important;
+    padding:12px 14px!important;
+    margin:0 0 11px!important;
+    break-inside:avoid!important;
+    page-break-inside:avoid!important;
+  }
+  #page-report .card h3{font-size:13.5px!important;margin:0 0 9px!important;color:#191f28!important;border-bottom:1px solid #eceff3;padding-bottom:6px}
+  #page-report .att-pie-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px!important;margin-top:6px!important}
+  #page-report .att-pie-card{flex-direction:column!important;text-align:center!important;background:#f8fafc!important;border:1px solid #e5e8eb!important;border-radius:10px!important;padding:10px 8px!important}
+  #page-report .att-pie-label{font-size:12px!important;margin-bottom:4px!important}
+  #page-report .att-pie-sub{font-size:10.5px!important;margin-top:4px!important}
+  #page-report .att-pie-wrap,#page-report .att-pie-svg{width:76px!important;height:76px!important}
+  #page-report .att-pie-num{font-size:16px!important}
+  #page-report .att-pie-fill{transition:none!important}
+  #page-report .cal{gap:4px!important}
+  #page-report .cal .hd{font-size:10.5px!important;padding:2px 0!important}
+  #page-report .cal .day,#page-report .cal>div{font-size:10px!important;min-height:auto!important}
+  #page-report .grid.two{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin:0!important}
+  #page-report table{width:100%!important;font-size:10.5px!important;border-collapse:collapse!important}
+  #page-report table th,#page-report table td{padding:4px 5px!important;border-bottom:1px solid #e5e8eb!important}
+  #page-report table th{background:#f2f4f6!important;color:#333d4b!important;font-weight:700!important}
+  #page-report tr{break-inside:avoid!important}
+  #page-report .dot{width:7px!important;height:7px!important}
+  #page-report .scrollx{overflow:visible!important}
+  #page-report .list .item{padding:5px 0!important;font-size:11px!important}
+  #page-report .rpt-page-break{page-break-before:auto;break-before:auto}
+}
+
 </style>
 </head>
 <body>
@@ -2289,8 +2350,21 @@ function renderReport(){
       <button class="primary" id="reportPrint">인쇄 / PDF</button>
     </div>
   </div>
+  <div class="rpt-print-head print-only">
+    <div>
+      <div class="rpt-print-brand">GWANGYANG CHURCH YOUTH</div>
+      <h1 class="rpt-print-title">${y}년 ${m}월 광양교회 청년회 월별 출석 보고서</h1>
+    </div>
+    <div>
+      <table class="rpt-sign-table">
+        <tr><th>담당전도인</th><th>청년회장</th><th>총무</th></tr>
+        <tr><td></td><td></td><td></td></tr>
+      </table>
+      <div class="rpt-print-meta" style="margin-top:5px">대상 인원 ${all.people}명 · 기준: 수·토·주일 · 출력일 ${todayStr()}</div>
+    </div>
+  </div>
   <div class="card">
-    <h3 style="font-size:19px">${y}년 ${m}월 청년회 출석 보고</h3>
+    <h3 style="font-size:19px">${y}년 ${m}월 청년회 출석 요약</h3>
     <div class="att-pie-grid">
       ${[
         {label:'동행부',stat:dong,cls:'blue'},
@@ -2329,6 +2403,10 @@ function renderReport(){
   </div>
   <div class="card"><h3>챙겨야 할 분들</h3>
     ${care.length?'<div class="list">'+care.map(c=>`<div class="item"><div class="grow"><div class="title">${esc(c.name)}</div><div class="sub">${esc(c.dept)}</div></div><span class="badge red">결석 ${c.absent}회</span></div>`).join('')+'</div>':'<p class="hint">결석 기록이 없어요.</p>'}
+  </div>
+  <div class="rpt-print-foot print-only">
+    <span>광양교회 청년회 · 월별 출석 보고서 (${y}년 ${m}월)</span>
+    <span>전체 출석률 ${pct(all.rate)} (${all.avg==null?'—':all.avg.toFixed(1)+'명'} / ${all.people}명)</span>
   </div>`;
   
   requestAnimationFrame(()=>{
@@ -2354,7 +2432,19 @@ function renderReport(){
     });
   });
   $('reportMonth').onchange=e=>{reportMonth=e.target.value||thisMonth();renderReport()};
-  $('reportPrint').onclick=()=>window.print();
+  function snapReportPies(){
+    const root=$('page-report');
+    if(!root)return;
+    root.querySelectorAll('.att-pie-fill').forEach(el=>{
+      el.style.transition='none';
+      el.style.strokeDashoffset=el.dataset.target;
+    });
+    root.querySelectorAll('.att-pie-num[data-count]').forEach(el=>{
+      if(el.dataset.count!=='')el.textContent=el.dataset.count+'%';
+    });
+  }
+  $('reportPrint').onclick=()=>{snapReportPies();setTimeout(()=>window.print(),40)};
+  window.addEventListener('beforeprint',snapReportPies);
   $('reportRefresh').onclick=async e=>{
     e.target.disabled=true;
     const ok=await loadAttendance();renderReport();renderDashboard();renderAttendance();
