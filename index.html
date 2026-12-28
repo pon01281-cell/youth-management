@@ -885,6 +885,94 @@ nav.sidenav button{justify-content:flex-start!important}
   .vcal-chip{font-size:9.5px;padding:1px 3px}
 }
 
+/* ---------- Online Presence Box (Sidebar) ---------- */
+.online-box{
+  margin:10px 12px 6px;
+  padding:10px 11px;
+  background:#f8fafc;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+.online-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:7px;
+}
+.online-title{
+  display:flex;align-items:center;gap:6px;
+  font-size:11.5px;font-weight:800;color:var(--ink-2);
+}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:#12b886;display:inline-block;flex-shrink:0;
+  box-shadow:0 0 0 0 rgba(18,184,134,.55);
+  animation:livePulse 2s infinite;
+}
+@keyframes livePulse{
+  0%{box-shadow:0 0 0 0 rgba(18,184,134,.55)}
+  70%{box-shadow:0 0 0 6px rgba(18,184,134,0)}
+  100%{box-shadow:0 0 0 0 rgba(18,184,134,0)}
+}
+.online-cnt{
+  font-size:10.5px;font-weight:800;color:#087f5b;background:#e6fcf5;
+  padding:2px 7px;border-radius:999px;
+}
+.online-ref{
+  border:0;background:transparent;color:var(--muted);cursor:pointer;
+  font-size:12px;padding:0 3px;line-height:1;min-height:auto;
+}
+.online-ref:hover{color:var(--blue)}
+.online-list{
+  display:flex;flex-direction:column;gap:5px;
+  max-height:132px;overflow-y:auto;
+}
+.online-row{
+  display:flex;align-items:center;gap:6px;
+  padding:4px 6px;border-radius:8px;background:#fff;border:1px solid var(--line-soft);
+  font-size:11.5px;min-width:0;
+}
+.online-row .o-name{font-weight:700;color:var(--ink);white-space:nowrap}
+.online-row .o-dept{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.online-row .o-page{
+  font-size:9.5px;font-weight:700;color:var(--blue-text);background:var(--blue-soft);
+  padding:1px 5px;border-radius:5px;white-space:nowrap;flex-shrink:0;
+}
+.online-empty{font-size:11px;color:var(--muted);text-align:center;padding:6px 0}
+
+/* ---------- Member Management ---------- */
+.mem-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.mem-stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.mem-stat .k{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.mem-stat .v{font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-0.02em}
+.mem-stat .v small{font-size:13px;font-weight:700;color:var(--muted);margin-left:2px}
+.mem-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.mem-toolbar input{flex:1;min-width:180px}
+.mem-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mem-chip{
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:auto;
+}
+.mem-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.mem-item{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border:1px solid var(--line-soft);border-radius:14px;background:#fff;flex-wrap:wrap;
+}
+.mem-item+.mem-item{margin-top:8px}
+.mem-dot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex-shrink:0}
+.mem-dot.on{background:#12b886;box-shadow:0 0 0 3px rgba(18,184,134,.18)}
+.mem-info{flex:1;min-width:160px}
+.mem-name{font-size:14.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mem-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.mem-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mem-role{
+  padding:6px 10px;border:1px solid var(--line);border-radius:9px;
+  font-size:12.5px;font-weight:700;color:var(--ink-2);background:#f8fafc;
+}
+.mem-live-pill{font-size:10.5px;font-weight:800;color:#087f5b;background:#e6fcf5;padding:2px 7px;border-radius:999px}
+.mem-me-pill{font-size:10.5px;font-weight:800;color:var(--blue-text);background:var(--blue-soft);padding:2px 7px;border-radius:999px}
+@media(max-width:640px){
+  .mem-stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .mem-stat{padding:11px 12px}
+  .mem-stat .v{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -909,6 +997,16 @@ nav.sidenav button{justify-content:flex-start!important}
       </div>
     </div>
     <nav class="sidenav" id="sidenav" role="tablist" aria-label="주요 메뉴"></nav>
+    <div class="online-box" id="onlineBox" hidden>
+      <div class="online-head">
+        <div class="online-title"><span class="live-dot"></span>실시간 접속</div>
+        <div style="display:flex;align-items:center;gap:4px">
+          <span class="online-cnt" id="onlineCnt">0명</span>
+          <button type="button" class="online-ref" id="onlineRefBtn" title="새로고침" aria-label="접속 현황 새로고침">↻</button>
+        </div>
+      </div>
+      <div class="online-list" id="onlineList"></div>
+    </div>
     <div class="sidebar-foot">
       <div class="user-box" id="userBox" hidden>
         <div class="user-box-top">
@@ -938,6 +1036,7 @@ nav.sidenav button{justify-content:flex-start!important}
       <section class="page" id="page-rules"></section>
       <section class="page" id="page-budget"></section>
       <section class="page" id="page-report"></section>
+      <section class="page" id="page-members"></section>
     </div>
   </main>
 </div>
@@ -1063,7 +1162,8 @@ const ICONS={
   vehicles:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
   rules:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
   budget:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
-  report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>'
+  report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+  members:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16.5c.8-1.6 2-2.5 3.5-2.5s2.7.9 3.5 2.5"/></svg>'
 };
 
 /* ---------- 명단 (내장 기본 데이터) ---------- */
@@ -1124,7 +1224,8 @@ const store={
   vehicles:{'스타리아':{parts:[],wash:[]},'트럭':{parts:[],wash:[]}},
   budget:{plans:{},items:[]},
   rules:DEFAULT_RULES,
-  users:[]
+  users:[],
+  presence:{}
 };
 const BUDGET_CATS=['청년회비','행사비','심방비','차량유지비','기타'];
 
@@ -1172,14 +1273,18 @@ function getSession(){
 }
 function setSession(user,keep){
   currentUser=user;
-  const val=JSON.stringify({id:user.id,name:user.name,dept:user.dept});
+  const val=JSON.stringify({id:user.id,name:user.name,dept:user.dept,role:user.role||'회원'});
   try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY)}catch(e){}
   try{(keep?localStorage:sessionStorage).setItem(SESSION_KEY,val)}catch(e){}
   applySessionUI();
+  if(typeof startPresenceLoop==='function')startPresenceLoop();
 }
 function clearSession(){
+  const prevId=currentUser&&currentUser.id;
   currentUser=null;
   try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY)}catch(e){}
+  if(typeof stopPresenceLoop==='function')stopPresenceLoop();
+  if(prevId&&typeof removePresence==='function')removePresence(prevId);
   applySessionUI();
 }
 function applySessionUI(){
@@ -1267,6 +1372,7 @@ function initAuth(){
   const sess=getSession();
   if(sess&&sess.id){currentUser=sess}
   applySessionUI();
+  if(currentUser&&typeof startPresenceLoop==='function')startPresenceLoop();
 }
 
 /* ---------- 저장/불러오기 ---------- */
@@ -2696,6 +2802,283 @@ function renderReport(){
   };
 }
 
+/* ---------- 실시간 접속 & 회원 관리 ---------- */
+const ONLINE_WINDOW_MS=90*1000;
+const PRESENCE_PRUNE_MS=5*60*1000;
+let presenceTimer=null;
+let lastPingAt=0;
+let memSearch='',memDept='전체';
+const MEM_DEPTS=['전체','회장단','동행부','온유부','친교부','대학선교부'];
+
+function getPageLabel(id){
+  const m=(typeof PAGES!=='undefined'?PAGES:[]).find(p=>p[0]===id);
+  return m?m[1]:id;
+}
+function relTimeKo(ts){
+  if(!ts)return '기록 없음';
+  const diff=Math.max(0,Math.floor((Date.now()-ts)/1000));
+  if(diff<60)return '방금 전';
+  if(diff<3600)return Math.floor(diff/60)+'분 전';
+  if(diff<86400)return Math.floor(diff/3600)+'시간 전';
+  return Math.floor(diff/86400)+'일 전';
+}
+function getOnlineList(){
+  const p=store.presence&&typeof store.presence==='object'?store.presence:{};
+  const now=Date.now();
+  return Object.values(p)
+    .filter(x=>x&&x.id&&(now-(x.ts||0))<=ONLINE_WINDOW_MS)
+    .sort((a,b)=>(b.ts||0)-(a.ts||0));
+}
+function renderOnlineWidget(){
+  const box=$('onlineBox'),cnt=$('onlineCnt'),list=$('onlineList');
+  if(!box||!cnt||!list)return;
+  if(!currentUser){box.hidden=true;return}
+  box.hidden=false;
+  const rows=getOnlineList();
+  cnt.textContent=rows.length+'명';
+  if(!rows.length){
+    list.innerHTML='<div class="online-empty">접속 중인 회원이 없어요</div>';
+    return;
+  }
+  list.innerHTML=rows.map(u=>`<div class="online-row" title="${esc(u.name)} (${esc(u.dept||'')}) · ${esc(relTimeKo(u.ts))}">
+    <span class="live-dot"></span>
+    <span class="o-name">${esc(u.name)}</span>
+    <span class="o-dept">${esc(u.dept||'')}</span>
+    <span class="o-page">${esc(getPageLabel(u.page||'dashboard'))}</span>
+  </div>`).join('');
+}
+async function pingPresence(force){
+  if(!currentUser||!currentUser.id)return;
+  const now=Date.now();
+  if(!force&&now-lastPingAt<12000)return;
+  lastPingAt=now;
+  try{
+    const r=await fetch(API+'?action=kv');
+    const j=await r.json();
+    if(j.ok&&j.data&&j.data.presence&&typeof j.data.presence==='object'){
+      store.presence=j.data.presence;
+    }
+  }catch(e){}
+  if(!store.presence||typeof store.presence!=='object')store.presence={};
+  const pruned={};
+  Object.keys(store.presence).forEach(k=>{
+    const item=store.presence[k];
+    if(item&&item.id&&(now-(item.ts||0))<=PRESENCE_PRUNE_MS)pruned[k]=item;
+  });
+  pruned[currentUser.id]={
+    id:currentUser.id,
+    name:currentUser.name,
+    dept:currentUser.dept||'',
+    role:currentUser.role||'회원',
+    page:currentPage||'dashboard',
+    ts:now
+  };
+  store.presence=pruned;
+  renderOnlineWidget();
+  if(currentPage==='members')renderMembers();
+  await kvSave('presence');
+}
+async function removePresence(uid){
+  if(!uid)return;
+  if(!store.presence||typeof store.presence!=='object')return;
+  delete store.presence[uid];
+  renderOnlineWidget();
+  try{await kvSave('presence')}catch(e){}
+}
+function startPresenceLoop(){
+  stopPresenceLoop();
+  pingPresence(true);
+  presenceTimer=setInterval(()=>{if(!document.hidden)pingPresence(true)},25000);
+}
+function stopPresenceLoop(){
+  if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}
+  renderOnlineWidget();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)pingPresence(true)});
+if($('onlineRefBtn'))$('onlineRefBtn').onclick=()=>{pingPresence(true);toast('접속 현황을 새로고침했어요.')};
+
+async function saveUsersAll(users){
+  store.users=users;
+  saveLocalUsers(users);
+  const ok=await kvSave('users');
+  return ok;
+}
+function openMemberModal(existing){
+  let wrap=$('memModal');
+  if(!wrap){
+    wrap=document.createElement('div');
+    wrap.id='memModal';
+    wrap.className='modal-bg';
+    wrap.innerHTML=`<div class="modal" role="dialog" aria-modal="true" style="max-width:440px">
+      <div class="modal-head"><h3 id="memModalTitle">회원 정보</h3><button type="button" class="x" id="memModalClose">×</button></div>
+      <div class="modal-body" style="display:grid;gap:12px">
+        <label class="f">아이디<input type="text" id="mmId" placeholder="영문/숫자 아이디"></label>
+        <label class="f">이름<input type="text" id="mmName" placeholder="예: 홍길동"></label>
+        <label class="f">부서<select id="mmDept">${MEM_DEPTS.filter(d=>d!=='전체').map(d=>`<option value="${d}">${d}</option>`).join('')}</select></label>
+        <label class="f">권한<select id="mmRole"><option value="회원">회원</option><option value="임원">임원</option><option value="관리자">관리자</option></select></label>
+        <label class="f"><span id="mmPwLabel">비밀번호</span><input type="password" id="mmPw" placeholder="새 비밀번호 (4자 이상)"></label>
+        <div class="row" style="justify-content:flex-end;margin-top:4px">
+          <button type="button" id="mmCancel">취소</button>
+          <button type="button" class="primary" id="mmSave">저장</button>
+        </div>
+      </div>
+    </div>`;
+    document.body.appendChild(wrap);
+    $('memModalClose').onclick=()=>wrap.classList.remove('on');
+    $('mmCancel').onclick=()=>wrap.classList.remove('on');
+    wrap.onclick=e=>{if(e.target===wrap)wrap.classList.remove('on')};
+  }
+  const isEdit=!!existing;
+  $('memModalTitle').textContent=isEdit?'회원 정보 수정':'새 회원 추가';
+  $('mmId').value=isEdit?existing.id:'';
+  $('mmId').disabled=isEdit;
+  $('mmName').value=isEdit?(existing.name||''):'';
+  $('mmDept').value=isEdit?(existing.dept||'동행부'):'동행부';
+  $('mmRole').value=isEdit?(existing.role||'회원'):'회원';
+  $('mmPw').value='';
+  $('mmPwLabel').textContent=isEdit?'비밀번호 변경 (비워두면 유지)':'비밀번호';
+  $('mmSave').onclick=async()=>{
+    const id=$('mmId').value.trim().toLowerCase();
+    const name=$('mmName').value.trim();
+    const dept=$('mmDept').value;
+    const role=$('mmRole').value;
+    const pw=$('mmPw').value;
+    if(!id||!name){toast('아이디와 이름을 입력해 주세요.');return}
+    if(!isEdit&&pw.length<4){toast('비밀번호는 4자 이상 입력해 주세요.');return}
+    if(isEdit&&pw&&pw.length<4){toast('비밀번호는 4자 이상 입력해 주세요.');return}
+    const users=getUsers().slice();
+    if(isEdit){
+      const idx=users.findIndex(u=>u.id===existing.id);
+      if(idx<0)return;
+      const updated={...users[idx],name,dept,role};
+      if(pw){
+        const salt=randHex(12);
+        updated.salt=salt;
+        updated.hash=await hashPw(pw,salt);
+      }
+      users[idx]=updated;
+      if(currentUser&&currentUser.id===updated.id){
+        setSession(updated,!!localStorage.getItem(SESSION_KEY));
+      }
+    }else{
+      if(users.some(u=>u.id===id)){toast('이미 사용 중인 아이디예요.');return}
+      const salt=randHex(12);
+      const hash=await hashPw(pw,salt);
+      users.push({id,name,dept,role,salt,hash,createdAt:todayStr()});
+    }
+    const ok=await saveUsersAll(users);
+    wrap.classList.remove('on');
+    renderMembers();
+    toast(ok?(isEdit?'회원 정보를 수정했어요.':'회원을 추가했어요.'):'현재 기기에 저장했어요.');
+  };
+  wrap.classList.add('on');
+}
+function renderMembers(){
+  const root=$('page-members');
+  if(!root)return;
+  const users=getUsers();
+  const onlineList=getOnlineList();
+  const onlineMap={};
+  onlineList.forEach(o=>{onlineMap[o.id]=o});
+  const staffCnt=users.filter(u=>(u.role==='관리자'||u.role==='임원')).length;
+  const q=memSearch.trim().toLowerCase();
+  const filtered=users
+    .filter(u=>{
+      if(memDept!=='전체'&&(u.dept||'')!==memDept)return false;
+      if(!q)return true;
+      return (u.name||'').toLowerCase().includes(q)||(u.id||'').toLowerCase().includes(q)||(u.dept||'').toLowerCase().includes(q);
+    })
+    .sort((a,b)=>((onlineMap[b.id]?1:0)-(onlineMap[a.id]?1:0))||((a.name||'').localeCompare(b.name||'','ko')));
+
+  root.innerHTML=`
+  <div class="page-head">
+    <div>
+      <h2>회원 관리</h2>
+      <p>가입 회원 목록·권한 관리와 실시간 접속 현황을 확인해요</p>
+    </div>
+    <div class="row">
+      <button type="button" id="memRefBtn">↻ 새로고침</button>
+      <button type="button" class="primary" id="memAddBtn">+ 회원 추가</button>
+    </div>
+  </div>
+  <div class="mem-stats">
+    <div class="mem-stat"><div class="k">전체 회원</div><div class="v">${users.length}<small>명</small></div></div>
+    <div class="mem-stat"><div class="k">실시간 접속</div><div class="v" style="color:#087f5b">${onlineList.length}<small>명</small></div></div>
+    <div class="mem-stat"><div class="k">임원 · 관리자</div><div class="v" style="color:var(--blue)">${staffCnt}<small>명</small></div></div>
+  </div>
+  <div class="card">
+    <div class="mem-toolbar">
+      <input type="text" id="memSearchInput" placeholder="이름, 아이디, 부서 검색" value="${esc(memSearch)}">
+      <div class="mem-chips">
+        ${MEM_DEPTS.map(d=>`<button type="button" class="mem-chip ${memDept===d?'on':''}" data-mdept="${d}">${d}</button>`).join('')}
+      </div>
+    </div>
+    ${filtered.length?filtered.map(u=>{
+      const on=onlineMap[u.id];
+      const isMe=currentUser&&currentUser.id===u.id;
+      const role=u.role||'회원';
+      return `<div class="mem-item">
+        <span class="mem-dot ${on?'on':''}" title="${on?'접속 중':'오프라인'}"></span>
+        <div class="mem-info">
+          <div class="mem-name">
+            ${esc(u.name)}
+            ${isMe?'<span class="mem-me-pill">나</span>':''}
+            ${on?`<span class="mem-live-pill">접속 중 · ${esc(getPageLabel(on.page||'dashboard'))}</span>`:''}
+          </div>
+          <div class="mem-sub">@${esc(u.id)} · ${esc(u.dept||'부서 미지정')} · 가입 ${esc(u.createdAt||'-')}${on?' · '+esc(relTimeKo(on.ts)):''}</div>
+        </div>
+        <div class="mem-actions">
+          <select class="mem-role" data-mrole="${esc(u.id)}" aria-label="${esc(u.name)} 권한">
+            <option value="회원" ${role==='회원'?'selected':''}>회원</option>
+            <option value="임원" ${role==='임원'?'selected':''}>임원</option>
+            <option value="관리자" ${role==='관리자'?'selected':''}>관리자</option>
+          </select>
+          <button type="button" class="small" data-medit="${esc(u.id)}">수정</button>
+          <button type="button" class="small danger" data-mdel="${esc(u.id)}" ${isMe?'disabled title="본인 계정은 삭제할 수 없어요"':''}>삭제</button>
+        </div>
+      </div>`;
+    }).join(''):'<p class="hint" style="padding:20px 0;text-align:center">조건에 맞는 회원이 없어요.</p>'}
+    <p class="hint" style="margin-top:14px">※ 실시간 접속은 약 25초 주기로 갱신되며, 최근 90초 내 활동한 회원을 표시해요.</p>
+  </div>`;
+
+  $('memAddBtn').onclick=()=>openMemberModal(null);
+  $('memRefBtn').onclick=async()=>{await kvLoad();await pingPresence(true);renderMembers();toast('회원·접속 현황을 새로고침했어요.')};
+  const sIn=$('memSearchInput');
+  if(sIn)sIn.oninput=()=>{
+    memSearch=sIn.value;
+    const pos=sIn.selectionStart;
+    renderMembers();
+    const ni=$('memSearchInput');
+    if(ni){ni.focus();try{ni.setSelectionRange(pos,pos)}catch(e){}}
+  };
+  root.querySelectorAll('[data-mdept]').forEach(b=>b.onclick=()=>{memDept=b.dataset.mdept;renderMembers()});
+  root.querySelectorAll('[data-mrole]').forEach(sel=>sel.onchange=async()=>{
+    const uid=sel.dataset.mrole,newRole=sel.value;
+    const list=getUsers().slice();
+    const idx=list.findIndex(u=>u.id===uid);
+    if(idx<0)return;
+    list[idx]={...list[idx],role:newRole};
+    await saveUsersAll(list);
+    renderMembers();
+    toast(list[idx].name+'님 권한을 ['+newRole+'](으)로 변경했어요.');
+  });
+  root.querySelectorAll('[data-medit]').forEach(b=>b.onclick=()=>{
+    const u=getUsers().find(x=>x.id===b.dataset.medit);
+    if(u)openMemberModal(u);
+  });
+  root.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=async()=>{
+    const uid=b.dataset.mdel;
+    const u=getUsers().find(x=>x.id===uid);
+    if(!u)return;
+    if(!(await askConfirm(u.name+'(@'+uid+') 회원을 삭제할까요?','삭제한 회원은 다시 가입해야 해요.')))return;
+    const list=getUsers().filter(x=>x.id!==uid);
+    await saveUsersAll(list);
+    await removePresence(uid);
+    renderMembers();
+    toast(u.name+' 회원을 삭제했어요.');
+  });
+}
+
 /* ---------- Navigation (Left Sidebar + Mobile Drawer) ---------- */
 const NAV_GROUPS=[
   {label:'주요',items:[
@@ -2710,11 +3093,12 @@ const NAV_GROUPS=[
     ['vehicles','차량 관리'],
     ['budget','예산 관리'],
     ['rules','청년회 규정'],
-    ['report','월별 출석 보고']
+    ['report','월별 출석 보고'],
+    ['members','회원 관리']
   ]}
 ];
 const PAGES=NAV_GROUPS.flatMap(g=>g.items);
-const RENDER={dashboard:renderDashboard,notes:renderNotes,events:renderEvents,attendance:renderAttendance,fellowship:renderFellowship,visits:renderVisits,vehicles:renderVehicles,rules:renderRules,budget:renderBudget,report:renderReport};
+const RENDER={dashboard:renderDashboard,notes:renderNotes,events:renderEvents,attendance:renderAttendance,fellowship:renderFellowship,visits:renderVisits,vehicles:renderVehicles,rules:renderRules,budget:renderBudget,report:renderReport,members:renderMembers};
 let currentPage='dashboard';
 
 function closeDrawer(){$('sidebar').classList.remove('open');$('scrim').classList.remove('open')}
@@ -2745,6 +3129,7 @@ function showPage(id){
   PAGES.forEach(([pid])=>$('page-'+pid).classList.toggle('on',pid===id));
   RENDER[id]();
   if(id==='fellowship')requestAnimationFrame(fitPoster);
+  if(currentUser)pingPresence(false);
   window.scrollTo({top:0});
   updateRulesTopBtn();
 }
@@ -2764,6 +3149,7 @@ initAuth();
 showPage('dashboard');
 (async()=>{
   const ok=await kvLoad();
+  renderOnlineWidget();
   if(ok&&currentPage!=='fellowship')RENDER[currentPage]();
   const attOk=await loadAttendance();
   if(attOk&&(currentPage==='dashboard'||currentPage==='attendance'||currentPage==='report'||currentPage==='visits'))RENDER[currentPage]();
