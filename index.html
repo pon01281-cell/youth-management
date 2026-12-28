@@ -1168,6 +1168,115 @@ nav.sidenav button{justify-content:flex-start!important}
   .b27-kpis{grid-template-columns:repeat(2,1fr);gap:9px}
   .b27-notes{grid-template-columns:1fr}
 }
+
+/* ---------- 메뉴 개편 · 신규 기능 (2026-12-29) ---------- */
+/* 차량 관리 담당자 */
+.veh-mgr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:12px;padding:16px 18px;background:var(--blue-soft);border-radius:18px}
+.veh-mgr-lbl{font-size:12.5px;font-weight:700;color:var(--blue-text);margin-bottom:5px}
+.veh-mgr-names{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.veh-mgr-names .rk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:var(--surface);color:var(--blue-text);font-size:11.5px;font-weight:800;font-style:normal;margin-right:6px}
+.veh-mgr-names .sep{color:var(--muted-2);font-weight:400}
+.veh-trip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border:1px dashed var(--line);border-radius:14px;background:var(--surface-subtle);margin-bottom:16px;font-size:13.5px;color:var(--ink-2);line-height:1.5}
+.veh-trip b{color:var(--ink)}
+
+/* 공통 칩 (다크모드 대응) */
+.dchip{border:1px solid var(--line);background:var(--surface-subtle);color:var(--ink-3);border-radius:999px;padding:7px 13px;min-height:36px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.dchip:hover{border-color:var(--blue);color:var(--blue-text)}
+.dchip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* 회비 납부 */
+.dues-acc-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:720px){.dues-acc-grid{grid-template-columns:repeat(2,1fr)}}
+.dues-acc{background:var(--surface-subtle);border:1px solid var(--line-soft);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.dues-acc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.dues-acc-title{font-size:12.5px;font-weight:700;color:var(--ink-3)}
+.dues-acc-num{font-size:21px;font-weight:800;color:var(--ink);letter-spacing:.01em;font-variant-numeric:tabular-nums;word-break:break-all}
+.dues-acc-meta{font-size:12.5px;color:var(--muted)}
+.dues-sum{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.dsum{flex:1;min-width:90px;background:var(--surface-subtle);border:1px solid var(--line-soft);border-radius:14px;padding:10px 12px}
+.dsum .k{font-size:12px;font-weight:700;color:var(--muted)}
+.dsum .v{font-size:21px;font-weight:800;color:var(--ink);line-height:1.2}
+.dsum.wan .v{color:var(--teal-text)}
+.dsum.part .v{color:var(--amber-text)}
+.dsum.mi .v{color:var(--red-text)}
+.dues-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:720px){.dues-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.dues-grid{grid-template-columns:repeat(3,1fr)}}
+.dues-card{display:flex;align-items:center;gap:9px;padding:11px 13px;border:1px solid var(--line-soft);border-radius:14px;background:var(--surface-subtle);cursor:pointer;transition:border-color .15s,transform .1s}
+.dues-card:hover{border-color:var(--blue)}
+.dues-card:active{transform:scale(.985)}
+.dues-grow{flex:1;min-width:0}
+.dues-grow .n{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:14.5px;font-weight:800;color:var(--ink)}
+.dues-grow .m{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.dues-grow .n .badge{font-size:10.5px;padding:2px 6px;border-radius:6px}
+
+/* 상태 선택 세그 (모달) */
+.stseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);padding:4px;border-radius:12px}
+.stseg.st2{grid-template-columns:repeat(2,1fr)}
+.stseg button{border:0;background:transparent;padding:9px;border-radius:9px;font-size:13.5px;font-weight:800;color:var(--ink-3);cursor:pointer;min-height:auto}
+.stseg button.on{background:var(--surface);color:var(--blue-text);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+
+/* 전체임원모임 출석 */
+.exec-dates{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;max-width:100%}
+.exec-dates::-webkit-scrollbar{display:none}
+.exec-card{background:var(--surface-subtle);border:1px solid var(--line-soft);border-radius:16px;padding:16px}
+.exec-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.exec-grp{margin-top:12px}
+.exec-grp-lbl{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.exec-chips{display:flex;flex-wrap:wrap;gap:6px}
+.exec-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:10px;padding:7px 10px;min-height:36px;font-size:13px;font-weight:700;cursor:pointer;transition:border-color .12s,background .12s}
+.exec-chip .st{font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:5px;background:var(--surface-hover);color:var(--muted)}
+.exec-chip.p{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-text)}
+.exec-chip.p .st{background:var(--blue);color:#fff}
+.exec-chip.a{border-color:var(--red);background:var(--red-soft);color:var(--red-text)}
+.exec-chip.a .st{background:var(--red);color:#fff}
+
+/* 봉사·당번표 / 행사 준비 공통 */
+.dform{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media(min-width:720px){.dform{grid-template-columns:1fr 1fr}.dform .full{grid-column:1/-1}}
+.duty-item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--line-soft);border-radius:14px;background:var(--surface-subtle);margin-top:8px}
+.duty-item.done{opacity:.65}
+.duty-item .grow{flex:1;min-width:150px}
+.duty-item .t{font-size:14.5px;font-weight:800;color:var(--ink);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.duty-item .s{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5;word-break:break-word}
+.pray-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+@media(min-width:720px){.pray-grid{grid-template-columns:1fr 1fr}}
+.chk-item{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.chk-box{width:22px;height:22px;border-radius:7px;flex:0 0 22px;margin-top:1px;border:2px solid var(--muted-2);background:var(--surface);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.chk-item.done .chk-box{background:var(--blue);border-color:var(--blue)}
+.chk-box svg{width:13px;height:13px;color:#fff;opacity:0}
+.chk-item.done .chk-box svg{opacity:1}
+.chk-item.done .chk-txt{text-decoration:line-through;color:var(--muted)}
+
+/* 행사·수련회 차량편성 */
+.ret-count{display:flex;flex-wrap:wrap;gap:8px}
+.ret-kpi{flex:1;min-width:110px;background:var(--surface-subtle);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px}
+.ret-kpi .k{font-size:12px;font-weight:700;color:var(--muted)}
+.ret-kpi .v{font-size:21px;font-weight:800;color:var(--ink);line-height:1.25;letter-spacing:-.02em}
+.ret-kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+.ret-kpi.ok{border-color:var(--teal)}
+.ret-kpi.bad{border-color:var(--red)}
+.ret-seg{border:1px solid var(--line-soft);background:var(--surface-subtle);border-radius:18px;padding:14px 16px;margin-top:12px}
+.ret-seg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.ret-seg-title{font-size:15.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ret-vehs{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+@media(min-width:1100px){.ret-vehs{grid-template-columns:1fr 1fr}}
+.ret-veh{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 13px;cursor:pointer;transition:border-color .15s}
+.ret-veh:hover{border-color:var(--blue)}
+.ret-veh-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ret-veh-nm{font-size:14.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ret-veh-ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.ret-person{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:9px;font-size:13px;font-weight:700;background:var(--surface-subtle);color:var(--ink-2);border:1px solid var(--line-soft)}
+.ret-person.drv{background:var(--blue-soft);color:var(--blue-text);border-color:transparent}
+.ret-person .vd{font-size:10px;font-weight:800;padding:1px 4px;border-radius:4px;background:var(--blue);color:#fff}
+.rt-event-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 4px}
+.rt-event-nm{font-size:15.5px;font-weight:800;color:var(--ink)}
+
+/* 다크모드 보완 (탭·배지) */
+html[data-theme="dark"] .segbar button[aria-pressed=true]{background:var(--surface-hover);color:var(--ink);box-shadow:none}
+html[data-theme="dark"] .segbar button:hover{background:rgba(255,255,255,.06)}
+html[data-theme="dark"] .badge.gray{background:var(--surface-hover);color:var(--ink-3)}
+html[data-theme="dark"] .badge.dark{background:var(--surface-hover);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1227,6 +1336,8 @@ nav.sidenav button{justify-content:flex-start!important}
       <section class="page" id="page-attendance"></section>
       <section class="page" id="page-fellowship"></section>
       <section class="page" id="page-visits"></section>
+      <section class="page" id="page-duties"></section>
+      <section class="page" id="page-retreat"></section>
       <section class="page" id="page-vehicles"></section>
       <section class="page" id="page-rules"></section>
       <section class="page" id="page-budget"></section>
@@ -1358,7 +1469,9 @@ const ICONS={
   rules:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
   budget:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
   report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
-  members:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16.5c.8-1.6 2-2.5 3.5-2.5s2.7.9 3.5 2.5"/></svg>'
+  members:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16.5c.8-1.6 2-2.5 3.5-2.5s2.7.9 3.5 2.5"/></svg>',
+  duties:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.2V3.4A1.4 1.4 0 0 1 10.4 2h3.2A1.4 1.4 0 0 1 15 3.4v.8"/><path d="m9 13 2 2 4-4"/></svg>',
+  retreat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 20h19"/><path d="M4.5 20 12 5l7.5 15"/><path d="M12 12.5V20"/><path d="M8.8 20 12 14.2 15.2 20"/></svg>'
 };
 
 /* ---------- 명단 (내장 기본 데이터) ---------- */
@@ -1439,7 +1552,11 @@ const store={
   users:[],
   presence:{},
   ynTodos:Object.assign({},YN_INIT_TODOS),
-  ynCustom:{notes:[],todos:[],catItems:[],pending:[]}
+  ynCustom:{notes:[],todos:[],catItems:[],pending:[]},
+  dues2027:{},
+  execAtt:{_labels:{'2026-12-27':'전체임원수련회'}},
+  duties:null,
+  retreats:null
 };
 function ynEnsureCustom(){
   if(!store.ynCustom||typeof store.ynCustom!=='object')store.ynCustom={notes:[],todos:[],catItems:[],pending:[]};
@@ -3046,6 +3163,7 @@ const PART_ITEMS=['엔진오일','타이어','브레이크패드','배터리','�
 let carTab='스타리아';
 function renderVehicles(){
   const v=store.vehicles[carTab]||{parts:[],wash:[]};
+  const nextTrip=(store.events||[]).filter(e=>dday(e.end||e.start)>=0&&/(수련회|집회|야외교제)/.test(e.title||'')).sort((a,b)=>a.start.localeCompare(b.start))[0];
   const latest={};(v.parts||[]).forEach(p=>{if(!latest[p.item]||p.date>latest[p.item].date)latest[p.item]=p});
   const status=PART_ITEMS.map(item=>{
     const p=latest[item];
@@ -3058,6 +3176,17 @@ function renderVehicles(){
   <div class="page-head">
     <div><h2>차량 관리</h2><p>소모품 교체 주기와 세차 기록을 한곳에서 관리해요</p></div>
     <div class="segbar">${Object.keys(store.vehicles).map(car=>`<button type="button" data-car="${esc(car)}" aria-pressed="${car===carTab}">${esc(car)}</button>`).join('')}</div>
+  </div>
+  <div class="veh-mgr">
+    <div>
+      <div class="veh-mgr-lbl">차량 관리 담당자 (스타리아 · 트럭 공통)</div>
+      <div class="veh-mgr-names"><span><i class="rk">정</i>최재영b</span><span class="sep">|</span><span><i class="rk">부</i>남재봉b</span></div>
+    </div>
+    <div class="hint">소모품 교체 · 세차 기록 관리</div>
+  </div>
+  <div class="veh-trip">
+    <div>${nextTrip?`<b>다가오는 운송 일정</b> · ${esc(nextTrip.start)}${nextTrip.end&&nextTrip.end!==nextTrip.start?'~'+esc(nextTrip.end.slice(5)):''} ${esc(nextTrip.title)} — `:''}수련회·집회 차량편성은 <b>행사 · 수련회 준비</b>에서 확인해요.</div>
+    <button type="button" class="small soft" data-goto-retreat="1">행사 · 수련회 준비 →</button>
   </div>
   <div class="card"><h3>${esc(carTab)} 소모품 현황</h3>
     <div class="scrollx"><table><tr><th>항목</th><th>최근 교체</th><th>다음 예정</th><th>상태</th></tr>${status}</table></div>
@@ -3088,6 +3217,8 @@ function renderVehicles(){
     </div>
   </div>`;
   document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{carTab=b.dataset.car;renderVehicles()});
+  const grBtn=$('page-vehicles').querySelector('[data-goto-retreat]');
+  if(grBtn)grBtn.onclick=()=>showPage('retreat');
   $('partAdd').onclick=async()=>{
     const date=$('partDate').value;if(!date){toast('교체일을 적어 주세요.');return}
     v.parts.push({id:uid(),item:$('partItem').value,date,km:$('partKm').value,cost:$('partCost').value,
@@ -3457,7 +3588,7 @@ function renderBudget(){
         ${BUDGET_2027_NOTES.map(n=>`<details class="b27-note"><summary>${esc(n.title)}</summary><div class="nb">${esc(n.body)}</div></details>`).join('')}
       </div>
     </div>
-  `:`
+  `:budgetTab==='ledger'?`
     <div class="card">
       <div class="card-head">
         <h3>입출금 내역 (${filtered.length}건)</h3>
@@ -3481,7 +3612,7 @@ function renderBudget(){
         </div>`;
       }).join('')+'</div>':'<p class="hint" style="padding:24px 0;text-align:center">아직 기록된 입출금 내역이 없어요. 위 <b>+ 수입·지출 기록</b> 버튼으로 바로 넣어 보세요!</p>'}
     </div>
-  `;
+  `:renderDuesTabHtml();
 
   $('page-budget').innerHTML=`
   <div class="page-head">
@@ -3491,7 +3622,7 @@ function renderBudget(){
       <button type="button" class="primary" id="bNewTxBtn">+ 수입·지출 기록</button>
     </div>
   </div>
-  <div class="b27-sheet-bar">
+  ${budgetTab==='dues'?'':`<div class="b27-sheet-bar">
     <span>${store.budget.sheetUrl?'구글 시트 연결됨: <b>'+esc(store.budget.sheetUrl.slice(0,52))+'…</b>':'📄 <b>구글 시트 링크 대기 중</b> — 시트 만드신 뒤 링크 주시면 양방향 자동 연동해 드릴게요.'}</span>
     ${store.budget.sheetUrl?`<a href="${esc(store.budget.sheetUrl)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--blue)">시트 열기 ↗</a>`:''}
   </div>
@@ -3500,10 +3631,11 @@ function renderBudget(){
     <div class="b27-kpi"><div class="k">청년회(전체) 예산</div><div class="v" style="color:var(--blue)">${won(bs.plan)}</div><div class="s">지출 ${won(bs.expense)} · 잔액 ${won(bs.plan-bs.expense)}</div></div>
     <div class="b27-kpi"><div class="k">온유부 예상 회비</div><div class="v">${won(1620000)}</div><div class="s">청년 12명 · 대학 3명</div></div>
     <div class="b27-kpi"><div class="k">동행부 예상 회비</div><div class="v">${won(1740000)}</div><div class="s">청년 14명 · 대학 1명</div></div>
-  </div>
+  </div>`}
   <div class="segbar" style="margin-bottom:14px">
     <button type="button" data-btab="plan" aria-pressed="${budgetTab==='plan'}">2027 세부예산</button>
     <button type="button" data-btab="ledger" aria-pressed="${budgetTab==='ledger'}">입출금 내역 (${items.length})</button>
+    <button type="button" data-btab="dues" aria-pressed="${budgetTab==='dues'}">회비 납부</button>
   </div>
   ${tabHtml}`;
 
@@ -3516,6 +3648,7 @@ function renderBudget(){
     toast(store.budget.sheetUrl?'시트 링크를 저장했어요!':'시트 링크를 비웠어요.');
   };
   document.querySelectorAll('[data-btab]').forEach(b=>b.onclick=()=>{budgetTab=b.dataset.btab;renderBudget()});
+  if(budgetTab==='dues')bindDuesTab();
   document.querySelectorAll('[data-pedit]').forEach(b=>b.onclick=()=>{
     const it=store.budget.annual2027.find(x=>x.id===b.dataset.pedit);
     if(it)openPlanEditModal(it);
@@ -3536,7 +3669,27 @@ function renderBudget(){
 
 /* ---------- 10. 월별 보고 ---------- */
 let reportMonth=thisMonth();
+let reportTab='dept'; // dept | exec
+function bindReportTabs(){
+  document.querySelectorAll('#page-report [data-rtab]').forEach(b=>b.onclick=()=>{reportTab=b.dataset.rtab;renderReport()});
+}
 function renderReport(){
+  const reportTabBar=`<div class="segbar noprint" style="margin-bottom:14px">
+    <button type="button" data-rtab="dept" aria-pressed="${reportTab==='dept'}">부서별 출석</button>
+    <button type="button" data-rtab="exec" aria-pressed="${reportTab==='exec'}">전체임원모임 출석</button>
+  </div>`;
+  if(reportTab==='exec'){
+    $('page-report').innerHTML=`
+    <div class="page-head noprint">
+      <div><h2>월별 출석 보고</h2><p>전체임원모임(매월 첫째 주 일요일) 출석만 따로 체크해요</p></div>
+      <div class="row"><button type="button" id="execRefresh">↻ 새로고침</button></div>
+    </div>
+    ${reportTabBar}
+    ${renderExecAttHtml()}`;
+    bindReportTabs();
+    bindExecAtt();
+    return;
+  }
   const [y,m]=reportMonth.split('-').map(Number);
   const first=new Date(y,m-1,1),lastDay=new Date(y,m,0).getDate();
   const cellStat=(dept,date)=>{
@@ -3578,6 +3731,7 @@ function renderReport(){
       <button class="primary" id="reportPrint">인쇄 / PDF</button>
     </div>
   </div>
+  ${reportTabBar}
   <div class="rpt-print-head print-only">
     <div>
       <div class="rpt-print-brand">GWANGYANG CHURCH YOUTH</div>
@@ -3672,6 +3826,7 @@ function renderReport(){
     });
   }
   $('reportPrint').onclick=()=>{snapReportPies();setTimeout(()=>window.print(),40)};
+  bindReportTabs();
   window.addEventListener('beforeprint',snapReportPies);
   $('reportRefresh').onclick=async e=>{
     e.target.disabled=true;
@@ -3961,6 +4116,1008 @@ function renderMembers(){
   });
 }
 
+
+/* ---------- 메뉴 개편 · 신규 기능 (2026-12-29) ---------- */
+function chkSvg(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'}
+async function copyText(txt,okMsg){
+  let ok=false;
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);ok=true}
+  }catch(e){ok=false}
+  if(!ok){
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=txt;ta.setAttribute('readonly','');
+      ta.style.cssText='position:fixed;top:-1000px;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta);ta.focus();ta.select();
+      try{ta.setSelectionRange(0,txt.length)}catch(e){}
+      ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ok=false}
+  }
+  toast(ok?(okMsg||'복사했어요.'):'복사하지 못했어요. 길게 눌러 직접 복사해 주세요.');
+  return ok;
+}
+
+/* ---------- 예산 관리 · 회비 납부 탭 ---------- */
+const DUES_ACCOUNTS=[
+  {key:'dong',label:'동행부 계좌',cls:'teal',num:'3333261010614',bank:'카카오뱅크',holder:'박인혜',fee:''},
+  {key:'onyu',label:'온유부 계좌',cls:'amber',num:'3333393988553',bank:'카카오뱅크',holder:'손효서',fee:''},
+  {key:'execAll',label:'청년회 전체 임원 계좌(2027)',cls:'blue',num:'3333290226379',bank:'카카오뱅크',holder:'선주향',fee:'회비: 월 10,000원'},
+  {key:'chair',label:'청년회장단 계좌(2027)',cls:'purple',num:'3333262719398',bank:'카카오뱅크',holder:'선주향',fee:'회비: 월 10,000원'}
+];
+const DUES_FILTERS=['전체','동행부','온유부','전체임원','회장단'];
+const DUES_ST=['미납','부분','완납'];
+let duesFilter='전체';
+function uniqNames(arr){
+  const out=[],seen={};
+  const add=n=>{if(!n)return;const k=String(n).replace(/\s+/g,'');if(seen[k])return;seen[k]=1;out.push(String(n))};
+  (arr||[]).forEach(m=>{
+    if(!m)return;
+    if(typeof m==='object'){if(m.m)return;add(m.n);return}
+    add(m);
+  });
+  return out;
+}
+function deptRoster(d){return uniqNames([...d.leaders.map(x=>x[1]),...d.brothers,...d.sisters])}
+function execRoster(){const o=ORG_CHART_2027;return uniqNames([...o.exec.map(x=>x[1]),...o.dong.leaders.map(x=>x[1]),...o.onyu.leaders.map(x=>x[1]),...o.fellow.leaders.map(x=>x[1]),...o.college.leaders.map(x=>x[1])])}
+function chairRoster(){return ORG_CHART_2027.exec.map(x=>x[1])}
+function duesListFor(filter){
+  if(filter==='동행부')return deptRoster(ORG_CHART_2027.dong);
+  if(filter==='온유부')return deptRoster(ORG_CHART_2027.onyu);
+  if(filter==='전체임원')return execRoster();
+  if(filter==='회장단')return chairRoster();
+  return uniqNames([...deptRoster(ORG_CHART_2027.dong),...deptRoster(ORG_CHART_2027.onyu),...execRoster()]);
+}
+function duesGroupsOf(name){
+  const g=[];
+  if(deptRoster(ORG_CHART_2027.dong).includes(name))g.push('동행부');
+  if(deptRoster(ORG_CHART_2027.onyu).includes(name))g.push('온유부');
+  if(execRoster().includes(name))g.push('전체임원');
+  if(chairRoster().includes(name))g.push('회장단');
+  return g;
+}
+function ensureDues(){
+  if(!store.dues2027||typeof store.dues2027!=='object'||Array.isArray(store.dues2027))store.dues2027={};
+  return store.dues2027;
+}
+function duesRec(name){
+  const d=ensureDues();const r=d[name];
+  if(r&&typeof r==='object')return {s:DUES_ST.includes(r.s)?r.s:'미납',months:r.months||'',memo:r.memo||''};
+  return {s:'미납',months:'',memo:''};
+}
+function duesBadgeCls(st){return st==='완납'?'teal':st==='부분'?'amber':'red'}
+function renderDuesTabHtml(){
+  const accHtml=DUES_ACCOUNTS.map(a=>`<div class="dues-acc">
+    <div class="dues-acc-top"><span class="badge ${a.cls}">${esc(a.label)}</span><button type="button" class="small" data-acc-copy="${esc(a.num)}" data-acc-label="${esc(a.label)}">번호 복사</button></div>
+    <div class="dues-acc-num">${esc(a.num)}</div>
+    <div class="dues-acc-meta">${esc(a.bank)} · ${esc(a.holder)}${a.fee?' · <b style="color:var(--ink-2)">'+esc(a.fee)+'</b>':''}</div>
+  </div>`).join('');
+  const list=duesListFor(duesFilter);
+  const stat={'완납':0,'부분':0,'미납':0};
+  list.forEach(n=>{const st=duesRec(n).s;stat[st]=(stat[st]||0)+1});
+  const chips=DUES_FILTERS.map(f=>`<button type="button" class="dchip" data-duesfilter="${f}" aria-pressed="${duesFilter===f}">${f} ${duesListFor(f).length}</button>`).join('');
+  const cards=list.map(n=>{
+    const r=duesRec(n);const cl=duesBadgeCls(r.s);
+    const gs=duesGroupsOf(n).map(g=>`<span class="badge ${g==='동행부'?'teal':g==='온유부'?'amber':g==='회장단'?'purple':''}">${g}</span>`).join('');
+    const sub=(r.months||r.memo)?[r.months,r.memo].filter(Boolean).map(esc).join(' · '):'눌러서 상태 변경 (미납 → 부분 → 완납)';
+    return `<div class="dues-card" data-dues="${esc(n)}" role="button" tabindex="0" aria-label="${esc(n)} 회비 ${r.s}">
+      <div class="dues-grow"><div class="n"><span>${esc(n)}</span>${gs}</div><div class="m">${sub}</div></div>
+      <span class="badge ${cl}">${r.s}</span>
+      <button type="button" class="small" data-duesedit="${esc(n)}" aria-label="${esc(n)} 납부 메모 수정">수정</button>
+    </div>`;
+  }).join('');
+  return `
+  <div class="card">
+    <div class="card-head"><h3>2027 회비 계좌</h3><span class="hint">번호 복사 버튼으로 바로 복사</span></div>
+    <div class="dues-acc-grid">${accHtml}</div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>회비 납부 체크리스트</h3><span class="hint">${duesFilter} ${list.length}명</span></div>
+    <div class="filter-chips" style="margin-bottom:6px">${chips}</div>
+    <div class="dues-sum">
+      <div class="dsum wan"><div class="k">완납</div><div class="v">${stat['완납']}</div></div>
+      <div class="dsum part"><div class="k">부분</div><div class="v">${stat['부분']}</div></div>
+      <div class="dsum mi"><div class="k">미납</div><div class="v">${stat['미납']}</div></div>
+    </div>
+    <p class="hint" style="margin-bottom:10px">카드를 누르면 <b>미납 → 부분 → 완납</b> 순으로 바뀌고 바로 저장돼요. · 명단은 2027 조직도 기준(군복무 제외)이에요.</p>
+    ${list.length?`<div class="dues-grid">${cards}</div>`:'<p class="hint">표시할 인원이 없어요.</p>'}
+  </div>`;
+}
+function bindDuesTab(){
+  const root=$('page-budget');
+  if(!root)return;
+  root.querySelectorAll('[data-acc-copy]').forEach(b=>b.onclick=()=>{
+    const acc=DUES_ACCOUNTS.find(a=>a.num===b.dataset.accCopy)||{};
+    copyText(b.dataset.accCopy,b.dataset.accLabel+' 번호를 복사했어요 · '+acc.bank+' '+acc.holder);
+  });
+  root.querySelectorAll('[data-duesfilter]').forEach(b=>b.onclick=()=>{duesFilter=b.dataset.duesfilter;renderBudget()});
+  root.querySelectorAll('[data-dues]').forEach(c=>{
+    const act=async()=>{
+      const name=c.dataset.dues;
+      const cur=duesRec(name).s;
+      const next=DUES_ST[(DUES_ST.indexOf(cur)+1)%DUES_ST.length];
+      const d=ensureDues();
+      d[name]=Object.assign({},d[name]||{},{s:next});
+      renderBudget();
+      const ok=await kvSave('dues2027');
+      toast(name+' · '+next+(ok?' 저장했어요.':' (이 기기에만 저장됨)'));
+    };
+    c.onclick=e=>{if(e.target&&e.target.closest&&e.target.closest('[data-duesedit]'))return;act()};
+    c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}};
+  });
+  root.querySelectorAll('[data-duesedit]').forEach(b=>b.onclick=e=>{e.stopPropagation();openDuesModal(b.dataset.duesedit)});
+}
+function openDuesModal(name){
+  const r=duesRec(name);
+  const gs=duesGroupsOf(name).join(' · ')||'-';
+  let wrap=$('duesModal');
+  if(!wrap){
+    wrap=document.createElement('div');
+    wrap.id='duesModal';wrap.className='modal-bg';
+    wrap.innerHTML=`<div class="modal" role="dialog" aria-modal="true" style="max-width:400px">
+      <div class="modal-head"><h3 id="dmTitle">회비 납부</h3><button type="button" class="ghost small" id="dmClose">닫기</button></div>
+      <p class="hint" id="dmSub" style="margin:-8px 0 12px"></p>
+      <div class="stseg" style="margin-bottom:12px">
+        <button type="button" data-dms="미납">미납</button>
+        <button type="button" data-dms="부분">부분</button>
+        <button type="button" data-dms="완납">완납</button>
+      </div>
+      <label class="f">납부 월<input type="text" id="dmMonths" placeholder="예: 1~6월 / 1~3월"></label>
+      <label class="f">메모<input type="text" id="dmMemo" placeholder="예: 상반기 완납 · 7/12 입금"></label>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button type="button" id="dmCancel">취소</button>
+        <button type="button" class="primary" id="dmSave">저장</button>
+      </div>
+    </div>`;
+    document.body.appendChild(wrap);
+    $('dmClose').onclick=()=>wrap.classList.remove('on');
+    $('dmCancel').onclick=()=>wrap.classList.remove('on');
+    wrap.onclick=e=>{if(e.target===wrap)wrap.classList.remove('on')};
+  }
+  let sel=r.s;
+  const sync=()=>wrap.querySelectorAll('[data-dms]').forEach(b=>b.classList.toggle('on',b.dataset.dms===sel));
+  wrap.querySelectorAll('[data-dms]').forEach(b=>{b.onclick=()=>{sel=b.dataset.dms;sync()}});
+  $('dmTitle').textContent=name+' 회비 납부';
+  $('dmSub').textContent='소속: '+gs;
+  $('dmMonths').value=r.months;
+  $('dmMemo').value=r.memo;
+  sync();
+  $('dmSave').onclick=async()=>{
+    const d=ensureDues();
+    d[name]={s:sel,months:$('dmMonths').value.trim(),memo:$('dmMemo').value.trim()};
+    wrap.classList.remove('on');
+    renderBudget();
+    const ok=await kvSave('dues2027');
+    toast(ok?name+' 납부 정보를 저장했어요.':'이 기기에만 저장됐어요.');
+  };
+  wrap.classList.add('on');
+}
+
+/* ---------- 월별 출석 보고 · 전체임원모임 출석 탭 ---------- */
+const EXEC_FIRST_SUNDAYS_2027=['2027-01-03','2027-02-07','2027-03-07','2027-04-04','2027-05-02','2027-06-06','2027-07-04','2027-08-01','2027-09-05','2027-10-03','2027-11-07','2027-12-05'];
+const EXEC_DEFAULT_LABELS={'2026-12-27':'전체임원수련회'};
+let execSelDate='';
+function ensureExecAtt(){
+  if(!store.execAtt||typeof store.execAtt!=='object'||Array.isArray(store.execAtt))store.execAtt={};
+  const e=store.execAtt;
+  if(!e._labels||typeof e._labels!=='object'||Array.isArray(e._labels))e._labels=Object.assign({},EXEC_DEFAULT_LABELS);
+  return e;
+}
+function execOfficerGroups(){
+  const o=ORG_CHART_2027;
+  const mk=(label,list)=>{
+    const seen={},out=[];
+    list.forEach(([role,name])=>{const k=String(name).replace(/\s+/g,'');if(seen[k])return;seen[k]=1;out.push({name,role})});
+    return {label,members:out};
+  };
+  return [
+    mk('회장단',o.exec),
+    mk('동행부 임원',o.dong.leaders),
+    mk('온유부 임원',o.onyu.leaders),
+    mk('대학선교부',o.college.leaders),
+    {label:'담당전도인',members:[{name:o.pastor.name,role:o.pastor.role}]}
+  ];
+}
+function execAttDates(){
+  const e=ensureExecAtt();
+  const set={};
+  EXEC_FIRST_SUNDAYS_2027.forEach(d=>{set[d]=1});
+  Object.keys(e).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k))set[k]=1});
+  Object.keys(e._labels||{}).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k))set[k]=1});
+  return Object.keys(set).sort();
+}
+function execDateLabel(d){
+  const e=ensureExecAtt();
+  const dt=new Date(d+'T00:00:00');
+  const wd=['일','월','화','수','목','금','토'][dt.getDay()];
+  const custom=(e._labels&&e._labels[d])||EXEC_DEFAULT_LABELS[d];
+  const md=d.slice(5).split('-').map(Number);
+  return md[0]+'/'+md[1]+' ('+wd+')'+(custom?' '+custom:'');
+}
+function execFullLabel(d){
+  const e=ensureExecAtt();
+  const dt=new Date(d+'T00:00:00');
+  const wd=['일','월','화','수','목','금','토'][dt.getDay()];
+  const custom=(e._labels&&e._labels[d])||EXEC_DEFAULT_LABELS[d];
+  return d+' ('+wd+') '+(custom||'전체임원모임');
+}
+function renderExecAttHtml(){
+  const e=ensureExecAtt();
+  const dates=execAttDates();
+  if(!execSelDate||!dates.includes(execSelDate)){
+    const today=todayStr();
+    execSelDate=dates.find(d=>d>=today)||dates[dates.length-1];
+  }
+  const rec=(e[execSelDate]&&typeof e[execSelDate]==='object')?e[execSelDate]:{};
+  const groups=execOfficerGroups();
+  const total=groups.reduce((s,g)=>s+g.members.length,0);
+  let p=0,a=0;
+  groups.forEach(g=>g.members.forEach(m=>{if(rec[m.name]==='P')p++;else if(rec[m.name]==='A')a++}));
+  const un=total-p-a;
+  const dateChips=dates.map(d=>{
+    const r=(e[d]&&typeof e[d]==='object')?e[d]:{};let pp=0,aa=0;
+    groups.forEach(g=>g.members.forEach(m=>{if(r[m.name]==='P')pp++;else if(r[m.name]==='A')aa++}));
+    const has=pp+aa>0;
+    return `<button type="button" class="dchip" data-execdate="${d}" aria-pressed="${d===execSelDate}" title="${esc(execFullLabel(d))}">${esc(execDateLabel(d))}${has?' · '+pp+'/'+(pp+aa):''}</button>`;
+  }).join('');
+  const groupHtml=groups.map(g=>`<div class="exec-grp">
+    <div class="exec-grp-lbl">${esc(g.label)} · ${g.members.length}명</div>
+    <div class="exec-chips">${g.members.map(m=>{
+      const v=rec[m.name];const cls=v==='P'?'p':v==='A'?'a':'';
+      return `<button type="button" class="exec-chip ${cls}" data-execname="${esc(m.name)}" title="${esc(m.role)}"><span>${esc(m.name)}</span><span class="st">${v==='P'?'출석':v==='A'?'결석':'미입력'}</span></button>`;
+    }).join('')}</div>
+  </div>`).join('');
+  const isCustom=!EXEC_FIRST_SUNDAYS_2027.includes(execSelDate);
+  return `
+  <div class="card">
+    <div class="card-head" style="margin-bottom:8px">
+      <h3>전체임원모임 출석</h3>
+      <span class="badge purple">매월 첫째 주 일요일</span>
+    </div>
+    <p class="hint" style="margin-bottom:12px">매월 첫째 주 일요일 전체임원모임만 집계돼요. (교제록 등록 시 자동 반영)</p>
+    <div class="exec-dates">${dateChips}</div>
+    <div class="row" style="margin:6px 0 14px;gap:6px">
+      <input type="date" id="execAddDate" style="width:auto">
+      <input type="text" id="execAddLabel" placeholder="일자 이름 (예: 전체임원수련회)" style="width:auto;flex:1;min-width:150px">
+      <button type="button" class="small" id="execAddBtn">+ 일자 추가</button>
+    </div>
+    <div class="exec-card">
+      <div class="exec-bar">
+        <div>
+          <div style="font-size:16px;font-weight:800;color:var(--ink)">${esc(execFullLabel(execSelDate))}</div>
+          <div class="hint">전체임원 ${total}명 · 칩을 누르면 미입력 → 출석 → 결석 순으로 바뀌어요</div>
+        </div>
+        <div class="row" style="gap:6px">
+          <span class="badge blue">출석 ${p}</span><span class="badge red">결석 ${a}</span><span class="badge gray">미입력 ${un}</span>
+          ${isCustom?`<button type="button" class="small danger" id="execDelDate">일자 삭제</button>`:''}
+        </div>
+      </div>
+      ${groupHtml}
+    </div>
+  </div>`;
+}
+function bindExecAtt(){
+  const root=$('page-report');
+  if(!root)return;
+  const rb=$('execRefresh');
+  if(rb)rb.onclick=async()=>{rb.disabled=true;const ok=await kvLoad();renderReport();toast(ok?'최신 출석 현황을 불러왔어요.':'불러오지 못했어요 (오프라인 보관).')};
+  root.querySelectorAll('[data-execdate]').forEach(b=>b.onclick=()=>{execSelDate=b.dataset.execdate;renderReport()});
+  root.querySelectorAll('[data-execname]').forEach(b=>b.onclick=async()=>{
+    const e=ensureExecAtt();
+    const date=execSelDate;const name=b.dataset.execname;
+    if(!e[date]||typeof e[date]!=='object')e[date]={};
+    const cur=e[date][name];
+    const next=cur==='P'?'A':cur==='A'?undefined:'P';
+    if(next===undefined)delete e[date][name];else e[date][name]=next;
+    renderReport();
+    const ok=await kvSave('execAtt');
+    toast(name+' · '+(next==='P'?'출석':next==='A'?'결석':'미입력')+(ok?' 저장했어요.':' (이 기기에만 저장됨)'));
+  });
+  const addBtn=$('execAddBtn');
+  if(addBtn)addBtn.onclick=async()=>{
+    const dt=$('execAddDate').value;
+    if(!dt){toast('날짜를 선택해 주세요.');return}
+    const lab=$('execAddLabel').value.trim();
+    const e=ensureExecAtt();
+    const exists=execAttDates().includes(dt);
+    if(lab)e._labels[dt]=lab;
+    else if(!exists)e._labels[dt]='전체임원모임';
+    execSelDate=dt;
+    renderReport();
+    const ok=await kvSave('execAtt');
+    toast(ok?(exists?dt+' 출석부로 이동했어요.':'일자를 추가했어요.'):'이 기기에만 저장됐어요.');
+  };
+  const delBtn=$('execDelDate');
+  if(delBtn)delBtn.onclick=async()=>{
+    if(!(await askConfirm(execSelDate+' 일자를 삭제할까요?','이 일자의 출석 체크도 함께 지워져요.')))return;
+    const e=ensureExecAtt();
+    delete e[execSelDate];delete e._labels[execSelDate];
+    execSelDate='';
+    renderReport();
+    await kvSave('execAtt');toast('일자를 삭제했어요.');
+  };
+}
+
+/* ---------- 봉사 · 당번표 ---------- */
+let dutiesTab='wash';
+const PRAY_DEPTS=['동행부','온유부','친교부','대학선교부','전체'];
+function defaultDuties(){
+  return {
+    wash:[],
+    parking:[{id:'pk_daejeon2027',event:'1월 대전도집회',date:'2027-01-11',dateEnd:'2027-01-17',slot:'',members:'',memo:'주차봉사 편성 필요 (12.27 회장단 교제) · 대전도집회 2027-01-11~17',done:false}],
+    weekly:[],
+    prayer:[{id:'pg_0103',date:'2027-01-03',title:'기도부탁 취합',note:'1/3에 배포되는 전체 기도부탁 명단 중 청년회 취합 + 기도가 필요한 분들 추가 취합 (12.27)',items:{동행부:'',온유부:'',친교부:'',대학선교부:'',전체:''}}]
+  };
+}
+function ensureDuties(){
+  if(!store.duties||typeof store.duties!=='object')store.duties=defaultDuties();
+  const d=store.duties;
+  ['wash','parking','weekly','prayer'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
+  d.prayer.forEach(g=>{if(!g.items||typeof g.items!=='object')g.items={}});
+  return d;
+}
+function renderDuties(){
+  const d=ensureDuties();
+  const seg=`<div class="segbar" style="margin-bottom:14px">
+    <button type="button" data-dtab="wash" aria-pressed="${dutiesTab==='wash'}">설거지 봉사</button>
+    <button type="button" data-dtab="parking" aria-pressed="${dutiesTab==='parking'}">대집회 주차봉사</button>
+    <button type="button" data-dtab="weekly" aria-pressed="${dutiesTab==='weekly'}">찬양·암송·기도부탁</button>
+  </div>`;
+  let body='';
+  if(dutiesTab==='wash'){
+    const list=[...d.wash].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    body=`
+    <div class="card">
+      <div class="card-head"><h3>설거지 봉사</h3><span class="hint">${list.length}건</span></div>
+      <p class="hint" style="margin-bottom:14px">봉사자 편성 후 교회 사무실에 전달 · 어머니회 교제 (12.27 교제)</p>
+      <div class="dform">
+        <label class="f">날짜<input type="date" id="washDate" value="${todayStr()}"></label>
+        <label class="f">봉사자 / 팀<input type="text" id="washNames" placeholder="예: 온유부 (남재봉b, 김지훈b)"></label>
+        <label class="f full">메모<input type="text" id="washMemo" placeholder="예: 주일 오전 예배 후"></label>
+      </div>
+      <button type="button" class="primary" id="washAdd" style="width:100%">+ 설거지 봉사 추가</button>
+    </div>
+    <div class="card"><h3>설거지 봉사 명단</h3>
+      ${list.length?list.map(w=>`<div class="duty-item ${w.done?'done':''}">
+        <div class="grow">
+          <div class="t">${esc(w.date||'-')}<span class="badge ${w.done?'teal':'amber'}">${w.done?'완료':'예정'}</span></div>
+          <div class="s"><b style="color:var(--ink)">${esc(w.names||'봉사자 미정')}</b>${w.memo?' · '+esc(w.memo):''}</div>
+        </div>
+        <button type="button" class="small" data-washdone="${esc(w.id)}">${w.done?'완료 해제':'완료 처리'}</button>
+        <button type="button" class="small danger" data-washdel="${esc(w.id)}">삭제</button>
+      </div>`).join(''):'<p class="hint">아직 등록된 설거지 봉사가 없어요.</p>'}
+    </div>`;
+  } else if(dutiesTab==='parking'){
+    const list=[...d.parking].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    body=`
+    <div class="card">
+      <div class="card-head"><h3>대집회 주차봉사</h3><span class="hint">${list.length}건</span></div>
+      <div class="dform">
+        <label class="f">행사명<input type="text" id="pkEvent" placeholder="예: 1월 대전도집회"></label>
+        <label class="f">날짜<input type="date" id="pkDate"></label>
+        <label class="f">시간대<input type="text" id="pkSlot" placeholder="예: 주일 오전 / 집회 첫날"></label>
+        <label class="f">배정 인원<input type="text" id="pkMembers" placeholder="예: 최재영b, 김지훈b (쉼표 구분)"></label>
+        <label class="f full">메모<input type="text" id="pkMemo" placeholder="예: 봉사자에게 사무실 전달"></label>
+      </div>
+      <button type="button" class="primary" id="pkAdd" style="width:100%">+ 주차봉사 추가</button>
+    </div>
+    <div class="card"><h3>주차봉사 명단</h3>
+      ${list.length?list.map(k=>`<div class="duty-item ${k.done?'done':''}">
+        <div class="grow">
+          <div class="t">${esc(k.event||'행사')}<span class="badge ${k.done?'teal':'amber'}">${k.done?'완료':'예정'}</span>${k.slot?`<span class="badge purple">${esc(k.slot)}</span>`:''}</div>
+          <div class="s">${esc(k.date||'-')}${k.dateEnd?' ~ '+esc(k.dateEnd):''} · <b style="color:var(--ink)">${esc(k.members||'배정 인원 미정')}</b>${k.memo?' · '+esc(k.memo):''}</div>
+        </div>
+        <button type="button" class="small" data-pkdone="${esc(k.id)}">${k.done?'완료 해제':'완료 처리'}</button>
+        <button type="button" class="small danger" data-pkdel="${esc(k.id)}">삭제</button>
+      </div>`).join(''):'<p class="hint">아직 등록된 주차봉사가 없어요.</p>'}
+    </div>`;
+  } else {
+    const wk=[...d.weekly].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    const pr=[...d.prayer].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    body=`
+    <div class="card">
+      <div class="card-head"><h3>주간 순서 당번</h3><span class="hint">${wk.length}건</span></div>
+      <div class="dform">
+        <label class="f">날짜<input type="date" id="wkDate" value="${todayStr()}"></label>
+        <label class="f">찬양인도<input type="text" id="wkPraise" placeholder="예: 최재영b"></label>
+        <label class="f">암송인도<input type="text" id="wkRecite" placeholder="예: 부서장"></label>
+        <label class="f">기도<input type="text" id="wkPray" placeholder="예: 김현진b"></label>
+        <label class="f full">메모<input type="text" id="wkMemo" placeholder="예: 전체교제 / 토요교제 19:00"></label>
+      </div>
+      <button type="button" class="primary" id="wkAdd" style="width:100%">+ 순서 당번 추가</button>
+      ${wk.length?wk.map(w=>`<div class="duty-item">
+        <div class="grow"><div class="t">${esc(w.date||'-')}</div>
+        <div class="s">찬양 <b style="color:var(--ink)">${esc(w.praise||'미정')}</b> · 암송 <b style="color:var(--ink)">${esc(w.recite||'미정')}</b> · 기도 <b style="color:var(--ink)">${esc(w.pray||'미정')}</b>${w.memo?' · '+esc(w.memo):''}</div></div>
+        <button type="button" class="small danger" data-wkdel="${esc(w.id)}">삭제</button>
+      </div>`).join(''):'<p class="hint" style="margin-top:12px">아직 등록된 주간 순서 당번이 없어요.</p>'}
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>부서별 기도제목 취합</h3><span class="hint">${pr.length}건</span></div>
+      <div class="dform">
+        <label class="f">취합 날짜<input type="date" id="prDate" value="${todayStr()}"></label>
+        <label class="f">제목<input type="text" id="prTitle" placeholder="예: 기도부탁 취합"></label>
+      </div>
+      <button type="button" class="primary" id="prAdd" style="width:100%">+ 기도제목 취합 추가</button>
+      ${pr.map(g=>`<div class="duty-item" style="display:block" data-praygroup="${esc(g.id)}">
+        <div class="t" style="margin-bottom:4px">${esc(g.date||'')} ${esc(g.title||'기도부탁 취합')}</div>
+        ${g.note?`<div class="s" style="margin-bottom:8px">${esc(g.note)}</div>`:''}
+        <div class="pray-grid">
+          ${PRAY_DEPTS.map(dp=>`<label class="f" style="margin-bottom:0">${dp}<textarea data-praydept="${dp}" data-prayg="${esc(g.id)}" placeholder="${dp} 기도제목" style="min-height:64px">${esc((g.items||{})[dp]||'')}</textarea></label>`).join('')}
+        </div>
+        <div class="row" style="justify-content:flex-end;margin-top:10px">
+          <button type="button" class="small danger" data-prdel="${esc(g.id)}">삭제</button>
+          <button type="button" class="small" data-prsave="${esc(g.id)}">저장</button>
+          <button type="button" class="small primary" data-prcopy="${esc(g.id)}">카톡 복사</button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }
+  $('page-duties').innerHTML=`
+  <div class="page-head"><div><h2>봉사 · 당번표</h2><p>설거지 봉사 · 대집회 주차봉사 · 주간 순서와 기도부탁을 한곳에서 관리해요</p></div></div>
+  ${seg}${body}`;
+  document.querySelectorAll('#page-duties [data-dtab]').forEach(b=>b.onclick=()=>{dutiesTab=b.dataset.dtab;renderDuties()});
+  if(dutiesTab==='wash'){
+    $('washAdd').onclick=async()=>{
+      const date=$('washDate').value;if(!date){toast('날짜를 선택해 주세요.');return}
+      d.wash.push({id:'ws_'+uid(),date,names:$('washNames').value.trim(),memo:$('washMemo').value.trim(),done:false});
+      await kvSave('duties');renderDuties();toast('설거지 봉사를 추가했어요.');
+    };
+    document.querySelectorAll('[data-washdone]').forEach(b=>b.onclick=async()=>{
+      const w=d.wash.find(x=>x.id===b.dataset.washdone);if(!w)return;
+      w.done=!w.done;renderDuties();await kvSave('duties');
+    });
+    document.querySelectorAll('[data-washdel]').forEach(b=>b.onclick=async()=>{
+      if(!(await askConfirm('이 설거지 봉사 항목을 삭제할까요?')))return;
+      d.wash=d.wash.filter(x=>x.id!==b.dataset.washdel);
+      await kvSave('duties');renderDuties();toast('삭제했어요.');
+    });
+  } else if(dutiesTab==='parking'){
+    $('pkAdd').onclick=async()=>{
+      const event=$('pkEvent').value.trim();const date=$('pkDate').value;
+      if(!event||!date){toast('행사명과 날짜를 입력해 주세요.');return}
+      d.parking.push({id:'pk_'+uid(),event,date,dateEnd:'',slot:$('pkSlot').value.trim(),members:$('pkMembers').value.trim(),memo:$('pkMemo').value.trim(),done:false});
+      await kvSave('duties');renderDuties();toast('주차봉사를 추가했어요.');
+    };
+    document.querySelectorAll('[data-pkdone]').forEach(b=>b.onclick=async()=>{
+      const k=d.parking.find(x=>x.id===b.dataset.pkdone);if(!k)return;
+      k.done=!k.done;renderDuties();await kvSave('duties');
+    });
+    document.querySelectorAll('[data-pkdel]').forEach(b=>b.onclick=async()=>{
+      if(!(await askConfirm('이 주차봉사 항목을 삭제할까요?')))return;
+      d.parking=d.parking.filter(x=>x.id!==b.dataset.pkdel);
+      await kvSave('duties');renderDuties();toast('삭제했어요.');
+    });
+  } else {
+    $('wkAdd').onclick=async()=>{
+      const date=$('wkDate').value;if(!date){toast('날짜를 선택해 주세요.');return}
+      d.weekly.push({id:'wk_'+uid(),date,praise:$('wkPraise').value.trim(),recite:$('wkRecite').value.trim(),pray:$('wkPray').value.trim(),memo:$('wkMemo').value.trim()});
+      await kvSave('duties');renderDuties();toast('순서 당번을 추가했어요.');
+    };
+    document.querySelectorAll('[data-wkdel]').forEach(b=>b.onclick=async()=>{
+      if(!(await askConfirm('이 순서 당번을 삭제할까요?')))return;
+      d.weekly=d.weekly.filter(x=>x.id!==b.dataset.wkdel);
+      await kvSave('duties');renderDuties();toast('삭제했어요.');
+    });
+    $('prAdd').onclick=async()=>{
+      const date=$('prDate').value;if(!date){toast('취합 날짜를 선택해 주세요.');return}
+      const items={};PRAY_DEPTS.forEach(k=>items[k]='');
+      d.prayer.push({id:'pg_'+uid(),date,title:$('prTitle').value.trim()||'기도부탁 취합',note:'',items});
+      await kvSave('duties');renderDuties();toast('기도제목 취합을 추가했어요.');
+    };
+    document.querySelectorAll('[data-prsave]').forEach(b=>b.onclick=async()=>{
+      const gid=b.dataset.prsave;const g=d.prayer.find(x=>x.id===gid);if(!g)return;
+      if(!g.items)g.items={};
+      document.querySelectorAll('[data-prayg="'+gid+'"]').forEach(ta=>{g.items[ta.dataset.praydept]=ta.value});
+      const ok=await kvSave('duties');toast(ok?'기도제목을 저장했어요.':'이 기기에만 저장됐어요.');
+    });
+    document.querySelectorAll('[data-prcopy]').forEach(b=>b.onclick=()=>{
+      const gid=b.dataset.prcopy;const g=d.prayer.find(x=>x.id===gid);if(!g)return;
+      const lines=[`🙏 ${g.date||''} ${g.title||'기도부탁 취합'}`.trim()];
+      document.querySelectorAll('[data-prayg="'+gid+'"]').forEach(ta=>{
+        const v=(ta.value||'').trim();
+        if(v)lines.push('• '+ta.dataset.praydept+': '+v);
+      });
+      if(lines.length===1)lines.push('(기도제목이 아직 비어 있어요)');
+      copyText(lines.join('\n'),'기도제목을 카톡 복사용으로 복사했어요.');
+    });
+    document.querySelectorAll('[data-prdel]').forEach(b=>b.onclick=async()=>{
+      if(!(await askConfirm('이 기도제목 취합을 삭제할까요?')))return;
+      d.prayer=d.prayer.filter(x=>x.id!==b.dataset.prdel);
+      await kvSave('duties');renderDuties();toast('삭제했어요.');
+    });
+  }
+}
+
+/* ---------- 행사 · 수련회 준비 ---------- */
+let retreatTab='car'; // car | people | budget | prep
+const RETREAT_TABS=[['car','차량편성'],['people','인원·부분참석'],['budget','예산·정산'],['prep','준비물·안내']];
+function defaultRetreatEvents(){
+  return [
+    {
+      id:'rt_winter2027',
+      name:'2027 동계수련회',
+      dateStart:'2026-12-31',
+      dateEnd:'2027-01-02',
+      note:'2026-12-31(목) ~ 2027-01-02(토) · 2박 3일 · 출발: 스타리아·트럭 오후 1시 / 개인차 오후 6시 · 차비: 스타리아·트럭 1회 이상 탑승 시 20,000원',
+      segments:[
+        {id:'sg_out_thu',dir:'out',label:'목요일 출발',date:'2026-12-31',memo:'스타리아·트럭 오후 1시 / 개인차 오후 6시',vehicles:[
+          {id:'vh_1',name:'스타리아 1호',badge:'오후 1시 출발',driver:'최성영b',passengers:['신상현p','선가영s','박인혜s','선주향s','손탁안b','정재욱b','장하현b','이세빈b']},
+          {id:'vh_2',name:'스타리아 2호',badge:'오후 1시 출발',driver:'남재봉b',passengers:['송승재b','경다혜s','손다민s','전인화s','김다은s','손소원s','박시진b','박주원b']},
+          {id:'vh_3',name:'트럭',badge:'오후 1시 출발',driver:'김현진b',passengers:['최재영b']},
+          {id:'vh_4',name:'개인차',badge:'오후 6시 출발',driver:'안재혁b',passengers:['김다연s','박예진s']},
+          {id:'vh_5',name:'개인차',badge:'오후 6시 출발',driver:'장인수b',passengers:['한우리s','정해광b']},
+          {id:'vh_6',name:'개인차',badge:'오후 6시 출발',driver:'문재민b',passengers:[]},
+          {id:'vh_7',name:'개인차',badge:'오후 6시 출발',driver:'박상균b',passengers:[]}
+        ]},
+        {id:'sg_out_fri',dir:'out',label:'금요일 출발',date:'2027-01-01',memo:'개인차',vehicles:[
+          {id:'vh_8',name:'개인차',badge:'1/1 출발',driver:'김지훈b',passengers:[]}
+        ]},
+        {id:'sg_back_fri',dir:'back',label:'금요일 복귀',date:'2027-01-01',memo:'저녁시간',vehicles:[
+          {id:'vh_9',name:'개인차',badge:'저녁 복귀',driver:'안재혁b',passengers:['최재영b','박시진b']},
+          {id:'vh_10',name:'개인차',badge:'저녁 복귀',driver:'장인수b',passengers:['한우리s','김다은s']}
+        ]},
+        {id:'sg_back_sat',dir:'back',label:'토요일 복귀',date:'2027-01-02',memo:'',vehicles:[
+          {id:'vh_11',name:'스타리아 1호',badge:'토요일 복귀',driver:'최성영b',passengers:['신상현p','선가영s','박인혜s','선주향s','박주원b','이세빈b']},
+          {id:'vh_12',name:'스타리아 2호',badge:'토요일 복귀',driver:'남재봉b',passengers:['정해광b','경다혜s','손다민s','전인화s','김다연s','손소원s','박예진s']},
+          {id:'vh_13',name:'트럭',badge:'토요일 복귀',driver:'김현진b',passengers:['송승재b']},
+          {id:'vh_14',name:'개인차',badge:'토요일 복귀',driver:'김지훈b',passengers:['정재욱b']},
+          {id:'vh_15',name:'개인차',badge:'토요일 복귀',driver:'문재민b',passengers:['장하현b']},
+          {id:'vh_16',name:'개인차',badge:'토요일 복귀',driver:'박상균b',passengers:['손탁안b']}
+        ]}
+      ],
+      partials:[
+        {id:'pt_1',name:'한우리s',note:'목·금 참석 (목 14시 출발, 금 장인수b와 귀가)'},
+        {id:'pt_2',name:'안재혁b',note:'금요일 귀가'},
+        {id:'pt_3',name:'최재영b',note:'금요일 귀가'},
+        {id:'pt_4',name:'김다은s',note:'찬양대 토요일 특송으로 금요일 귀가'},
+        {id:'pt_5',name:'박시진b',note:'찬양대 토요일 특송으로 금요일 귀가'},
+        {id:'pt_6',name:'김지훈b',note:'1/1(금) 개인차로 합류'}
+      ],
+      peopleMemo:'',
+      budget:{items:[],support:'',feeNote:'차비: 스타리아·트럭 1회 이상 탑승 시 20,000원 (주유비 및 복귀 시 점심 식사비로 지출)',memo:''},
+      prep:[
+        {id:'pp_1',label:'명찰 · 명찰 뒤 일정표 프린트',done:false},
+        {id:'pp_2',label:'「버릴 것과 얻을 것」 유인물 제작 (동계기간 작성 → 동계 다음주 전체교제 시간에 교제)',done:false},
+        {id:'pp_3',label:'교회별 교제 시간 — 주제 「버릴 것과 얻을 것」 · 간증자 5분 부탁',done:false},
+        {id:'pp_4',label:'간식 — 전체에서 준비 · 메뉴 고민 · 광양에서 사갈 것 확인',done:false},
+        {id:'pp_5',label:'주유비 (차비로 지출)',done:false},
+        {id:'pp_6',label:'복귀 시 점심값 (차비로 지출)',done:false},
+        {id:'pp_7',label:'동계 기념품 (12/19 공지 예정 · 자매부장)',done:false}
+      ]
+    },
+    {
+      id:'rt_exec2027h1',
+      name:'상반기 임원수련회',
+      dateStart:'2027-01-22',
+      dateEnd:'2027-01-23',
+      note:'2027-01-22(금)~23(토) · 주제 「더욱 힘쓰는 자들」(12.22) · 2일차 일정·예산안 공유(12.27) · 청년회 매뉴얼 공유(1/22)',
+      segments:[],partials:[],peopleMemo:'',
+      budget:{items:[],support:'',feeNote:'',memo:''},
+      prep:[]
+    }
+  ];
+}
+function ensureRetreats(){
+  if(!store.retreats||typeof store.retreats!=='object'||!Array.isArray(store.retreats.events)||!store.retreats.events.length){
+    store.retreats={activeId:'rt_winter2027',events:defaultRetreatEvents()};
+  }
+  const r=store.retreats;
+  r.events.forEach(ev=>{
+    if(!Array.isArray(ev.segments))ev.segments=[];
+    if(!Array.isArray(ev.partials))ev.partials=[];
+    if(!Array.isArray(ev.prep))ev.prep=[];
+    if(!ev.budget||typeof ev.budget!=='object')ev.budget={items:[],support:'',feeNote:'',memo:''};
+    if(!Array.isArray(ev.budget.items))ev.budget.items=[];
+    ev.segments.forEach(sg=>{if(!Array.isArray(sg.vehicles))sg.vehicles=[]});
+  });
+  if(!r.events.some(e=>e.id===r.activeId))r.activeId=r.events[0].id;
+  return r;
+}
+function vehPeople(v){return [...(v.driver?[v.driver]:[]),...(v.passengers||[]).map(x=>(x||'').trim()).filter(Boolean)]}
+function segCount(sg){return (sg.vehicles||[]).reduce((s,v)=>s+vehPeople(v).length,0)}
+function retreatCounts(ev){
+  let out=0,back=0;
+  (ev.segments||[]).forEach(sg=>{const n=segCount(sg);if(sg.dir==='back')back+=n;else out+=n});
+  return {out,back};
+}
+function buildRetreatKakaoText(ev){
+  const lines=[];
+  lines.push('🚐 '+ev.name+' 차량 편성표');
+  if(ev.dateStart)lines.push(ev.dateStart.replace(/-/g,'.')+(ev.dateEnd?' ~ '+ev.dateEnd.replace(/-/g,'.'):''));
+  lines.push('');
+  (ev.segments||[]).forEach(sg=>{
+    const n=segCount(sg);
+    lines.push(`【${sg.label||'구간'}】${sg.date?' '+sg.date.replace(/-/g,'.'):''}${sg.memo?' · '+sg.memo:''} — ${n}명 · ${(sg.vehicles||[]).length}대`);
+    (sg.vehicles||[]).forEach(v=>{
+      const ppl=[...(v.driver?['운전 '+v.driver]:[]),...(v.passengers||[]).map(x=>(x||'').trim()).filter(Boolean)];
+      lines.push(`• ${v.name||'차량'}${v.badge?` (${v.badge})`:''}: ${ppl.length?ppl.join(', '):'—'}`);
+    });
+    lines.push('');
+  });
+  const c=retreatCounts(ev);
+  lines.push(`출발 ${c.out}명 · 복귀 ${c.back}명 ${(c.out===c.back&&c.out>0)?'(일치)':'(대조 필요)'}`);
+  lines.push('모두 안전하게 오고 가세요! · 광양교회 청년회');
+  return lines.join('\n');
+}
+function retreatCarHtml(ev){
+  const {out,back}=retreatCounts(ev);
+  const empty=out===0&&back===0;
+  const match=!empty&&out===back;
+  const diff=Math.abs(out-back);
+  const sumHtml=`<div class="ret-count" style="margin-bottom:14px">
+    <div class="ret-kpi"><div class="k">출발 인원</div><div class="v">${out}명</div><div class="s">${(ev.segments||[]).filter(s=>s.dir!=='back').length}개 구간</div></div>
+    <div class="ret-kpi"><div class="k">복귀 인원</div><div class="v">${back}명</div><div class="s">${(ev.segments||[]).filter(s=>s.dir==='back').length}개 구간</div></div>
+    <div class="ret-kpi ${empty?'':match?'ok':'bad'}"><div class="k">출발 · 복귀 대조</div><div class="v" style="color:${empty?'var(--ink)':match?'var(--teal-text)':'var(--red-text)'}">${empty?'미입력':match?'일치 ✓':'불일치 '+diff+'명'}</div><div class="s">${empty?'차량편성을 입력해 주세요.':match?'출발 '+out+'명 = 복귀 '+back+'명':(out>back?'복귀가 '+(out-back)+'명 적어요':'복귀가 '+(back-out)+'명 많아요')}</div></div>
+  </div>
+  <div class="row" style="margin-bottom:6px">
+    <button type="button" class="primary" id="rtCopyKakao">카톡 공지문 · 편성표 복사</button>
+    <button type="button" class="small" id="rtAddSeg">+ 구간 추가</button>
+  </div>`;
+  const segs=(ev.segments||[]).map(sg=>{
+    const n=segCount(sg);const vc=(sg.vehicles||[]).length;
+    const isBack=sg.dir==='back';
+    const vehs=(sg.vehicles||[]).map(v=>{
+      const ppl=[...(v.driver?[{n:v.driver,drv:true}]:[]),...(v.passengers||[]).map(x=>(x||'').trim()).filter(Boolean).map(nm=>({n:nm,drv:false}))];
+      return `<div class="ret-veh" data-rtveh="${esc(sg.id)}|${esc(v.id)}" role="button" tabindex="0">
+        <div class="ret-veh-hd">
+          <div class="ret-veh-nm">${esc(v.name||'차량')}${v.badge?`<span class="badge ${isBack?'teal':'blue'}">${esc(v.badge)}</span>`:''}</div>
+          <span class="badge gray">${ppl.length}명</span>
+        </div>
+        <div class="ret-veh-ppl">${ppl.map(p=>`<span class="ret-person ${p.drv?'drv':''}">${p.drv?'<span class="vd">운전</span>':''}${esc(p.n)}</span>`).join('')||'<span class="hint">탑승자 없음</span>'}</div>
+      </div>`;
+    }).join('');
+    return `<div class="ret-seg">
+      <div class="ret-seg-head">
+        <div class="ret-seg-title">${esc(sg.label||'구간')}<span class="badge ${isBack?'teal':'blue'}">${isBack?'복귀':'출발'}</span>${sg.date?`<span class="hint">${esc(sg.date)}</span>`:''}${sg.memo?`<span class="hint">· ${esc(sg.memo)}</span>`:''}</div>
+        <div class="row" style="gap:6px"><span class="badge dark">${n}명 · ${vc}대</span><button type="button" class="small" data-rtaddveh="${esc(sg.id)}">+ 차량</button><button type="button" class="small" data-rtseg="${esc(sg.id)}">구간 수정</button><button type="button" class="small danger" data-rtdelseg="${esc(sg.id)}">구간 삭제</button></div>
+      </div>
+      ${vehs?`<div class="ret-vehs">${vehs}</div>`:'<p class="hint" style="margin-top:8px">아직 등록된 차량이 없어요. 「+ 차량」으로 추가해 주세요.</p>'}
+    </div>`;
+  }).join('');
+  return `<div class="card">${sumHtml}${segs||'<p class="hint">아직 등록된 구간이 없어요. 「+ 구간 추가」로 시작해 주세요.</p>'}</div>`;
+}
+function retreatPeopleHtml(ev){
+  const {out,back}=retreatCounts(ev);
+  const list=[...(ev.partials||[])].sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko'));
+  return `<div class="card">
+    <div class="card-head"><h3>인원 · 부분참석</h3><span class="hint">차량편성 기준 출발 ${out}명 · 복귀 ${back}명</span></div>
+    <div class="dform">
+      <label class="f">이름<input type="text" id="rtPartName" placeholder="예: 한우리s"></label>
+      <label class="f">부분 참석 메모<input type="text" id="rtPartNote" placeholder="예: 금요일 귀가 / 토요일 늦은 합류"></label>
+    </div>
+    <button type="button" class="primary" id="rtPartAdd" style="width:100%">+ 부분참석 추가</button>
+    <div style="margin-top:10px">
+      ${list.length?list.map(p=>`<div class="duty-item">
+        <div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${esc(p.note||'')}</div></div>
+        <button type="button" class="small" data-rtpartedit="${esc(p.id)}">수정</button>
+        <button type="button" class="small danger" data-rtpartdel="${esc(p.id)}">삭제</button>
+      </div>`).join(''):'<p class="hint">등록된 부분참석 메모가 없어요.</p>'}
+    </div>
+  </div>
+  <div class="card">
+    <h3>인원 메모</h3>
+    <textarea id="rtPeopleMemo" placeholder="예: 총 참석 29명 · 금요일 1명 늦은 합류">${esc(ev.peopleMemo||'')}</textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="small primary" id="rtPeopleMemoSave">메모 저장</button></div>
+  </div>`;
+}
+function retreatBudgetHtml(ev){
+  const b=ev.budget||{items:[]};
+  const items=b.items||[];
+  const plan=items.reduce((s,i)=>s+Number(i.plan||0),0);
+  const actual=items.reduce((s,i)=>s+Number(i.actual||0),0);
+  const support=Number(String(b.support||'').replace(/[^0-9]/g,''))||0;
+  const diff=(plan+support)-actual;
+  return `<div class="card">
+    <div class="card-head"><h3>예산 · 정산</h3><span class="hint">${items.length}개 항목</span></div>
+    <div class="ret-count" style="margin-bottom:14px">
+      <div class="ret-kpi"><div class="k">예산 합계</div><div class="v">${won(plan)}</div></div>
+      <div class="ret-kpi"><div class="k">찬조금 · 지원금</div><div class="v" style="color:var(--teal-text)">${won(support)}</div></div>
+      <div class="ret-kpi"><div class="k">실지출 합계</div><div class="v" style="color:var(--red-text)">${won(actual)}</div></div>
+      <div class="ret-kpi ${diff<0?'bad':''}"><div class="k">잔액</div><div class="v">${won(diff)}</div></div>
+    </div>
+    <label class="f">차비 · 수송비 안내<input type="text" id="rtFeeNote" value="${esc(b.feeNote||'')}" placeholder="예: 스타리아·트럭 1회 이상 탑승 시 20,000원"></label>
+    <label class="f">찬조금 · 지원금 (원)<input type="number" id="rtSupport" inputmode="numeric" value="${esc(String(b.support||'').replace(/[^0-9]/g,''))}"></label>
+    <div class="dform">
+      <label class="f">항목명<input type="text" id="rtBiLabel" placeholder="예: 간식"></label>
+      <label class="f">예산 (원)<input type="number" id="rtBiPlan" inputmode="numeric"></label>
+      <label class="f">실지출 (원)<input type="number" id="rtBiActual" inputmode="numeric"></label>
+      <label class="f">메모<input type="text" id="rtBiMemo" placeholder="예: 전체에서 준비"></label>
+    </div>
+    <div class="row" style="gap:8px">
+      <button type="button" class="primary" id="rtBiAdd" style="flex:1">+ 예산 항목 추가</button>
+      <button type="button" id="rtBudgetSave">차비·지원금 저장</button>
+    </div>
+    <div style="margin-top:10px">
+      ${items.length?items.map(i=>`<div class="duty-item">
+        <div class="grow"><div class="t">${esc(i.label||'항목')}</div><div class="s">예산 ${won(i.plan)} · 실지출 ${won(i.actual)}${i.memo?' · '+esc(i.memo):''}</div></div>
+        <button type="button" class="small danger" data-rtbidel="${esc(i.id)}">삭제</button>
+      </div>`).join(''):'<p class="hint">아직 예산 항목이 없어요. 위에서 추가해 주세요.</p>'}
+    </div>
+  </div>`;
+}
+function retreatPrepHtml(ev){
+  const list=ev.prep||[];
+  const done=list.filter(x=>x.done).length;
+  return `<div class="card">
+    <div class="card-head"><h3>준비물 · 안내</h3><span class="hint">${done}/${list.length} 완료</span></div>
+    <label class="f">준비물 · 안내 추가<input type="text" id="rtPrepLabel" placeholder="예: 유인물 인쇄"></label>
+    <button type="button" class="primary" id="rtPrepAdd" style="width:100%;margin-bottom:6px">+ 체크리스트 추가</button>
+    ${list.length?list.map(p=>`<div class="duty-item" style="align-items:center">
+      <div class="chk-item ${p.done?'done':''}" data-rtprep="${esc(p.id)}" role="button" tabindex="0" style="flex:1;min-width:160px">
+        <span class="chk-box">${chkSvg()}</span>
+        <span class="chk-txt" style="font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.45">${esc(p.label)}</span>
+      </div>
+      <button type="button" class="small danger" data-rtprepdel="${esc(p.id)}">삭제</button>
+    </div>`).join(''):'<p class="hint">아직 등록된 준비물이 없어요.</p>'}
+  </div>`;
+}
+function rtModal(){
+  let wrap=$('rtModal');
+  if(wrap)return wrap;
+  wrap=document.createElement('div');
+  wrap.id='rtModal';wrap.className='modal-bg';
+  wrap.innerHTML='<div class="modal" role="dialog" aria-modal="true" style="max-width:440px" id="rtModalBox"></div>';
+  document.body.appendChild(wrap);
+  wrap.onclick=e=>{if(e.target===wrap)wrap.classList.remove('on')};
+  return wrap;
+}
+function openRetreatEventModal(mode,ev){
+  const wrap=rtModal(),box=$('rtModalBox');
+  box.innerHTML=`
+    <div class="modal-head"><h3>${mode==='edit'?'행사 정보 수정':'새 행사'}</h3><button type="button" class="ghost small" data-rtmclose>닫기</button></div>
+    <label class="f">행사 이름<input type="text" id="rteName" placeholder="예: 2027 하계수련회"></label>
+    <div class="grid two">
+      <label class="f">시작일<input type="date" id="rteStart"></label>
+      <label class="f">종료일<input type="date" id="rteEnd"></label>
+    </div>
+    <label class="f">메모 (선택)<input type="text" id="rteNote" placeholder="예: 장소, 주제"></label>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      ${mode==='edit'?'<button type="button" class="danger" id="rteDel">행사 삭제</button>':'<span></span>'}
+      <div class="row">
+        <button type="button" data-rtmclose>취소</button>
+        <button type="button" class="primary" id="rteSave">저장</button>
+      </div>
+    </div>`;
+  box.querySelectorAll('[data-rtmclose]').forEach(b=>b.onclick=()=>wrap.classList.remove('on'));
+  if(mode==='edit'&&ev){
+    $('rteName').value=ev.name||'';$('rteStart').value=ev.dateStart||'';$('rteEnd').value=ev.dateEnd||'';
+    $('rteNote').value=ev.note||'';
+    $('rteDel').onclick=async()=>{
+      if(!(await askConfirm((ev.name||'행사')+'을 삭제할까요?','차량편성·예산·준비물도 함께 삭제돼요.')))return;
+      const r=ensureRetreats();
+      if(r.events.length<=1){toast('행사가 하나밖에 없어요. 이름을 바꿔 사용해 주세요.');return}
+      r.events=r.events.filter(x=>x.id!==ev.id);
+      r.activeId=r.events[0].id;
+      await kvSave('retreats');wrap.classList.remove('on');renderRetreat();toast('행사를 삭제했어요.');
+    };
+  }
+  $('rteSave').onclick=async()=>{
+    const name=$('rteName').value.trim();
+    if(!name){toast('행사 이름을 입력해 주세요.');return}
+    const r=ensureRetreats();
+    if(mode==='edit'&&ev){
+      ev.name=name;ev.dateStart=$('rteStart').value;ev.dateEnd=$('rteEnd').value;ev.note=$('rteNote').value.trim();
+    }else{
+      const ne={id:'rt_'+uid(),name,dateStart:$('rteStart').value,dateEnd:$('rteEnd').value,note:$('rteNote').value.trim(),
+        segments:[],partials:[],peopleMemo:'',budget:{items:[],support:'',feeNote:'',memo:''},prep:[]};
+      r.events.push(ne);r.activeId=ne.id;retreatTab='car';
+    }
+    const ok=await kvSave('retreats');wrap.classList.remove('on');renderRetreat();
+    toast(ok?'저장했어요.':'이 기기에만 저장됐어요.');
+  };
+  wrap.classList.add('on');
+}
+function openSegmentModal(ev,sg){
+  const wrap=rtModal(),box=$('rtModalBox');
+  let dir=sg?sg.dir:'out';
+  box.innerHTML=`
+    <div class="modal-head"><h3>${sg?'구간 수정':'구간 추가'}</h3><button type="button" class="ghost small" data-rtmclose>닫기</button></div>
+    <div class="stseg st2" style="margin-bottom:12px">
+      <button type="button" data-sgdir="out">출발</button>
+      <button type="button" data-sgdir="back">복귀</button>
+    </div>
+    <label class="f">구간 이름<input type="text" id="sgLabel" placeholder="예: 목요일 출발 / 토요일 복귀"></label>
+    <div class="grid two">
+      <label class="f">날짜<input type="date" id="sgDate"></label>
+      <label class="f">설명 (선택)<input type="text" id="sgMemo" placeholder="예: 오후 1시 / 저녁시간"></label>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      ${sg?'<button type="button" class="danger" id="sgDel">구간 삭제</button>':'<span></span>'}
+      <div class="row"><button type="button" data-rtmclose>취소</button><button type="button" class="primary" id="sgSave">저장</button></div>
+    </div>`;
+  const sync=()=>box.querySelectorAll('[data-sgdir]').forEach(b=>b.classList.toggle('on',b.dataset.sgdir===dir));
+  box.querySelectorAll('[data-sgdir]').forEach(b=>{b.onclick=()=>{dir=b.dataset.sgdir;sync()}});
+  box.querySelectorAll('[data-rtmclose]').forEach(b=>b.onclick=()=>wrap.classList.remove('on'));
+  if(sg){
+    $('sgLabel').value=sg.label||'';$('sgDate').value=sg.date||'';$('sgMemo').value=sg.memo||'';
+    $('sgDel').onclick=async()=>{
+      if(!(await askConfirm('이 구간과 차량 편성을 삭제할까요?')))return;
+      ev.segments=ev.segments.filter(x=>x.id!==sg.id);
+      await kvSave('retreats');wrap.classList.remove('on');renderRetreat();toast('구간을 삭제했어요.');
+    };
+  }
+  sync();
+  $('sgSave').onclick=async()=>{
+    const label=$('sgLabel').value.trim();
+    if(!label){toast('구간 이름을 입력해 주세요.');return}
+    if(sg){sg.dir=dir;sg.label=label;sg.date=$('sgDate').value;sg.memo=$('sgMemo').value.trim();}
+    else ev.segments.push({id:'sg_'+uid(),dir,label,date:$('sgDate').value,memo:$('sgMemo').value.trim(),vehicles:[]});
+    await kvSave('retreats');wrap.classList.remove('on');renderRetreat();toast('구간을 저장했어요.');
+  };
+  wrap.classList.add('on');
+}
+function openVehicleModal(ev,sg,v){
+  const wrap=rtModal(),box=$('rtModalBox');
+  box.innerHTML=`
+    <div class="modal-head"><h3>${v?'차량 수정':'차량 추가'} · ${esc(sg.label||'')}</h3><button type="button" class="ghost small" data-rtmclose>닫기</button></div>
+    <label class="f">차량 이름<input type="text" id="rtvName" placeholder="예: 스타리아 1호 / 트럭 / 개인차"></label>
+    <label class="f">출발 · 시간 배지<input type="text" id="rtvBadge" placeholder="예: 오후 1시 출발 / 오후 6시 출발"></label>
+    <label class="f">운전자<input type="text" id="rtvDriver" placeholder="예: 최성영b"></label>
+    <label class="f">동승자 (쉼표 또는 줄바꿈으로 구분)<textarea id="rtvPass" placeholder="예: 신상현p, 선가영s, 박인혜s"></textarea></label>
+    <p class="hint" style="margin:-6px 0 10px">이름은 2027 조직도 표기(예: 최재영b, 선주향s, 신상현p)로 적어 주세요.</p>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      ${v?'<button type="button" class="danger" id="rtvDel">차량 삭제</button>':'<span></span>'}
+      <div class="row"><button type="button" data-rtmclose>취소</button><button type="button" class="primary" id="rtvSave">저장</button></div>
+    </div>`;
+  box.querySelectorAll('[data-rtmclose]').forEach(b=>b.onclick=()=>wrap.classList.remove('on'));
+  if(v){
+    $('rtvName').value=v.name||'';$('rtvBadge').value=v.badge||'';$('rtvDriver').value=v.driver||'';
+    $('rtvPass').value=(v.passengers||[]).join(', ');
+    $('rtvDel').onclick=async()=>{
+      if(!(await askConfirm((v.name||'차량')+'을 삭제할까요?','운전자·동승자 명단도 함께 빠져요.')))return;
+      sg.vehicles=sg.vehicles.filter(x=>x.id!==v.id);
+      await kvSave('retreats');wrap.classList.remove('on');renderRetreat();toast('차량을 삭제했어요.');
+    };
+  }
+  $('rtvSave').onclick=async()=>{
+    const name=$('rtvName').value.trim();
+    if(!name){toast('차량 이름을 입력해 주세요.');return}
+    const passengers=$('rtvPass').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+    const rec={name,badge:$('rtvBadge').value.trim(),driver:$('rtvDriver').value.trim(),passengers};
+    if(v)Object.assign(v,rec);
+    else sg.vehicles.push(Object.assign({id:'vh_'+uid()},rec));
+    await kvSave('retreats');wrap.classList.remove('on');renderRetreat();toast('차량을 저장했어요.');
+  };
+  wrap.classList.add('on');
+}
+function openPartialModal(ev,p){
+  const wrap=rtModal(),box=$('rtModalBox');
+  box.innerHTML=`
+    <div class="modal-head"><h3>${p?'부분참석 수정':'부분참석 추가'}</h3><button type="button" class="ghost small" data-rtmclose>닫기</button></div>
+    <label class="f">이름<input type="text" id="rtpName" placeholder="예: 한우리s"></label>
+    <label class="f">내용<input type="text" id="rtpNote" placeholder="예: 금요일 귀가 / 토요일 늦은 합류"></label>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      ${p?'<button type="button" class="danger" id="rtpDel">삭제</button>':'<span></span>'}
+      <div class="row"><button type="button" data-rtmclose>취소</button><button type="button" class="primary" id="rtpSave">저장</button></div>
+    </div>`;
+  box.querySelectorAll('[data-rtmclose]').forEach(b=>b.onclick=()=>wrap.classList.remove('on'));
+  if(p){
+    $('rtpName').value=p.name||'';$('rtpNote').value=p.note||'';
+    $('rtpDel').onclick=async()=>{
+      ev.partials=ev.partials.filter(x=>x.id!==p.id);
+      await kvSave('retreats');wrap.classList.remove('on');renderRetreat();toast('삭제했어요.');
+    };
+  }
+  $('rtpSave').onclick=async()=>{
+    const name=$('rtpName').value.trim();if(!name){toast('이름을 입력해 주세요.');return}
+    const note=$('rtpNote').value.trim();
+    if(p){p.name=name;p.note=note}else ev.partials.push({id:'pt_'+uid(),name,note});
+    await kvSave('retreats');wrap.classList.remove('on');renderRetreat();toast('저장했어요.');
+  };
+  wrap.classList.add('on');
+}
+async function copyRetreatEvent(ev){
+  const r=ensureRetreats();
+  const clone=JSON.parse(JSON.stringify(ev));
+  clone.id='rt_'+uid();
+  clone.name=(ev.name||'행사')+' 복사본';
+  (clone.segments||[]).forEach(sg=>{sg.id='sg_'+uid();(sg.vehicles||[]).forEach(v=>{v.id='vh_'+uid()})});
+  (clone.partials||[]).forEach(p=>{p.id='pt_'+uid()});
+  (clone.prep||[]).forEach(p=>{p.id='pp_'+uid()});
+  (clone.budget&&clone.budget.items||[]).forEach(i=>{i.id='bi_'+uid()});
+  r.events.push(clone);r.activeId=clone.id;retreatTab='car';
+  renderRetreat();
+  const ok=await kvSave('retreats');
+  toast(ok?'이전 행사를 복사해 새 행사를 만들었어요. 「행사 정보 수정」에서 이름·일정을 바꿔 주세요.':'이 기기에만 저장됐어요.');
+}
+function renderRetreat(){
+  const r=ensureRetreats();
+  const ev=r.events.find(e=>e.id===r.activeId)||r.events[0];
+  const shortRange=e=>{
+    const p=s=>{if(!s)return null;const a=s.split('-');return {m:Number(a[1]),d:Number(a[2])}};
+    const st=p(e.dateStart),en=p(e.dateEnd||e.dateStart);
+    if(!st)return en?en.m+'/'+en.d:'일정 미정';
+    if(!en||(st.m===en.m&&st.d===en.d))return st.m+'/'+st.d;
+    return st.m+'/'+st.d+'~'+(st.m===en.m?String(en.d):en.m+'/'+en.d);
+  };
+  const pills=r.events.map(e=>`<button type="button" class="dchip" data-rtev="${esc(e.id)}" aria-pressed="${e.id===ev.id}">${esc(e.name)} (${esc(shortRange(e))})</button>`).join('');
+  const tabs=`<div class="segbar" style="margin:12px 0 14px">${RETREAT_TABS.map(([id,lab])=>`<button type="button" data-rttab="${id}" aria-pressed="${retreatTab===id}">${lab}</button>`).join('')}</div>`;
+  let body='';
+  if(retreatTab==='car')body=retreatCarHtml(ev);
+  else if(retreatTab==='people')body=retreatPeopleHtml(ev);
+  else if(retreatTab==='budget')body=retreatBudgetHtml(ev);
+  else body=retreatPrepHtml(ev);
+  $('page-retreat').innerHTML=`
+  <div class="page-head">
+    <div><h2>행사 · 수련회 준비</h2><p>행사별 차량편성 · 인원 · 예산 · 준비물을 한 화면에서 챙겨요</p></div>
+    <div class="row"><button type="button" class="small" id="rtCopyBtn">이전 행사 복사해서 만들기</button></div>
+  </div>
+  <div class="exec-dates">${pills}<button type="button" class="dchip" id="rtNewBtn">+ 새 행사</button></div>
+  <div class="rt-event-bar">
+    <div class="rt-event-nm">${esc(ev.name)} <span style="font-weight:600;font-size:12.5px;color:var(--muted)">· ${esc(ev.dateStart||'일정 미정')}${ev.dateEnd?' ~ '+esc(ev.dateEnd):''}</span></div>
+    <button type="button" class="small" id="rtEditBtn">행사 정보 수정</button>
+  </div>
+  ${ev.note?`<p class="hint" style="margin:0 0 4px">${esc(ev.note)}</p>`:''}
+  ${tabs}
+  <div id="rtBody">${body}</div>`;
+  document.querySelectorAll('#page-retreat [data-rtev]').forEach(b=>b.onclick=()=>{r.activeId=b.dataset.rtev;renderRetreat()});
+  $('rtNewBtn').onclick=()=>openRetreatEventModal('new');
+  $('rtEditBtn').onclick=()=>openRetreatEventModal('edit',ev);
+  $('rtCopyBtn').onclick=()=>copyRetreatEvent(ev);
+  document.querySelectorAll('#page-retreat [data-rttab]').forEach(b=>b.onclick=()=>{retreatTab=b.dataset.rttab;renderRetreat()});
+  if(retreatTab==='car'){
+    $('rtCopyKakao').onclick=()=>copyText(buildRetreatKakaoText(ev),'카톡 공지문 · 편성표를 복사했어요.');
+    $('rtAddSeg').onclick=()=>openSegmentModal(ev,null);
+    document.querySelectorAll('#page-retreat [data-rtaddveh]').forEach(b=>b.onclick=()=>{
+      const sg=ev.segments.find(x=>x.id===b.dataset.rtaddveh);if(sg)openVehicleModal(ev,sg,null);
+    });
+    document.querySelectorAll('#page-retreat [data-rtseg]').forEach(b=>b.onclick=()=>{
+      const sg=ev.segments.find(x=>x.id===b.dataset.rtseg);if(sg)openSegmentModal(ev,sg);
+    });
+    document.querySelectorAll('#page-retreat [data-rtdelseg]').forEach(b=>b.onclick=async()=>{
+      const sg=ev.segments.find(x=>x.id===b.dataset.rtdelseg);if(!sg)return;
+      if(!(await askConfirm((sg.label||'구간')+' 구간을 삭제할까요?','등록된 차량 편성도 함께 삭제돼요.')))return;
+      ev.segments=ev.segments.filter(x=>x.id!==sg.id);
+      await kvSave('retreats');renderRetreat();toast('구간을 삭제했어요.');
+    });
+    document.querySelectorAll('#page-retreat [data-rtveh]').forEach(el=>{
+      const go=()=>{const parts=el.dataset.rtveh.split('|');const sg=ev.segments.find(x=>x.id===parts[0]);const v=sg&&(sg.vehicles||[]).find(x=>x.id===parts[1]);if(sg&&v)openVehicleModal(ev,sg,v)};
+      el.onclick=go;
+      el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+    });
+  } else if(retreatTab==='people'){
+    $('rtPartAdd').onclick=()=>openPartialModal(ev,null);
+    document.querySelectorAll('#page-retreat [data-rtpartedit]').forEach(b=>b.onclick=()=>{
+      const p=ev.partials.find(x=>x.id===b.dataset.rtpartedit);if(p)openPartialModal(ev,p);
+    });
+    document.querySelectorAll('#page-retreat [data-rtpartdel]').forEach(b=>b.onclick=async()=>{
+      if(!(await askConfirm('이 부분참석 메모를 삭제할까요?')))return;
+      ev.partials=ev.partials.filter(x=>x.id!==b.dataset.rtpartdel);
+      await kvSave('retreats');renderRetreat();toast('삭제했어요.');
+    });
+    $('rtPeopleMemoSave').onclick=async()=>{ev.peopleMemo=$('rtPeopleMemo').value.trim();const ok=await kvSave('retreats');toast(ok?'메모를 저장했어요.':'이 기기에만 저장됐어요.')};
+  } else if(retreatTab==='budget'){
+    $('rtBudgetSave').onclick=async()=>{ev.budget.feeNote=$('rtFeeNote').value.trim();ev.budget.support=$('rtSupport').value;await kvSave('retreats');renderRetreat();toast('저장했어요.')};
+    $('rtBiAdd').onclick=async()=>{
+      const label=$('rtBiLabel').value.trim();if(!label){toast('항목명을 입력해 주세요.');return}
+      ev.budget.items.push({id:'bi_'+uid(),label,plan:Number($('rtBiPlan').value||0),actual:Number($('rtBiActual').value||0),memo:$('rtBiMemo').value.trim()});
+      await kvSave('retreats');renderRetreat();toast('예산 항목을 추가했어요.');
+    };
+    document.querySelectorAll('#page-retreat [data-rtbidel]').forEach(b=>b.onclick=async()=>{
+      if(!(await askConfirm('이 예산 항목을 삭제할까요?')))return;
+      ev.budget.items=ev.budget.items.filter(x=>x.id!==b.dataset.rtbidel);
+      await kvSave('retreats');renderRetreat();toast('삭제했어요.');
+    });
+  } else if(retreatTab==='prep'){
+    $('rtPrepAdd').onclick=async()=>{
+      const label=$('rtPrepLabel').value.trim();if(!label){toast('준비물 이름을 입력해 주세요.');return}
+      ev.prep.push({id:'pp_'+uid(),label,done:false});
+      await kvSave('retreats');renderRetreat();toast('준비물을 추가했어요.');
+    };
+    document.querySelectorAll('#page-retreat [data-rtprep]').forEach(el=>{
+      const go=async()=>{const p=ev.prep.find(x=>x.id===el.dataset.rtprep);if(!p)return;p.done=!p.done;renderRetreat();await kvSave('retreats')};
+      el.onclick=go;
+      el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+    });
+    document.querySelectorAll('#page-retreat [data-rtprepdel]').forEach(b=>b.onclick=async()=>{
+      if(!(await askConfirm('이 준비물 항목을 삭제할까요?')))return;
+      ev.prep=ev.prep.filter(x=>x.id!==b.dataset.rtprepdel);
+      await kvSave('retreats');renderRetreat();toast('삭제했어요.');
+    });
+  }
+}
+
 /* ---------- Navigation (Left Sidebar + Mobile Drawer) ---------- */
 const NAV_GROUPS=[
   {label:'주요',items:[
@@ -3969,18 +5126,22 @@ const NAV_GROUPS=[
     ['events','교회일정'],
     ['attendance','청년회 조직도']
   ]},
-  {label:'사역 · 운영',items:[
-    ['fellowship','교제록 만들기'],
+  {label:'섬김',items:[
+    ['fellowship','부서 교제록 작성'],
     ['visits','심방 관리'],
+    ['duties','봉사 · 당번표'],
+    ['retreat','행사 · 수련회 준비'],
+    ['report','월별 출석 보고']
+  ]},
+  {label:'행정',items:[
     ['vehicles','차량 관리'],
     ['budget','예산 관리'],
     ['rules','청년회 규정 및 메뉴얼'],
-    ['report','월별 출석 보고'],
     ['members','회원 관리']
   ]}
 ];
 const PAGES=NAV_GROUPS.flatMap(g=>g.items);
-const RENDER={dashboard:renderDashboard,notes:renderNotes,events:renderEvents,attendance:renderAttendance,fellowship:renderFellowship,visits:renderVisits,vehicles:renderVehicles,rules:renderRules,budget:renderBudget,report:renderReport,members:renderMembers};
+const RENDER={dashboard:renderDashboard,notes:renderNotes,events:renderEvents,attendance:renderAttendance,fellowship:renderFellowship,visits:renderVisits,duties:renderDuties,retreat:renderRetreat,vehicles:renderVehicles,rules:renderRules,budget:renderBudget,report:renderReport,members:renderMembers};
 let currentPage='dashboard';
 
 function closeDrawer(){$('sidebar').classList.remove('open');$('scrim').classList.remove('open')}
