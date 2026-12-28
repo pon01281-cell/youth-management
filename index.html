@@ -761,38 +761,51 @@ nav.sidenav button{justify-content:flex-start!important}
 .org-pastor-name{font-size:17px;font-weight:800;letter-spacing:-0.02em}
 .org-vline{width:3px;height:26px;background:#b0b8c1;border-radius:2px}
 .org-vline-sm{width:2.5px;height:18px;background:#b0b8c1;margin:0 auto}
-.org-exec{width:100%;max-width:500px;background:linear-gradient(180deg,#2580f7 0%,#1b64da 100%);color:#fff;border-radius:36px;padding:22px 28px;text-align:center;box-shadow:0 12px 28px rgba(27,100,218,.22)}
-.org-box-title{font-size:16.5px;font-weight:800;letter-spacing:0.04em;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px}
+.org-exec{width:100%;max-width:500px;background:linear-gradient(180deg,#2580f7 0%,#1b64da 100%);color:#fff;border-radius:28px;padding:22px 24px;text-align:center;box-shadow:0 12px 28px rgba(27,100,218,.22)}
+.org-box-title{font-size:17px;font-weight:800;letter-spacing:0.02em;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.3}
 .org-box-title::before,.org-box-title::after{content:'';width:5px;height:5px;background:#fff;border-radius:1px;display:inline-block}
-.org-exec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;text-align:left;font-size:15px;font-weight:700}
-.org-exec-row{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
-.org-exec-row .r{opacity:.92;font-weight:600}
+.org-exec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;text-align:left;font-size:15px;font-weight:700;letter-spacing:-0.01em;line-height:1.4}
+.org-exec-row,.org-dept-row{display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap;font-size:15px;line-height:1.4;letter-spacing:-0.01em;min-height:24px}
+.org-exec-row .r,.org-dept-row .rk{opacity:.92;font-weight:600}
+.org-exec-row .v,.org-dept-row .rv{font-weight:800;text-align:right}
 .org-branch-top{width:66.66%;height:20px;border-top:3px solid #b0b8c1;border-left:3px solid #b0b8c1;border-right:3px solid #b0b8c1;border-radius:4px 4px 0 0;position:relative}
 .org-branch-top::before{content:'';position:absolute;left:50%;top:-3px;width:3px;height:20px;background:#b0b8c1;transform:translateX(-50%)}
 .org-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%;align-items:start}
 .org-col{display:flex;flex-direction:column;align-items:center;min-width:0}
-.org-dept-stack{display:flex;flex-direction:column;gap:22px;width:100%}
+.org-dept-stack{display:flex;flex-direction:column;gap:20px;width:100%}
 .org-dept-group{width:100%;display:flex;flex-direction:column;align-items:center}
-.org-dept-head{width:100%;background:linear-gradient(180deg,#52b4f9 0%,#2894f6 100%);color:#fff;border-radius:28px;padding:20px 20px 22px;box-shadow:0 8px 20px rgba(40,148,246,.2);text-align:center}
-.org-dept-head.fellow{background:linear-gradient(180deg,#64bcfb 0%,#359df7 100%)}
-.org-dept-head.college{background:linear-gradient(180deg,#5eb8fa 0%,#2c95f5 100%)}
-.org-dept-leaders{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:700;align-items:center}
-.org-dept-leaders .lr{display:flex;gap:6px;white-space:nowrap}
-.org-dept-leaders .lr .rk{opacity:.92;font-weight:600;min-width:56px;text-align:right}
-.org-dept-leaders .lr .rv{min-width:58px;text-align:left}
-.org-members{width:100%;background:#fff;border:2px solid #d0e5fd;border-radius:24px;padding:18px 18px 20px;box-shadow:0 4px 16px rgba(15,23,42,.05);display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.org-dept-head{width:100%;border:0;background:linear-gradient(180deg,#52b4f9 0%,#2894f6 100%);color:#fff;border-radius:28px;padding:22px 24px 18px;box-shadow:0 8px 20px rgba(40,148,246,.2);text-align:center;cursor:pointer;font-family:inherit;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .28s ease;position:relative;overflow:hidden}
+.org-dept-head::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 48%);pointer-events:none}
+.org-dept-head:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(40,148,246,.28)}
+.org-dept-head:active{transform:scale(0.985)}
+.org-dept-group.is-open .org-dept-head{box-shadow:0 14px 30px rgba(27,100,218,.3),0 0 0 3px rgba(82,180,249,.32)}
+.org-dept-head.fellow{background:linear-gradient(180deg,#5eb8fa 0%,#2d97f5 100%)}
+.org-dept-head.college{background:linear-gradient(180deg,#56b4fa 0%,#268ef2 100%)}
+.org-dept-leaders{display:flex;flex-direction:column;gap:8px;width:100%}
+.org-dept-toggle-pill{margin-top:14px;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:-0.01em;transition:background .2s ease}
+.org-dept-head:hover .org-dept-toggle-pill{background:rgba(255,255,255,.32)}
+.org-chev{width:14px;height:14px;transition:transform .38s cubic-bezier(.22,1,.36,1)}
+.org-dept-group.is-open .org-chev{transform:rotate(180deg)}
+.org-drawer{width:100%;display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-8px);transition:grid-template-rows .42s cubic-bezier(.22,1,.36,1),opacity .32s ease,transform .42s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.org-dept-group.is-open .org-drawer{grid-template-rows:1fr;opacity:1;transform:translateY(0);pointer-events:auto}
+.org-drawer-inner{overflow:hidden;width:100%;display:flex;flex-direction:column;align-items:center}
+.org-vline-anim{width:2.5px;height:18px;background:#b0b8c1;transform-origin:top;transform:scaleY(0);transition:transform .32s cubic-bezier(.22,1,.36,1)}
+.org-dept-group.is-open .org-vline-anim{transform:scaleY(1)}
+.org-members{width:100%;background:#fff;border:2px solid #d0e5fd;border-radius:24px;padding:18px 18px 20px;box-shadow:0 6px 20px rgba(15,23,42,.06);display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-bottom:2px}
 .org-mcol{display:flex;flex-direction:column;gap:6px;min-width:0}
-.org-m{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.35;text-align:center;letter-spacing:-0.01em}
+.org-m{font-size:15px;font-weight:700;color:var(--ink);line-height:1.4;text-align:center;letter-spacing:-0.01em;padding:3px 6px;border-radius:8px;opacity:0;transform:translateY(8px) scale(.96)}
+.org-dept-group.is-open .org-m{animation:orgMemberPop .36s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--i,0) * 26ms)}
+@keyframes orgMemberPop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 .org-m.muted{color:#8b95a1;font-weight:600}
-.org-m.match{background:#fef08a;border-radius:6px;padding:0 4px}
+.org-m.match{background:#fef08a;border-radius:8px;padding:3px 8px}
 .org-count-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
 .org-count-pill{background:var(--bg);color:var(--ink-2);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px}
 @media(max-width:860px){
   .org-board{padding:22px 14px 26px}
   .org-cols{grid-template-columns:1fr;gap:18px}
   .org-branch-top{display:none}
-  .org-exec{padding:20px 18px;border-radius:24px}
-  .org-exec-grid{grid-template-columns:1fr;gap:6px;font-size:14.5px}
+  .org-exec{padding:22px 24px;border-radius:28px}
+  .org-exec-grid{grid-template-columns:1fr;gap:8px;font-size:15px}
   .org-pastor{width:128px;height:128px}
   .org-banner-title{font-size:22px}
 }
@@ -2337,24 +2350,36 @@ const ORG_CHART_2027={
   }
 };
 let orgSearch='';
+let orgOpenDepts={};
 function renderOrgDept(d,q){
-  const fmtM=item=>{
-    const name=typeof item==='string'?item:item.n;
-    const muted=typeof item==='object'&&item.m;
+  const allNames=[...d.brothers,...d.sisters];
+  const hasHit=q&&allNames.some(m=>(typeof m==='string'?m:m.n).replace(/\s+/g,'').toLowerCase().includes(q));
+  const isOpen=!!(hasHit||orgOpenDepts[d.name]);
+  const fmtM=(m,idx)=>{
+    const name=typeof m==='string'?m:m.n;
+    const muted=typeof m==='object'&&!!m.m;
     const hit=q&&name.replace(/\s+/g,'').toLowerCase().includes(q);
-    return `<div class="org-m ${muted?'muted':''} ${hit?'match':''}">${esc(name)}</div>`;
+    return `<div class="org-m ${muted?'muted':''} ${hit?'match':''}" style="--i:${idx}">${esc(name)}</div>`;
   };
-  return `<div class="org-dept-group">
-    <div class="org-dept-head ${d.cls}">
+  return `<div class="org-dept-group ${isOpen?'is-open':''}" data-orggrp="${esc(d.name)}">
+    <button type="button" class="org-dept-head ${d.cls}" data-orgtoggle="${esc(d.name)}" aria-expanded="${isOpen}">
       <div class="org-box-title">${esc(d.name)}</div>
       <div class="org-dept-leaders">
-        ${d.leaders.map(([rk,rv])=>`<div class="lr"><span class="rk">${esc(rk)} :</span><span class="rv">${esc(rv)}</span></div>`).join('')}
+        ${d.leaders.map(([rk,rv])=>`<div class="org-dept-row"><span class="rk">${esc(rk)} :</span><span class="rv">${esc(rv)}</span></div>`).join('')}
       </div>
-    </div>
-    <div class="org-vline-sm"></div>
-    <div class="org-members">
-      <div class="org-mcol">${d.brothers.map(fmtM).join('')}</div>
-      <div class="org-mcol">${d.sisters.map(fmtM).join('')}</div>
+      <div class="org-dept-toggle-pill">
+        <span class="org-tp-lbl">조직원 ${allNames.length}명 ${isOpen?'접기':'보기'}</span>
+        <svg class="org-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </button>
+    <div class="org-drawer">
+      <div class="org-drawer-inner">
+        <div class="org-vline-anim"></div>
+        <div class="org-members">
+          <div class="org-mcol">${d.brothers.map((m,i)=>fmtM(m,i)).join('')}</div>
+          <div class="org-mcol">${d.sisters.map((m,i)=>fmtM(m,i)).join('')}</div>
+        </div>
+      </div>
     </div>
   </div>`;
 }
@@ -2362,11 +2387,13 @@ function renderAttendance(){
   const o=ORG_CHART_2027;
   const q=orgSearch.trim().replace(/\s+/g,'').toLowerCase();
   const cnt=d=>d.brothers.length+d.sisters.length;
+  const allOpen=[o.dong,o.onyu,o.fellow,o.college].every(d=>orgOpenDepts[d.name]);
   $('page-attendance').innerHTML=`
   <div class="page-head">
-    <div><h2>청년회 조직도</h2><p>2027년 광양교회 청년회 구성 및 부서 편성이에요</p></div>
+    <div><h2>청년회 조직도</h2><p>부서 카드를 누르면 조직원이 펼쳐져요</p></div>
     <div class="row">
-      <input type="search" id="orgSearchInput" placeholder="이름 검색 (예: 최재영)" value="${esc(orgSearch)}" style="width:200px;background:#fff">
+      <button type="button" class="small" id="orgToggleAllBtn">${allOpen?'모두 접기':'모두 펼치기'}</button>
+      <input type="search" id="orgSearchInput" placeholder="이름 검색 (예: 최재영)" value="${esc(orgSearch)}" style="width:185px;background:#fff">
     </div>
   </div>
   <div class="org-board">
@@ -2383,7 +2410,7 @@ function renderAttendance(){
       <div class="org-exec">
         <div class="org-box-title">회장단</div>
         <div class="org-exec-grid">
-          ${o.exec.map(([r,n])=>`<div class="org-exec-row"><span class="r">${esc(r)} :</span><span>${esc(n)}</span></div>`).join('')}
+          ${o.exec.map(([r,n])=>`<div class="org-exec-row"><span class="r">${esc(r)} :</span><span class="v">${esc(n)}</span></div>`).join('')}
         </div>
       </div>
       <div class="org-vline"></div>
@@ -2406,6 +2433,26 @@ function renderAttendance(){
       <span class="org-count-pill">대학선교부 ${cnt(o.college)}명</span>
     </div>
   </div>`;
+  document.querySelectorAll('[data-orgtoggle]').forEach(btn=>btn.onclick=()=>{
+    const name=btn.dataset.orgtoggle;
+    const grp=btn.closest('.org-dept-group');
+    const next=!grp.classList.contains('is-open');
+    orgOpenDepts[name]=next;
+    grp.classList.toggle('is-open',next);
+    btn.setAttribute('aria-expanded',String(next));
+    const lbl=btn.querySelector('.org-tp-lbl');
+    if(lbl)lbl.textContent=lbl.textContent.replace(/(보기|접기)$/,next?'접기':'보기');
+    const ab=$('orgToggleAllBtn');
+    if(ab){
+      const eo=[o.dong,o.onyu,o.fellow,o.college].every(d=>orgOpenDepts[d.name]);
+      ab.textContent=eo?'모두 접기':'모두 펼치기';
+    }
+  });
+  $('orgToggleAllBtn').onclick=()=>{
+    const eo=[o.dong,o.onyu,o.fellow,o.college].every(d=>orgOpenDepts[d.name]);
+    [o.dong,o.onyu,o.fellow,o.college].forEach(d=>{orgOpenDepts[d.name]=!eo});
+    renderAttendance();
+  };
   const inp=$('orgSearchInput');
   if(inp){
     inp.oninput=e=>{
