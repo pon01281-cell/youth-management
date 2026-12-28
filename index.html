@@ -349,7 +349,7 @@ label.f{display:block;margin-bottom:14px;font-size:13.5px;font-weight:600;color:
 label.f>input,label.f>textarea,label.f>select{margin-top:6px}
 input[type=text],input[type=password],input[type=search],input[type=date],input[type=month],input[type=number],input[type=time],textarea,select{
   width:100%;
-  font:500 14.5px/1.45 inherit;
+  font:500 16px/1.45 inherit;
   color:var(--ink);
   background:var(--surface-subtle);
   border:1px solid var(--line);
@@ -1740,6 +1740,8 @@ function initAuth(){
       if(h!==found.hash){setAuthErr('비밀번호가 일치하지 않아요.');return}
       setSession(found,keep);
       $('loginPw').value='';
+      if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+      window.scrollTo(0,0);
       toast(found.name+'님, 반가워요!');
     }finally{btn.disabled=false;btn.textContent='로그인'}
   };
