@@ -1283,16 +1283,33 @@ const ALL_NAMES=[...new Set(ORG.flatMap(g=>g.members.map(m=>m[0])))].sort();
 /* ---------- 회장단 교제록 데이터 ---------- */
 const YN=JSON.parse($('yn-seed').textContent);
 const YN_INIT_TODOS={"a_gradgift": "1", "c_1224": "0", "c_conduct": "1", "c_gift": "1", "c_mtm": "1", "c_song": "1", "n_1224pre": "1", "n_conduct26": "1", "n_meet": "1", "n_org": "1", "t_sisang": "1"};
+function ynEnsureMap(){
+  if(!store.ynTodos||typeof store.ynTodos!=='object'||Array.isArray(store.ynTodos)){
+    store.ynTodos=Object.assign({},YN_INIT_TODOS);
+  }
+  return store.ynTodos;
+}
 function ynTodoDone(id){
+  if(typeof store!=='undefined'&&store&&store.ynTodos&&Object.prototype.hasOwnProperty.call(store.ynTodos,id)){
+    return store.ynTodos[id]==='1'||store.ynTodos[id]===true;
+  }
   try{
     const v=localStorage.getItem('yn:todo:'+id);
     if(v!==null)return v==='1';
   }catch(e){}
   return YN_INIT_TODOS[id]==='1';
 }
-function ynToggleTodo(id){
+async function ynToggleTodo(id){
+  const map=ynEnsureMap();
   const next=!ynTodoDone(id);
+  map[id]=next?'1':'0';
   try{localStorage.setItem('yn:todo:'+id,next?'1':'0')}catch(e){}
+  renderNotes();
+  updateNavCounts();
+  renderDashboard();
+  const ok=await kvSave('ynTodos');
+  if(ok)toast(next?'완료 처리해 서버에 저장했어요.':'완료 해제하고 서버에 저장했어요.');
+  else toast('이 기기에만 저장됐어요 (서버 연결 확인 필요)');
   return next;
 }
 
@@ -1327,7 +1344,8 @@ const store={
   budget:{plans:{},items:[]},
   rules:DEFAULT_RULES,
   users:[],
-  presence:{}
+  presence:{},
+  ynTodos:Object.assign({},YN_INIT_TODOS)
 };
 const BUDGET_CATS=['청년회비','행사비','심방비','차량유지비','기타'];
 
@@ -1761,7 +1779,7 @@ function renderNotes(){
   document.querySelectorAll('[data-yncat]').forEach(b=>b.onclick=()=>{ynCat=b.dataset.yncat;renderNotes()});
   document.querySelectorAll('[data-ynnote]').forEach(b=>b.onclick=()=>{ynOpenId=ynOpenId===b.dataset.ynnote?null:b.dataset.ynnote;renderNotes()});
   document.querySelectorAll('[data-yntodo]').forEach(el=>{
-    const toggle=()=>{ynToggleTodo(el.dataset.yntodo);renderNotes();updateNavCounts()};
+    const toggle=()=>{ynToggleTodo(el.dataset.yntodo)};
     el.onclick=toggle;
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}};
   });
