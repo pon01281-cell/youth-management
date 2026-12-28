@@ -2267,6 +2267,7 @@ function renderEvents(){
   if($('calPrev'))$('calPrev').onclick=()=>{calMonth=shiftMonth(calMonth,-1);renderEvents()};
   if($('calNext'))$('calNext').onclick=()=>{calMonth=shiftMonth(calMonth,1);renderEvents()};
   if($('calToday'))$('calToday').onclick=()=>{calMonth=thisMonth();selDate=todayStr();renderEvents()};
+  if($('calPrev'))bindCalSwipe($('calPrev').closest('.card'),()=>{calMonth=shiftMonth(calMonth,-1);renderEvents()},()=>{calMonth=shiftMonth(calMonth,1);renderEvents()});
   if($('addOnSel'))$('addOnSel').onclick=()=>openEvModal(null,selDate);
   document.querySelectorAll('[data-ds]').forEach(cell=>cell.onclick=()=>{
     selDate=cell.dataset.ds;
@@ -2880,6 +2881,7 @@ function renderVisits(){
   $('vcalPrev').onclick=()=>{visitCalMonth=shiftMonthStr(visitCalMonth,-1);renderVisits()};
   $('vcalNext').onclick=()=>{visitCalMonth=shiftMonthStr(visitCalMonth,1);renderVisits()};
   $('vcalToday').onclick=()=>{visitCalMonth=thisMonth();visitSelDate=todayStr();renderVisits()};
+  bindCalSwipe($('vcalPrev').closest('.card'),()=>{visitCalMonth=shiftMonthStr(visitCalMonth,-1);renderVisits()},()=>{visitCalMonth=shiftMonthStr(visitCalMonth,1);renderVisits()});
   $('vcalAddToday').onclick=()=>openVisitModal(todayStr());
   $('page-visits').querySelectorAll('[data-vdate]').forEach(btn=>{
     btn.onclick=()=>openVisitModal(btn.dataset.vdate);
@@ -3842,10 +3844,33 @@ function openDrawer(){$('sidebar').classList.add('open');$('scrim').classList.ad
 $('menuBtn').onclick=openDrawer;
 $('scrim').onclick=closeDrawer;
 
+function bindCalSwipe(el,onPrev,onNext){
+  if(!el)return;
+  el.setAttribute('data-calswipe','1');
+  if(el.dataset.calSwipeBound)return;
+  el.dataset.calSwipeBound='1';
+  let sx=0,sy=0,st=0,active=false;
+  el.addEventListener('touchstart',e=>{
+    if(!e.touches||e.touches.length!==1){active=false;return}
+    sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();active=true;
+  },{passive:true});
+  el.addEventListener('touchend',e=>{
+    if(!active||!e.changedTouches||!e.changedTouches.length)return;
+    active=false;
+    const dx=e.changedTouches[0].clientX-sx;
+    const dy=e.changedTouches[0].clientY-sy;
+    const dt=Date.now()-st;
+    if(dt>700||Math.abs(dx)<48||Math.abs(dy)>Math.abs(dx)*0.75)return;
+    if(dx>0)onPrev();
+    else onNext();
+  },{passive:true});
+  el.addEventListener('touchcancel',()=>{active=false},{passive:true});
+}
+
 /* 모바일 스와이프: 왼쪽→오른쪽 메뉴 열기 / 오른쪽→왼쪽 닫기 */
 (()=>{
   let sx=0,sy=0,st=0,tracking=false,opened=false;
-  const skipSel='input,textarea,select,canvas,.scrollx,.rules-toc,.modal-bg.open,.modal-bg.on';
+  const skipSel='input,textarea,select,canvas,.scrollx,.rules-toc,[data-calswipe],.modal-bg.open,.modal-bg.on';
   document.addEventListener('touchstart',e=>{
     if(window.innerWidth>960||!e.touches||e.touches.length!==1){tracking=false;return}
     const auth=document.getElementById('authGate');
