@@ -705,6 +705,54 @@ body.auth-locked{overflow:hidden}
   .att-pie-fill{transition:none !important}
 }
 
+
+/* ---------- 2027년 광양교회 청년회 조직도 ---------- */
+.org-board{background:linear-gradient(180deg,#f5f9ff 0%,#ffffff 100%);border:1px solid var(--line-soft);border-radius:24px;padding:30px 22px 34px;box-shadow:var(--shadow-sm)}
+.org-banner{text-align:center;margin-bottom:26px}
+.org-banner-year{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);color:var(--blue-text);font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;margin-bottom:8px;letter-spacing:-0.01em}
+.org-banner-title{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-0.04em;margin:0}
+.org-tree{display:flex;flex-direction:column;align-items:center;max-width:960px;margin:0 auto}
+.org-pastor{width:146px;height:146px;border-radius:50%;background:linear-gradient(180deg,#2580f7 0%,#3a8ef9 100%);border:5px solid #93c5fd;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 10px 26px rgba(49,130,246,.24)}
+.org-pastor-role{font-size:14.5px;font-weight:700;padding-bottom:7px;margin-bottom:7px;border-bottom:1.5px solid rgba(255,255,255,.55);min-width:92px}
+.org-pastor-name{font-size:17px;font-weight:800;letter-spacing:-0.02em}
+.org-vline{width:3px;height:26px;background:#b0b8c1;border-radius:2px}
+.org-vline-sm{width:2.5px;height:18px;background:#b0b8c1;margin:0 auto}
+.org-exec{width:100%;max-width:500px;background:linear-gradient(180deg,#2580f7 0%,#1b64da 100%);color:#fff;border-radius:36px;padding:22px 28px;text-align:center;box-shadow:0 12px 28px rgba(27,100,218,.22)}
+.org-box-title{font-size:16.5px;font-weight:800;letter-spacing:0.04em;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px}
+.org-box-title::before,.org-box-title::after{content:'';width:5px;height:5px;background:#fff;border-radius:1px;display:inline-block}
+.org-exec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;text-align:left;font-size:15px;font-weight:700}
+.org-exec-row{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
+.org-exec-row .r{opacity:.92;font-weight:600}
+.org-branch-top{width:66.66%;height:20px;border-top:3px solid #b0b8c1;border-left:3px solid #b0b8c1;border-right:3px solid #b0b8c1;border-radius:4px 4px 0 0;position:relative}
+.org-branch-top::before{content:'';position:absolute;left:50%;top:-3px;width:3px;height:20px;background:#b0b8c1;transform:translateX(-50%)}
+.org-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%;align-items:start}
+.org-col{display:flex;flex-direction:column;align-items:center;min-width:0}
+.org-dept-stack{display:flex;flex-direction:column;gap:22px;width:100%}
+.org-dept-group{width:100%;display:flex;flex-direction:column;align-items:center}
+.org-dept-head{width:100%;background:linear-gradient(180deg,#52b4f9 0%,#2894f6 100%);color:#fff;border-radius:28px;padding:20px 20px 22px;box-shadow:0 8px 20px rgba(40,148,246,.2);text-align:center}
+.org-dept-head.fellow{background:linear-gradient(180deg,#64bcfb 0%,#359df7 100%)}
+.org-dept-head.college{background:linear-gradient(180deg,#5eb8fa 0%,#2c95f5 100%)}
+.org-dept-leaders{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:700;align-items:center}
+.org-dept-leaders .lr{display:flex;gap:6px;white-space:nowrap}
+.org-dept-leaders .lr .rk{opacity:.92;font-weight:600;min-width:56px;text-align:right}
+.org-dept-leaders .lr .rv{min-width:58px;text-align:left}
+.org-members{width:100%;background:#fff;border:2px solid #d0e5fd;border-radius:24px;padding:18px 18px 20px;box-shadow:0 4px 16px rgba(15,23,42,.05);display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.org-mcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.org-m{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.35;text-align:center;letter-spacing:-0.01em}
+.org-m.muted{color:#8b95a1;font-weight:600}
+.org-m.match{background:#fef08a;border-radius:6px;padding:0 4px}
+.org-count-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+.org-count-pill{background:var(--bg);color:var(--ink-2);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px}
+@media(max-width:860px){
+  .org-board{padding:22px 14px 26px}
+  .org-cols{grid-template-columns:1fr;gap:18px}
+  .org-branch-top{display:none}
+  .org-exec{padding:20px 18px;border-radius:24px}
+  .org-exec-grid{grid-template-columns:1fr;gap:6px;font-size:14.5px}
+  .org-pastor{width:128px;height:128px}
+  .org-banner-title{font-size:22px}
+}
+
 </style>
 </head>
 <body>
@@ -1540,37 +1588,141 @@ $('evSave').onclick=async()=>{
   toast(ok?'일정을 저장했어요.':'이 기기에만 저장됐어요.');
 };
 
-/* ---------- 4. 출석부 ---------- */
-let attMonth=thisMonth();
+/* ---------- 4. 청년회 조직도 (2027년 광양교회 청년회) ---------- */
+const ORG_CHART_2027={
+  year:'2027년',
+  title:'광양교회 청년회',
+  pastor:{role:'담당전도인',name:'신상현p'},
+  exec:[
+    ['청년회장','김현진b'],
+    ['자매부장','선주향s'],
+    ['총무','최재영b'],
+    ['서기','김다연s']
+  ],
+  dong:{
+    name:'동행부',
+    cls:'',
+    leaders:[
+      ['부서장','최성영b'],
+      ['형제차장','손탁안b'],
+      ['자매차장','선가영s'],
+      ['자매총무','박인혜s']
+    ],
+    brothers:['박상균b','박시원b','손탁안b','안재혁b','이세빈b','장인수b','장하현b','정재욱b','최성영b',{n:'위건오b',m:true},{n:'서주완b',m:true}],
+    sisters:['김다연s','박예진s','박인혜s','선가영s','위하영s','한우리s']
+  },
+  onyu:{
+    name:'온유부',
+    cls:'',
+    leaders:[
+      ['부서장','남재봉b'],
+      ['형제차장','정해광b'],
+      ['자매차장','경다혜s'],
+      ['자매총무','손효서s']
+    ],
+    brothers:['김지훈b','남재봉b','문재민b','박시진b','박주원b','송승재b','정해광b','최재영b',{n:'박지우b',m:true}],
+    sisters:['경다혜s','김다은s','손다민s','손소원s','손효서s','이미연s','전인화s']
+  },
+  fellow:{
+    name:'친교부',
+    cls:'fellow',
+    leaders:[
+      ['청년회장','김현진b'],
+      ['자매부장','선주향s']
+    ],
+    brothers:['박진혁b','이인환b'],
+    sisters:['미 유s','서지선s','장지영s','박해송s']
+  },
+  college:{
+    name:'대학선교부',
+    cls:'college',
+    leaders:[
+      ['대학부장','이세빈b']
+    ],
+    brothers:['박시진b','박주원b',{n:'박지우b',m:true},{n:'서주완b',m:true},{n:'위건오b',m:true}],
+    sisters:['서지선s','손다민s']
+  }
+};
+let orgSearch='';
+function renderOrgDept(d,q){
+  const fmtM=item=>{
+    const name=typeof item==='string'?item:item.n;
+    const muted=typeof item==='object'&&item.m;
+    const hit=q&&name.replace(/\s+/g,'').toLowerCase().includes(q);
+    return `<div class="org-m ${muted?'muted':''} ${hit?'match':''}">${esc(name)}</div>`;
+  };
+  return `<div class="org-dept-group">
+    <div class="org-dept-head ${d.cls}">
+      <div class="org-box-title">${esc(d.name)}</div>
+      <div class="org-dept-leaders">
+        ${d.leaders.map(([rk,rv])=>`<div class="lr"><span class="rk">${esc(rk)} :</span><span class="rv">${esc(rv)}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="org-vline-sm"></div>
+    <div class="org-members">
+      <div class="org-mcol">${d.brothers.map(fmtM).join('')}</div>
+      <div class="org-mcol">${d.sisters.map(fmtM).join('')}</div>
+    </div>
+  </div>`;
+}
 function renderAttendance(){
-  const ds=monthDates(attMonth);
-  const orgHtml=ORG.map(g=>`<div class="card"><div class="card-head"><h3>${esc(g.dept)}</h3><span class="badge gray">${g.members.length}명</span></div><div class="names">${g.members.map(([name,role])=>`<span class="${role&&role!=='군복무'?'role':''} ${MILITARY.includes(name)?'grey':''}">${esc(name)}${role?` <small>${esc(role)}</small>`:''}</span>`).join('')}</div></div>`).join('');
-  const rows=TARGETS.map(t=>{
-    const m=attMember(t.name);const s=personStat(t.name,attMonth);
-    const dots=ds.map(d=>{const v=m&&m.checks?m.checks[d.date]:undefined;
-      return `<span class="dot ${dowClass(d.dow)} ${v===true?'fill':''}" title="${d.date} ${W[d.dow]}"></span>`}).join(' ');
-    return `<tr><td><b>${esc(t.name)}</b><div class="hint">${esc(t.dept)}</div></td><td>${dots||'<span class="hint">기록 없음</span>'}</td><td style="text-align:right;font-weight:700">${s.rate==null?'—':s.rate+'%'}</td></tr>`;
-  }).join('');
+  const o=ORG_CHART_2027;
+  const q=orgSearch.trim().replace(/\s+/g,'').toLowerCase();
+  const cnt=d=>d.brothers.length+d.sisters.length;
   $('page-attendance').innerHTML=`
   <div class="page-head">
-    <div><h2>출석부</h2><p>${attLoaded?'시트에서 출석 기록을 불러왔어요':'새로고침을 누르면 출석 기록을 불러와요'}</p></div>
+    <div><h2>청년회 조직도</h2><p>2027년 광양교회 청년회 구성 및 부서 편성이에요</p></div>
     <div class="row">
-      <input type="month" id="attMonth" value="${attMonth}" style="width:auto;background:#fff">
-      <button class="primary" id="attRefresh">새로고침</button>
+      <input type="search" id="orgSearchInput" placeholder="이름 검색 (예: 최재영)" value="${esc(orgSearch)}" style="width:200px;background:#fff">
     </div>
   </div>
-  <div class="org">${orgHtml}</div>
-  <div class="card">
-    <div class="card-head"><h3>출석 현황</h3><span class="hint"><span class="dot wed fill"></span> 수 · <span class="dot sat fill"></span> 토 · <span class="dot sun fill"></span> 주일</span></div>
-    <div class="scrollx"><table><tr><th>이름</th><th>참석 여부 (${ds.length}회)</th><th style="text-align:right">출석률</th></tr>${rows}</table></div>
+  <div class="org-board">
+    <div class="org-banner">
+      <div class="org-banner-year">🕊️ ${esc(o.year)}</div>
+      <h3 class="org-banner-title">${esc(o.title)}</h3>
+    </div>
+    <div class="org-tree">
+      <div class="org-pastor">
+        <div class="org-pastor-role">${esc(o.pastor.role)}</div>
+        <div class="org-pastor-name">${esc(o.pastor.name)}</div>
+      </div>
+      <div class="org-vline"></div>
+      <div class="org-exec">
+        <div class="org-box-title">회장단</div>
+        <div class="org-exec-grid">
+          ${o.exec.map(([r,n])=>`<div class="org-exec-row"><span class="r">${esc(r)} :</span><span>${esc(n)}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="org-vline"></div>
+      <div class="org-branch-top"></div>
+      <div class="org-cols">
+        <div class="org-col">${renderOrgDept(o.dong,q)}</div>
+        <div class="org-col">${renderOrgDept(o.onyu,q)}</div>
+        <div class="org-col">
+          <div class="org-dept-stack">
+            ${renderOrgDept(o.fellow,q)}
+            ${renderOrgDept(o.college,q)}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="org-count-bar">
+      <span class="org-count-pill">동행부 ${cnt(o.dong)}명</span>
+      <span class="org-count-pill">온유부 ${cnt(o.onyu)}명</span>
+      <span class="org-count-pill">친교부 ${cnt(o.fellow)}명</span>
+      <span class="org-count-pill">대학선교부 ${cnt(o.college)}명</span>
+    </div>
   </div>`;
-  $('attMonth').onchange=e=>{attMonth=e.target.value||thisMonth();renderAttendance()};
-  $('attRefresh').onclick=async e=>{
-    e.target.disabled=true;
-    const ok=await loadAttendance();
-    renderAttendance();renderDashboard();renderReport();
-    toast(ok?'출석 기록을 불러왔어요.':'불러오지 못했어요. 연결을 확인해 주세요.');
-  };
+  const inp=$('orgSearchInput');
+  if(inp){
+    inp.oninput=e=>{
+      orgSearch=e.target.value;
+      const pos=e.target.selectionStart;
+      renderAttendance();
+      const next=$('orgSearchInput');
+      if(next){next.focus();next.setSelectionRange(pos,pos)}
+    };
+  }
 }
 
 /* ---------- 5. 교제록 포스터 ---------- */
@@ -2205,7 +2357,7 @@ const NAV_GROUPS=[
     ['dashboard','대시보드'],
     ['notes','회장단 교제록'],
     ['events','일정'],
-    ['attendance','출석부']
+    ['attendance','청년회 조직도']
   ]},
   {label:'사역 · 운영',items:[
     ['fellowship','교제록 만들기'],
