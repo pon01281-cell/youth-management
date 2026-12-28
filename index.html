@@ -1049,6 +1049,32 @@ nav.sidenav button{justify-content:flex-start!important}
 @media(prefers-reduced-motion:reduce){
   .flame-card{animation:none;border-color:#ff5500!important}
 }
+/* ---------- 2027 Budget Management ---------- */
+.b27-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.b27-kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
+.b27-kpi .k{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.b27-kpi .v{font-size:21px;font-weight:800;color:var(--ink);letter-spacing:-0.02em}
+.b27-kpi .s{font-size:11.5px;color:var(--ink-3);margin-top:3px}
+.b27-cat-row td{background:#f0f6ff;font-weight:800;color:var(--blue-text);font-size:12.5px}
+.b27-total-row td{background:#f8fafc;font-weight:800;color:var(--ink);border-top:2px solid var(--line)}
+.b27-tbl th,.b27-tbl td{padding:10px 8px;font-size:13px;white-space:nowrap}
+.b27-tbl td.num,.b27-tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.b27-notes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.b27-note{background:var(--surface-subtle);border:1px solid var(--line-soft);border-radius:12px;padding:11px 13px}
+.b27-note summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--ink-2)}
+.b27-note .nb{margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--ink-3);white-space:pre-line}
+.b27-quick-amts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.b27-quick-amts button{padding:5px 10px;font-size:12px;font-weight:700;border-radius:8px;min-height:auto}
+.b27-type-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:12px}
+.b27-type-seg button{border:0;background:transparent;padding:9px;border-radius:9px;font-size:13.5px;font-weight:800;color:var(--ink-3);cursor:pointer;min-height:auto}
+.b27-type-seg button.on.exp{background:#fff;color:var(--red);box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.b27-type-seg button.on.inc{background:#fff;color:var(--blue);box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.b27-type-seg button.on.sup{background:#fff;color:#087f5b;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.b27-sheet-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;margin-bottom:14px;font-size:12.5px;color:var(--ink-3)}
+@media(max-width:780px){
+  .b27-kpis{grid-template-columns:repeat(2,1fr);gap:9px}
+  .b27-notes{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -2672,68 +2698,343 @@ function renderRules(){
   $('rulesEditBtn').onclick=()=>{rulesEdit=true;renderRules()};
 }
 
-/* ---------- 9. 예산 관리 ---------- */
-let budgetMonth=thisMonth();
+/* ---------- 9. 예산 관리 (2027 세부예산 + 입출금 장부) ---------- */
+const DEFAULT_BUDGET_2027=[
+  {id:'b01',cat:'청년회 운영비',name:'청년회 수련회',plan:200000,support:300000},
+  {id:'b02',cat:'청년회 운영비',name:'청년회 생활집회',plan:150000,support:0},
+  {id:'b03',cat:'청년회 운영비',name:'청년회 체육대회',plan:200000,support:0},
+  {id:'b04',cat:'청년회 운영비',name:'청년회집회',plan:0,support:300000},
+  {id:'b05',cat:'청년회 운영비',name:'청년회 성경퀴즈(년 2회)',plan:200000,support:0},
+  {id:'b06',cat:'청년회 운영비',name:'2026년 청년회 시상',plan:150000,support:0},
+  {id:'b07',cat:'청년회 운영비',name:'2028 청년 동계수련회',plan:200000,support:0},
+  {id:'b08',cat:'청년회 운영비',name:'청년회 행사비(졸업, 명절 등)',plan:300000,support:0},
+  {id:'b09',cat:'고정 지출금',name:'집회헌금(년 4회)',plan:400000,support:0},
+  {id:'b10',cat:'고정 지출금',name:'타 회별지원금',plan:800000,support:0},
+  {id:'b11',cat:'부서지원금',name:'동계 부서 지원',plan:200000,support:0},
+  {id:'b12',cat:'기타 지출금',name:'청년회 경조사비',plan:200000,support:0},
+  {id:'b13',cat:'기타 지출금',name:'전도인 선물',plan:400000,support:0},
+  {id:'b14',cat:'기타 지출금',name:'청년회 예비비',plan:440000,support:0}
+];
+const BUDGET_2027_NOTES=[
+  {title:'고정 지출금 · 타 회별지원금 기준',body:'• 봉사회: 2회(수련회, 야외교제) 200,000원\n• 어머니회: 1회(야외교제) 100,000원\n• 청년회: 2회(수련회, 청년집회) — 자체 회 제외\n• 은빛장년회: 1회(야외교제) 100,000원\n• 교회 및 기타 부서: 성도교제의 밤 100,000원 · 전체체육대회 100,000원 · 대학선교부 200,000원\n※ 합계 800,000원 (형평성 유지 기준)'},
+  {title:'청년회 경조사비 기준',body:'• 출산축하금: 50,000원\n• 장례조의금: 50,000원\n• 결혼축하금: 50,000원\n• 대상: 직계가족(부·모·자녀)까지 청년회 이름으로 전달\n• 식 1번당 50,000원'},
+  {title:'기타 지출금 · 전도인 선물 기준',body:'• 설·추석 명절 선물: 각 100,000원 상당\n• 스승의 날 선물: 100,000원 상당\n• 2027년 세부예산 배정액: 400,000원'},
+  {title:'부서지원금 · 동계 부서 지원 기준',body:'• 동계수련회는 첫 부서 지출금이지만, 아직 부서 회비가 다 모이지 않은 시기임을 감안하여 청년회 전체 회비에서 지출'}
+];
+let budgetTab='plan';
+let bFilterMonth='all',bFilterType='all',bFilterItem='all',bSearch='';
+
+function ensureBudget2027(){
+  if(!store.budget||typeof store.budget!=='object')store.budget={plans:{},items:[]};
+  if(!Array.isArray(store.budget.items))store.budget.items=[];
+  if(!Array.isArray(store.budget.annual2027)||!store.budget.annual2027.length){
+    store.budget.annual2027=DEFAULT_BUDGET_2027.map(x=>({...x}));
+  }
+  if(!store.budget.sheetUrl)store.budget.sheetUrl='';
+}
+function budgetSummary(){
+  ensureBudget2027();
+  const plan=store.budget.annual2027.reduce((s,x)=>s+Number(x.plan||0),0);
+  const supportPlan=store.budget.annual2027.reduce((s,x)=>s+Number(x.support||0),0);
+  const items=store.budget.items;
+  const expense=items.filter(i=>i.type==='지출').reduce((s,i)=>s+Number(i.amount||0),0);
+  const income=items.filter(i=>i.type==='수입').reduce((s,i)=>s+Number(i.amount||0),0);
+  const supportReal=items.filter(i=>i.type==='찬조금').reduce((s,i)=>s+Number(i.amount||0),0);
+  return {income,expense,plan,supportPlan,supportReal,rate:plan?Math.round(expense/plan*100):0};
+}
+function exportBudgetCsv(){
+  ensureBudget2027();
+  const escCsv=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=[['거래ID','날짜','구분','범주','세부항목','내용','금액','계좌/결제수단','담당자','비고']];
+  store.budget.items.forEach(i=>{
+    rows.push([i.id,i.date||'',i.type||'',i.cat||'',i.subItem||i.cat||'',i.memo||'',i.amount||0,i.account||'',i.owner||'',i.note||'']);
+  });
+  const csv='\ufeff'+rows.map(r=>r.map(escCsv).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='2027_광양교회_청년회_입출금내역.csv';
+  a.click();
+  toast('CSV 파일을 내려받았어요.');
+}
+function openLedgerModal(existing){
+  ensureBudget2027();
+  let wrap=$('ledgerModal');
+  if(!wrap){
+    wrap=document.createElement('div');
+    wrap.id='ledgerModal';
+    wrap.className='modal-bg';
+    wrap.innerHTML=`<div class="modal" role="dialog" aria-modal="true" style="max-width:480px">
+      <div class="modal-head"><h3 id="lmTitle">수입·지출 기록</h3><button type="button" class="x" id="lmClose">×</button></div>
+      <div class="modal-body" style="display:grid;gap:12px">
+        <div class="b27-type-seg">
+          <button type="button" data-lmtype="지출" class="exp">지출</button>
+          <button type="button" data-lmtype="수입" class="inc">수입</button>
+          <button type="button" data-lmtype="찬조금" class="sup">찬조금</button>
+        </div>
+        <div class="grid two">
+          <label class="f">날짜<input type="date" id="lmDate"></label>
+          <label class="f">세부항목<select id="lmSub"></select></label>
+        </div>
+        <label class="f">금액 (원)<input type="number" id="lmAmt" inputmode="numeric" placeholder="예: 50000">
+          <div class="b27-quick-amts">
+            <button type="button" data-qadd="10000">+1만</button>
+            <button type="button" data-qadd="50000">+5만</button>
+            <button type="button" data-qadd="100000">+10만</button>
+            <button type="button" data-qadd="0">지우기</button>
+          </div>
+        </label>
+        <label class="f">내용 (적요)<input type="text" id="lmMemo" placeholder="예: 동계수련회 간식 구입"></label>
+        <div class="grid two">
+          <label class="f">계좌 / 결제수단<input type="text" id="lmAccount" placeholder="예: 전체회비 통장"></label>
+          <label class="f">담당자<input type="text" id="lmOwner" placeholder="예: 최재영"></label>
+        </div>
+        <label class="f">비고 / 영수증 링크<input type="text" id="lmNote" placeholder="선택 입력"></label>
+        <div class="row" style="justify-content:space-between;margin-top:4px">
+          <button type="button" class="danger" id="lmDel" hidden>삭제</button>
+          <div class="row" style="margin-left:auto">
+            <button type="button" id="lmCancel">취소</button>
+            <button type="button" class="primary" id="lmSave">저장</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+    document.body.appendChild(wrap);
+    $('lmClose').onclick=()=>wrap.classList.remove('on');
+    $('lmCancel').onclick=()=>wrap.classList.remove('on');
+    wrap.onclick=e=>{if(e.target===wrap)wrap.classList.remove('on')};
+    wrap.querySelectorAll('[data-qadd]').forEach(btn=>btn.onclick=()=>{
+      const v=Number(btn.dataset.qadd);
+      if(v===0)$('lmAmt').value='';
+      else $('lmAmt').value=Number($('lmAmt').value||0)+v;
+    });
+  }
+  let selType=existing?existing.type:'지출';
+  const syncTypeBtns=()=>{
+    wrap.querySelectorAll('[data-lmtype]').forEach(b=>b.classList.toggle('on',b.dataset.lmtype===selType));
+  };
+  wrap.querySelectorAll('[data-lmtype]').forEach(b=>b.onclick=()=>{selType=b.dataset.lmtype;syncTypeBtns()});
+  syncTypeBtns();
+
+  $('lmSub').innerHTML=store.budget.annual2027.map(x=>`<option value="${esc(x.name)}" data-cat="${esc(x.cat)}">[${esc(x.cat)}] ${esc(x.name)}</option>`).join('')+'<option value="회비 수합" data-cat="수입">회비 수합</option><option value="기타" data-cat="기타">기타</option>';
+  $('lmTitle').textContent=existing?'내역 수정':'수입·지출 빠른 기록';
+  $('lmDate').value=existing?(existing.date||todayStr()):todayStr();
+  $('lmSub').value=existing?(existing.subItem||existing.cat||'청년회 수련회'):'청년회 수련회';
+  $('lmAmt').value=existing?(existing.amount||''):'';
+  $('lmMemo').value=existing?(existing.memo||''):'';
+  $('lmAccount').value=existing?(existing.account||''):'전체회비 통장';
+  $('lmOwner').value=existing?(existing.owner||''):(currentUser?currentUser.name:'');
+  $('lmNote').value=existing?(existing.note||''):'';
+  $('lmDel').hidden=!existing;
+
+  $('lmDel').onclick=async()=>{
+    if(!existing)return;
+    if(!(await askConfirm('이 내역을 삭제할까요?')))return;
+    store.budget.items=store.budget.items.filter(i=>i.id!==existing.id);
+    await kvSave('budget');wrap.classList.remove('on');renderBudget();renderDashboard();toast('내역을 삭제했어요.');
+  };
+  $('lmSave').onclick=async()=>{
+    const amount=Number($('lmAmt').value);
+    if(!amount||amount<=0){toast('금액을 입력해 주세요.');return}
+    const opt=$('lmSub').selectedOptions[0];
+    const subItem=$('lmSub').value;
+    const cat=(opt&&opt.dataset.cat)||'기타';
+    const date=$('lmDate').value||todayStr();
+    const rec={
+      id:existing?existing.id:'tx_'+uid(),
+      month:date.slice(0,7),
+      date,type:selType,cat,subItem,amount,
+      memo:$('lmMemo').value.trim(),
+      account:$('lmAccount').value.trim(),
+      owner:$('lmOwner').value.trim(),
+      note:$('lmNote').value.trim()
+    };
+    if(existing){
+      const idx=store.budget.items.findIndex(i=>i.id===existing.id);
+      if(idx>=0)store.budget.items[idx]=rec;
+    }else{
+      store.budget.items.push(rec);
+    }
+    const ok=await kvSave('budget');
+    wrap.classList.remove('on');renderBudget();renderDashboard();
+    toast(ok?(existing?'내역을 수정했어요.':'내역을 기록했어요.'):'현재 기기에 저장했어요.');
+  };
+  wrap.classList.add('on');
+}
+function openPlanEditModal(item){
+  ensureBudget2027();
+  let wrap=$('planEditModal');
+  if(!wrap){
+    wrap=document.createElement('div');
+    wrap.id='planEditModal';
+    wrap.className='modal-bg';
+    wrap.innerHTML=`<div class="modal" role="dialog" aria-modal="true" style="max-width:380px">
+      <div class="modal-head"><h3 id="peTitle">예산 수정</h3><button type="button" class="x" id="peClose">×</button></div>
+      <div class="modal-body" style="display:grid;gap:12px">
+        <label class="f">예상 사용액 (원)<input type="number" id="pePlan" inputmode="numeric"></label>
+        <label class="f">찬조금 (원)<input type="number" id="peSupport" inputmode="numeric"></label>
+        <div class="row" style="justify-content:flex-end">
+          <button type="button" id="peCancel">취소</button>
+          <button type="button" class="primary" id="peSave">저장</button>
+        </div>
+      </div>
+    </div>`;
+    document.body.appendChild(wrap);
+    $('peClose').onclick=()=>wrap.classList.remove('on');
+    $('peCancel').onclick=()=>wrap.classList.remove('on');
+    wrap.onclick=e=>{if(e.target===wrap)wrap.classList.remove('on')};
+  }
+  $('peTitle').textContent=item.name+' 예산 수정';
+  $('pePlan').value=item.plan||0;
+  $('peSupport').value=item.support||0;
+  $('peSave').onclick=async()=>{
+    item.plan=Number($('pePlan').value||0);
+    item.support=Number($('peSupport').value||0);
+    await kvSave('budget');
+    wrap.classList.remove('on');renderBudget();renderDashboard();toast('세부예산을 수정했어요.');
+  };
+  wrap.classList.add('on');
+}
 function renderBudget(){
-  const plan=store.budget.plans[budgetMonth]||{};
-  const items=store.budget.items.filter(i=>i.month===budgetMonth).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  const bs=budgetSummary(budgetMonth);
-  const catRows=BUDGET_CATS.map(cat=>{
-    const p=Number(plan[cat]||0);
-    const used=items.filter(i=>i.type==='지출'&&i.cat===cat).reduce((s,i)=>s+Number(i.amount||0),0);
-    const rate=p?Math.round(used/p*100):null;
-    return `<tr><td><b>${cat}</b></td><td style="text-align:right">${won(p)}</td><td style="text-align:right">${won(used)}</td><td style="min-width:130px"><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i class="${rate>100?'over':''}" style="width:${rate==null?0:Math.min(100,rate)}%"></i></div><span style="font-size:12.5px;font-weight:700;min-width:34px;text-align:right">${rate==null?'—':rate+'%'}</span></div></td></tr>`;
-  }).join('');
+  ensureBudget2027();
+  const bs=budgetSummary();
+  const annual=store.budget.annual2027;
+  const items=store.budget.items;
+  const usedBySub=name=>items.filter(i=>i.type==='지출'&&(i.subItem===name||i.cat===name)).reduce((s,i)=>s+Number(i.amount||0),0);
+  const supBySub=name=>items.filter(i=>i.type==='찬조금'&&(i.subItem===name||i.cat===name)).reduce((s,i)=>s+Number(i.amount||0),0);
+
+  const cats=['청년회 운영비','고정 지출금','부서지원금','기타 지출금'];
+  let planBody='';
+  cats.forEach(cat=>{
+    const rows=annual.filter(x=>x.cat===cat);
+    const cPlan=rows.reduce((s,x)=>s+Number(x.plan||0),0);
+    const cSup=rows.reduce((s,x)=>s+Number(x.support||0),0);
+    const cUsed=rows.reduce((s,x)=>s+usedBySub(x.name),0);
+    planBody+=`<tr class="b27-cat-row"><td>${esc(cat)}</td><td class="num">${won(cPlan)}</td><td class="num">${cSup?won(cSup):'-'}</td><td class="num">${cUsed?won(cUsed):'-'}</td><td class="num">${won(cPlan-cUsed)}</td><td></td></tr>`;
+    rows.forEach(x=>{
+      const u=usedBySub(x.name);
+      const sReal=supBySub(x.name);
+      const sTot=Number(x.support||0)+sReal;
+      const diff=Number(x.plan||0)-u;
+      const pct=x.plan>0?Math.round(u/x.plan*100):0;
+      planBody+=`<tr>
+        <td><b>${esc(x.name)}</b></td>
+        <td class="num">${won(x.plan)}</td>
+        <td class="num" style="color:#087f5b">${sTot?won(sTot):'-'}</td>
+        <td class="num" style="color:${u>0?'var(--red)':'var(--muted)'}">${u?won(u):'-'}</td>
+        <td class="num" style="font-weight:700;color:${diff<0?'var(--red)':'var(--ink)'}">${won(diff)}</td>
+        <td style="min-width:128px"><div style="display:flex;align-items:center;gap:6px"><div class="bar" style="flex:1"><i class="${pct>100?'over':''}" style="width:${Math.min(100,pct)}%"></i></div><button type="button" class="small" style="padding:3px 8px;min-height:auto;font-size:11px" data-pedit="${esc(x.id)}">수정</button></div></td>
+      </tr>`;
+    });
+  });
+  planBody+=`<tr class="b27-total-row">
+    <td>합계</td>
+    <td class="num">${won(bs.plan)}</td>
+    <td class="num" style="color:#087f5b">${won(bs.supportPlan+bs.supportReal)}</td>
+    <td class="num" style="color:var(--red)">${won(bs.expense)}</td>
+    <td class="num">${won(bs.plan-bs.expense)}</td>
+    <td style="font-size:12px;color:var(--blue)">소진율 ${bs.rate}%</td>
+  </tr>`;
+
+  const months=[...new Set(items.map(i=>i.month).filter(Boolean))].sort().reverse();
+  const q=bSearch.trim().toLowerCase();
+  const filtered=items.filter(i=>{
+    if(bFilterMonth!=='all'&&i.month!==bFilterMonth)return false;
+    if(bFilterType!=='all'&&i.type!==bFilterType)return false;
+    if(bFilterItem!=='all'&&(i.subItem||i.cat)!==bFilterItem)return false;
+    if(!q)return true;
+    return [i.memo,i.subItem,i.cat,i.owner,i.account,i.note].join(' ').toLowerCase().includes(q);
+  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+
+  const tabHtml=budgetTab==='plan'?`
+    <div class="card">
+      <div class="card-head">
+        <h3>2027년 광양교회 청년회 세부예산표</h3>
+        <span class="badge blue">찬조금 합계 ${won(bs.supportPlan+bs.supportReal)}</span>
+      </div>
+      <div class="scrollx">
+        <table class="b27-tbl">
+          <tr><th>세부항목</th><th class="num">예상 사용액</th><th class="num">찬조금</th><th class="num">실사용액</th><th class="num">차액(잔액)</th><th>소진율 · 관리</th></tr>
+          ${planBody}
+        </table>
+      </div>
+      <div class="b27-notes">
+        ${BUDGET_2027_NOTES.map(n=>`<details class="b27-note"><summary>${esc(n.title)}</summary><div class="nb">${esc(n.body)}</div></details>`).join('')}
+      </div>
+    </div>
+  `:`
+    <div class="card">
+      <div class="card-head">
+        <h3>입출금 내역 (${filtered.length}건)</h3>
+        <button type="button" class="small" id="bCsvBtn">CSV 내보내기</button>
+      </div>
+      <div class="mem-toolbar">
+        <input type="text" id="bSearchIn" placeholder="내용, 담당자, 계좌 검색" value="${esc(bSearch)}">
+        <select id="bMonSel" style="width:auto"><option value="all">전체 월</option>${months.map(m=>`<option value="${m}" ${bFilterMonth===m?'selected':''}>${m}</option>`).join('')}</select>
+        <select id="bTypeSel" style="width:auto"><option value="all">전체 구분</option><option value="지출" ${bFilterType==='지출'?'selected':''}>지출</option><option value="수입" ${bFilterType==='수입'?'selected':''}>수입</option><option value="찬조금" ${bFilterType==='찬조금'?'selected':''}>찬조금</option></select>
+        <select id="bItemSel" style="width:auto"><option value="all">전체 항목</option>${annual.map(x=>`<option value="${esc(x.name)}" ${bFilterItem===x.name?'selected':''}>${esc(x.name)}</option>`).join('')}<option value="회비 수합" ${bFilterItem==='회비 수합'?'selected':''}>회비 수합</option><option value="기타" ${bFilterItem==='기타'?'selected':''}>기타</option></select>
+      </div>
+      ${filtered.length?'<div class="list">'+filtered.map(i=>{
+        const cls=i.type==='수입'?'blue':i.type==='찬조금'?'teal':'red';
+        return `<div class="item" style="cursor:pointer" data-txedit="${esc(i.id)}">
+          <span class="badge ${cls}">${esc(i.type)}</span>
+          <div class="grow">
+            <div class="title">${esc(i.subItem||i.cat)} · <span style="color:${i.type==='지출'?'var(--red)':i.type==='찬조금'?'#087f5b':'var(--blue)'}">${i.type==='지출'?'-':'+'}${won(i.amount)}</span></div>
+            <div class="sub">${esc(i.date||'-')}${i.memo?' · '+esc(i.memo):''}${i.account?' · '+esc(i.account):''}${i.owner?' · '+esc(i.owner):''}</div>
+          </div>
+          <button type="button" class="small" data-txedit="${esc(i.id)}">수정</button>
+        </div>`;
+      }).join('')+'</div>':'<p class="hint" style="padding:24px 0;text-align:center">아직 기록된 입출금 내역이 없어요. 위 <b>+ 수입·지출 기록</b> 버튼으로 바로 넣어 보세요!</p>'}
+    </div>
+  `;
+
   $('page-budget').innerHTML=`
   <div class="page-head">
-    <div><h2>예산 관리</h2><p>${budgetMonth.replace('-','년 ')}월 수입·지출 현황</p></div>
-    <input type="month" id="budgetMonth" value="${budgetMonth}" style="width:auto;background:#fff">
-  </div>
-  <div class="grid kpi" style="margin-bottom:16px">
-    <div class="card"><div class="lab">수입 합계</div><div class="val teal" style="font-size:23px">${won(bs.income)}</div></div>
-    <div class="card"><div class="lab">지출 합계</div><div class="val red" style="font-size:23px">${won(bs.expense)}</div></div>
-    <div class="card"><div class="lab">예산 합계</div><div class="val" style="font-size:23px">${won(bs.plan)}</div></div>
-    <div class="card"><div class="lab">사용률</div><div class="val blue" style="font-size:23px">${bs.rate==null?'—':bs.rate+'%'}</div></div>
-  </div>
-  <div class="card"><h3>항목별 예산 대비 사용</h3>
-    <div class="scrollx"><table><tr><th>항목</th><th style="text-align:right">예산</th><th style="text-align:right">지출</th><th>사용률</th></tr>${catRows}</table></div>
-    <fieldset><legend>이번 달 예산 정하기</legend>
-      <div class="grid two">${BUDGET_CATS.map(cat=>`<label class="f">${cat} 예산 (원)<input type="number" inputmode="numeric" data-plan="${cat}" value="${plan[cat]||''}"></label>`).join('')}</div>
-      <button class="primary" id="planSave">예산 저장</button>
-    </fieldset>
-  </div>
-  <div class="card"><h3>수입·지출 기록</h3>
-    <div class="seg" role="radiogroup" aria-label="구분">
-      <label><input type="radio" name="btype" value="지출" checked><span>지출</span></label>
-      <label><input type="radio" name="btype" value="수입"><span>수입</span></label>
+    <div><h2>예산 관리</h2><p>2027년 청년회 세부예산 및 입출금 장부 (12.28 기준)</p></div>
+    <div class="row">
+      <button type="button" id="bSheetCfgBtn">구글 시트 연동</button>
+      <button type="button" class="primary" id="bNewTxBtn">+ 수입·지출 기록</button>
     </div>
-    <div class="grid two">
-      <label class="f">항목<select id="bCat">${BUDGET_CATS.map(c=>`<option>${c}</option>`).join('')}</select></label>
-      <label class="f">금액 (원)<input type="number" id="bAmount" inputmode="numeric"></label>
-      <label class="f">날짜<input type="date" id="bDate" value="${todayStr()}"></label>
-      <label class="f">메모<input type="text" id="bMemo"></label>
-    </div>
-    <button class="primary" id="bAdd" style="margin-bottom:14px">기록 추가</button>
-    ${items.length?'<div class="list">'+items.map(i=>`<div class="item"><span class="badge ${i.type==='수입'?'teal':'red'}">${i.type}</span><div class="grow"><div class="title">${esc(i.cat)} · ${won(i.amount)}</div><div class="sub">${esc(i.date||'')}${i.memo?' · '+esc(i.memo):''}</div></div><button class="small danger" data-bdel="${i.id}">삭제</button></div>`).join('')+'</div>':'<p class="hint">이 달 기록이 없어요.</p>'}
-  </div>`;
-  $('budgetMonth').onchange=e=>{budgetMonth=e.target.value||thisMonth();renderBudget()};
-  $('planSave').onclick=async()=>{
-    const p={};document.querySelectorAll('[data-plan]').forEach(inp=>{if(inp.value)p[inp.dataset.plan]=Number(inp.value)});
-    store.budget.plans[budgetMonth]=p;
-    const ok=await kvSave('budget');renderBudget();renderDashboard();
-    toast(ok?'예산을 저장했어요.':'이 기기에만 저장됐어요.');
+  </div>
+  <div class="b27-sheet-bar">
+    <span>${store.budget.sheetUrl?'구글 시트 연결됨: <b>'+esc(store.budget.sheetUrl.slice(0,52))+'…</b>':'📄 <b>구글 시트 링크 대기 중</b> — 시트 만드신 뒤 링크 주시면 양방향 자동 연동해 드릴게요.'}</span>
+    ${store.budget.sheetUrl?`<a href="${esc(store.budget.sheetUrl)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--blue)">시트 열기 ↗</a>`:''}
+  </div>
+  <div class="b27-kpis">
+    <div class="b27-kpi"><div class="k">전체 예상 운영 회비</div><div class="v">${won(7200000)}</div><div class="s">청년 28명(672만) + 대학 4명(48만)</div></div>
+    <div class="b27-kpi"><div class="k">청년회(전체) 예산</div><div class="v" style="color:var(--blue)">${won(bs.plan)}</div><div class="s">지출 ${won(bs.expense)} · 잔액 ${won(bs.plan-bs.expense)}</div></div>
+    <div class="b27-kpi"><div class="k">온유부 예상 회비</div><div class="v">${won(1620000)}</div><div class="s">청년 12명 · 대학 3명</div></div>
+    <div class="b27-kpi"><div class="k">동행부 예상 회비</div><div class="v">${won(1740000)}</div><div class="s">청년 14명 · 대학 1명</div></div>
+  </div>
+  <div class="segbar" style="margin-bottom:14px">
+    <button type="button" data-btab="plan" aria-pressed="${budgetTab==='plan'}">2027 세부예산</button>
+    <button type="button" data-btab="ledger" aria-pressed="${budgetTab==='ledger'}">입출금 내역 (${items.length})</button>
+  </div>
+  ${tabHtml}`;
+
+  $('bNewTxBtn').onclick=()=>openLedgerModal(null);
+  $('bSheetCfgBtn').onclick=async()=>{
+    const url=window.prompt('연결할 구글 시트 URL을 붙여 넣어 주세요.\n(비워 두면 해제됩니다)',store.budget.sheetUrl||'');
+    if(url===null)return;
+    store.budget.sheetUrl=url.trim();
+    await kvSave('budget');renderBudget();
+    toast(store.budget.sheetUrl?'시트 링크를 저장했어요!':'시트 링크를 비웠어요.');
   };
-  $('bAdd').onclick=async()=>{
-    const amount=Number($('bAmount').value);
-    if(!amount){toast('금액을 적어 주세요.');return}
-    store.budget.items.push({id:uid(),month:budgetMonth,type:document.querySelector('input[name=btype]:checked').value,
-      cat:$('bCat').value,amount,date:$('bDate').value,memo:$('bMemo').value.trim()});
-    await kvSave('budget');renderBudget();renderDashboard();toast('기록을 추가했어요.');
+  document.querySelectorAll('[data-btab]').forEach(b=>b.onclick=()=>{budgetTab=b.dataset.btab;renderBudget()});
+  document.querySelectorAll('[data-pedit]').forEach(b=>b.onclick=()=>{
+    const it=store.budget.annual2027.find(x=>x.id===b.dataset.pedit);
+    if(it)openPlanEditModal(it);
+  });
+  if($('bCsvBtn'))$('bCsvBtn').onclick=exportBudgetCsv;
+  if($('bSearchIn'))$('bSearchIn').oninput=e=>{
+    bSearch=e.target.value;const pos=e.target.selectionStart;renderBudget();
+    const ni=$('bSearchIn');if(ni){ni.focus();try{ni.setSelectionRange(pos,pos)}catch(err){}}
   };
-  document.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=async()=>{
-    if(!(await askConfirm('이 기록을 삭제할까요?')))return;
-    store.budget.items=store.budget.items.filter(i=>i.id!==b.dataset.bdel);
-    await kvSave('budget');renderBudget();renderDashboard();
+  if($('bMonSel'))$('bMonSel').onchange=e=>{bFilterMonth=e.target.value;renderBudget()};
+  if($('bTypeSel'))$('bTypeSel').onchange=e=>{bFilterType=e.target.value;renderBudget()};
+  if($('bItemSel'))$('bItemSel').onchange=e=>{bFilterItem=e.target.value;renderBudget()};
+  document.querySelectorAll('[data-txedit]').forEach(el=>el.onclick=()=>{
+    const tx=store.budget.items.find(i=>i.id===el.dataset.txedit);
+    if(tx)openLedgerModal(tx);
   });
 }
 
