@@ -1392,7 +1392,45 @@ const BUDGET_CATS=['청년회비','행사비','심방비','차량유지비','기
 /* ---------- 로그인 / 회원가입 (Salted SHA-256) ---------- */
 let currentUser=null;
 const SESSION_KEY='ym:session';
+const LAST_ACTIVE_KEY='ym:lastActive';
+const IDLE_LIMIT_MS=60*60*1000;
 const USERS_LOCAL='ym:users';
+let idleTimer=null,lastTouchWrite=0;
+function getLastActive(){
+  try{return Number(localStorage.getItem(LAST_ACTIVE_KEY)||sessionStorage.getItem(LAST_ACTIVE_KEY)||0)}catch(e){return 0}
+}
+function touchActivity(force){
+  const now=Date.now();
+  if(!force&&now-lastTouchWrite<10000)return;
+  lastTouchWrite=now;
+  try{
+    if(localStorage.getItem(SESSION_KEY)||force)localStorage.setItem(LAST_ACTIVE_KEY,String(now));
+    else sessionStorage.setItem(LAST_ACTIVE_KEY,String(now));
+  }catch(e){}
+}
+function checkIdleLogout(){
+  if(!currentUser)return false;
+  const la=getLastActive();
+  if(la&&Date.now()-la>=IDLE_LIMIT_MS){
+    clearSession();
+    closeDrawer();
+    setAuthMode('login');
+    toast('1시간 동안 활동이 없어 자동 로그아웃됐어요.');
+    return true;
+  }
+  return false;
+}
+function startIdleWatch(){
+  stopIdleWatch();
+  idleTimer=setInterval(checkIdleLogout,30000);
+}
+function stopIdleWatch(){
+  if(idleTimer){clearInterval(idleTimer);idleTimer=null}
+}
+['click','touchstart','keydown','input','scroll'].forEach(ev=>{
+  document.addEventListener(ev,()=>{if(currentUser){if(!checkIdleLogout())touchActivity()}},{passive:true,capture:true});
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)checkIdleLogout()});
 function randHex(len){
   const a=new Uint8Array(len||12);
   if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
@@ -1427,7 +1465,15 @@ function getUsers(){
 function getSession(){
   try{
     const s=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY);
-    if(s)return JSON.parse(s);
+    if(s){
+      const la=getLastActive();
+      if(la&&Date.now()-la>=IDLE_LIMIT_MS){
+        localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(LAST_ACTIVE_KEY);sessionStorage.removeItem(LAST_ACTIVE_KEY);
+        return null;
+      }
+      return JSON.parse(s);
+    }
   }catch(e){}
   return null;
 }
@@ -1436,13 +1482,16 @@ function setSession(user,keep){
   const val=JSON.stringify({id:user.id,name:user.name,dept:user.dept,role:user.role||'회원'});
   try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY)}catch(e){}
   try{(keep?localStorage:sessionStorage).setItem(SESSION_KEY,val)}catch(e){}
+  touchActivity(true);
+  startIdleWatch();
   applySessionUI();
   if(typeof startPresenceLoop==='function')startPresenceLoop();
 }
 function clearSession(){
   const prevId=currentUser&&currentUser.id;
   currentUser=null;
-  try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY)}catch(e){}
+  stopIdleWatch();
+  try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(LAST_ACTIVE_KEY);sessionStorage.removeItem(LAST_ACTIVE_KEY)}catch(e){}
   if(typeof stopPresenceLoop==='function')stopPresenceLoop();
   if(prevId&&typeof removePresence==='function')removePresence(prevId);
   applySessionUI();
@@ -1530,7 +1579,7 @@ function initAuth(){
     toast('로그아웃했어요.');
   };
   const sess=getSession();
-  if(sess&&sess.id){currentUser=sess}
+  if(sess&&sess.id){currentUser=sess;touchActivity(true);startIdleWatch();}
   applySessionUI();
   if(currentUser&&typeof startPresenceLoop==='function')startPresenceLoop();
 }
