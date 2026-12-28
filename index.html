@@ -526,7 +526,7 @@ tr:last-child td{border-bottom:0}
   position:fixed;inset:0;background:rgba(25,31,40,.42);
   z-index:80;display:none;align-items:center;justify-content:center;padding:16px;
 }
-.modal-bg.open{display:flex}
+.modal-bg.open,.modal-bg.on{display:flex}
 .modal{
   background:#fff;border-radius:24px;padding:24px;
   width:100%;max-width:480px;max-height:90dvh;overflow-y:auto;
@@ -3788,7 +3788,7 @@ $('scrim').onclick=closeDrawer;
 /* 모바일 스와이프: 왼쪽→오른쪽 메뉴 열기 / 오른쪽→왼쪽 닫기 */
 (()=>{
   let sx=0,sy=0,st=0,tracking=false,opened=false;
-  const skipSel='input,textarea,select,canvas,.scrollx,.rules-toc,.modal-bg.on';
+  const skipSel='input,textarea,select,canvas,.scrollx,.rules-toc,.modal-bg.open,.modal-bg.on';
   document.addEventListener('touchstart',e=>{
     if(window.innerWidth>960||!e.touches||e.touches.length!==1){tracking=false;return}
     const auth=document.getElementById('authGate');
