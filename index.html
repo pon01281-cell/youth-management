@@ -395,9 +395,11 @@ tr:last-child td{border-bottom:0}
 .cal-nav .cal-title{font-size:20px;font-weight:800;min-width:120px;text-align:center;letter-spacing:-0.02em}
 .cal-nav button.icon{width:38px;height:38px;min-height:38px;padding:0;border-radius:10px}
 .ecal-grid{
-  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
   border-top:1px solid var(--line);border-left:1px solid var(--line);
   border-radius:14px;overflow:hidden;background:#fff;
+}
+.ecal-wds{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
 }
 .ecal-wd{
   text-align:center;font-size:12px;font-weight:700;color:var(--muted);
@@ -406,10 +408,17 @@ tr:last-child td{border-bottom:0}
 }
 .ecal-wd.sun{color:var(--red)}
 .ecal-wd.sat{color:var(--blue)}
+.ecal-week{
+  position:relative;min-height:96px;
+}
+.ecal-week-bg{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  position:absolute;inset:0;
+}
 .ecal-cell{
-  min-height:92px;padding:6px 5px;
+  padding:6px 5px;
   border-right:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
-  cursor:pointer;display:flex;flex-direction:column;gap:3px;
+  cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;
   transition:background .12s;min-width:0;
 }
 .ecal-cell:hover{background:#f8fbff}
@@ -424,21 +433,38 @@ tr:last-child td{border-bottom:0}
 .ecal-cell.sun:not(.out) .ecal-d{color:var(--red)}
 .ecal-cell.sat:not(.out) .ecal-d{color:var(--blue)}
 .ecal-cell.today .ecal-d{background:var(--blue);color:#fff!important}
+.ecal-bars{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  grid-auto-rows:22px;row-gap:3px;
+  padding:35px 0 8px;
+  pointer-events:none;
+}
 .ecal-pill{
-  font-size:11px;font-weight:700;line-height:1.25;
-  padding:3px 6px;border-radius:6px;
+  font-size:11px;font-weight:700;line-height:22px;height:22px;
+  padding:0 7px;margin:0 3px;border-radius:6px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:var(--blue-soft);color:var(--blue-text);
+  pointer-events:auto;cursor:pointer;
+  transition:filter .12s;
 }
+.ecal-pill:hover{filter:brightness(0.95)}
+.ecal-pill.multi{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.04)}
+.ecal-pill.cont-l{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.ecal-pill.cont-r{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .ecal-pill.teal{background:var(--teal-soft);color:var(--teal-text)}
 .ecal-pill.purple{background:var(--purple-soft);color:var(--purple-text)}
 .ecal-pill.amber{background:var(--amber-soft);color:var(--amber-text)}
 .ecal-pill.red{background:var(--red-soft);color:var(--red-text)}
-.ecal-more{font-size:11px;font-weight:700;color:var(--muted);padding:0 4px}
+.ecal-more{font-size:11px;font-weight:700;color:var(--muted);padding:0 4px;line-height:1.2;align-self:flex-start}
 @media(max-width:600px){
-  .ecal-cell{min-height:66px;padding:4px 2px}
+  .ecal-week{min-height:74px}
+  .ecal-cell{padding:4px 2px}
   .ecal-d{width:24px;height:24px;font-size:12px}
-  .ecal-pill{font-size:10px;padding:2px 3px}
+  .ecal-bars{padding:30px 0 6px;grid-auto-rows:18px;row-gap:2px}
+  .ecal-pill{font-size:10px;line-height:18px;height:18px;padding:0 4px;margin:0 2px}
+  .ecal-pill.cont-l{margin-left:0}
+  .ecal-pill.cont-r{margin-right:0}
 }
 
 /* ---------- Report Calendar ---------- */
@@ -1567,8 +1593,8 @@ function renderEvents(){
 
   let mainHtml='';
   if(evView==='cal'){
-    const cells=[];
     const total=Math.ceil((startDow+lastDay)/7)*7;
+    const weeks=[];
     for(let i=0;i<total;i++){
       let cy=y,cm=m,cd=0,out=false;
       if(i<startDow){
@@ -1581,13 +1607,62 @@ function renderEvents(){
         cd=i-startDow+1;
       }
       const ds=cy+'-'+p2(cm)+'-'+p2(cd);
-      const dow=i%7;
-      const evs=eventsOnDate(ds);
-      const cls=['ecal-cell',out?'out':'',ds===today?'today':'',ds===selDate?'sel':'',dow===0?'sun':'',dow===6?'sat':''].filter(Boolean).join(' ');
-      const shown=evs.slice(0,3).map(e=>`<div class="ecal-pill ${evTone(e.title)}" title="${esc(e.title)}">${esc(e.title)}</div>`).join('');
-      const more=evs.length>3?`<div class="ecal-more">+${evs.length-3}개</div>`:'';
-      cells.push(`<div class="${cls}" data-ds="${ds}"><div class="ecal-d">${cd}</div>${shown}${more}</div>`);
+      const wi=Math.floor(i/7);
+      if(!weeks[wi])weeks[wi]=[];
+      weeks[wi].push({ds,cd,out,dow:i%7});
     }
+    const MAX_LANES=3;
+    const weeksHtml=weeks.map(wk=>{
+      const wStart=wk[0].ds,wEnd=wk[6].ds;
+      const segs=store.events
+        .filter(e=>{
+          const es=e.start,ee=e.end||e.start;
+          return es<=wEnd&&ee>=wStart;
+        })
+        .map(e=>{
+          const es=e.start,ee=e.end||e.start;
+          const cs=es<wStart?wStart:es;
+          const ce=ee>wEnd?wEnd:ee;
+          const cStart=wk.findIndex(d=>d.ds===cs);
+          const cEnd=wk.findIndex(d=>d.ds===ce);
+          const fullDays=Math.max(1,Math.round((new Date(ee)-new Date(es))/86400000)+1);
+          return {e,cStart,cEnd,contL:es<wStart,contR:ee>wEnd,multi:fullDays>=2,fullDays};
+        })
+        .sort((a,b)=>(b.multi-a.multi)||(b.fullDays-a.fullDays)||(a.cStart-b.cStart)||((a.e.time||'99:99').localeCompare(b.e.time||'99:99'))||a.e.title.localeCompare(b.e.title,'ko'));
+      const lanes=[];
+      const moreCnt=[0,0,0,0,0,0,0];
+      const placed=[];
+      for(const seg of segs){
+        let li=0;
+        while(true){
+          if(!lanes[li])lanes[li]=[];
+          let clash=false;
+          for(let c=seg.cStart;c<=seg.cEnd;c++){if(lanes[li][c]){clash=true;break}}
+          if(!clash)break;
+          li++;
+        }
+        for(let c=seg.cStart;c<=seg.cEnd;c++)lanes[li][c]=true;
+        if(li<MAX_LANES){
+          placed.push({...seg,lane:li});
+        }else{
+          for(let c=seg.cStart;c<=seg.cEnd;c++)moreCnt[c]++;
+        }
+      }
+      const visLanes=Math.min(lanes.length,MAX_LANES);
+      const hasMore=moreCnt.some(n=>n>0);
+      const minH=Math.max(96,42+visLanes*25+(hasMore?18:0));
+      const bgHtml=wk.map(d=>{
+        const cls=['ecal-cell',d.out?'out':'',d.ds===today?'today':'',d.ds===selDate?'sel':'',d.dow===0?'sun':'',d.dow===6?'sat':''].filter(Boolean).join(' ');
+        const more=moreCnt[d.dow]>0?`<div class="ecal-more">+${moreCnt[d.dow]}개</div>`:'';
+        return `<div class="${cls}" data-ds="${d.ds}"><div class="ecal-d">${d.cd}</div>${more}</div>`;
+      }).join('');
+      const barsHtml=placed.map(p=>{
+        const cls=['ecal-pill',evTone(p.e.title),p.multi?'multi':'',p.contL?'cont-l':'',p.contR?'cont-r':''].filter(Boolean).join(' ');
+        const targetDs=wk[p.cStart].ds;
+        return `<div class="${cls}" style="grid-column:${p.cStart+1}/${p.cEnd+2};grid-row:${p.lane+1}" data-ds="${targetDs}" title="${esc(p.e.title)} (${esc(p.e.start)}${p.e.end&&p.e.end!==p.e.start?' ~ '+esc(p.e.end):''})">${esc(p.e.title)}</div>`;
+      }).join('');
+      return `<div class="ecal-week" style="min-height:${minH}px"><div class="ecal-week-bg">${bgHtml}</div><div class="ecal-bars">${barsHtml}</div></div>`;
+    }).join('');
     const dayEvs=eventsOnDate(selDate);
     const [sy,sm,sd]=selDate.split('-').map(Number);
     const selDow=W[new Date(sy,sm-1,sd).getDay()];
@@ -1604,8 +1679,8 @@ function renderEvents(){
           <button type="button" class="small" id="calToday">오늘</button>
         </div>
         <div class="ecal-grid">
-          ${W.map((d,i)=>`<div class="ecal-wd ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('')}
-          ${cells.join('')}
+          <div class="ecal-wds">${W.map((d,i)=>`<div class="ecal-wd ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('')}</div>
+          ${weeksHtml}
         </div>
       </div>
       <div class="card" style="margin:0">
