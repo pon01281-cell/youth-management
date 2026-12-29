@@ -5165,7 +5165,14 @@ function renderDuties(){
   </div>`;
   let body='';
   if(dutiesTab==='wash'){
-    const list=[...d.wash].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    const today=todayStr();
+    const list=[...d.wash].sort((a,b)=>{
+      const aUp=!a.done&&(a.date||'')>=today;
+      const bUp=!b.done&&(b.date||'')>=today;
+      if(aUp!==bUp)return aUp?-1:1;
+      if(aUp)return (a.date||'').localeCompare(b.date||'');
+      return (b.date||'').localeCompare(a.date||'');
+    });
     body=`
     <div class="card">
       <div class="card-head"><h3>설거지 봉사</h3><span class="hint">${list.length}건</span></div>
@@ -5988,6 +5995,83 @@ showPage('dashboard');
   if(ok&&currentPage!=='fellowship')RENDER[currentPage]();
   const attOk=await loadAttendance();
   if(attOk&&(currentPage==='dashboard'||currentPage==='attendance'||currentPage==='report'||currentPage==='visits'))RENDER[currentPage]();
+})();
+
+/* ---------- Pull-to-Refresh (홈 화면 앱 당겨서 새로고침) ---------- */
+(()=>{
+  const style=document.createElement('style');
+  style.textContent=`
+    .ptr-pill{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-72px);z-index:160;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:var(--surface,#fff);color:var(--ink,#191f28);border:1px solid var(--line,#e5e8eb);box-shadow:0 8px 24px rgba(25,31,40,.14);font-size:13.5px;font-weight:700;pointer-events:none;opacity:0;transition:transform .2s ease,opacity .2s ease;white-space:nowrap}
+    .ptr-pill.dragging{transition:none}
+    .ptr-pill.ready{color:var(--blue,#3182f6);border-color:var(--blue,#3182f6)}
+    .ptr-pill.loading{opacity:1;transform:translate(-50%,0)}
+    .ptr-ico{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;font-size:15px}
+    .ptr-pill.loading .ptr-ico{border:2px solid var(--line,#e5e8eb);border-top-color:var(--blue,#3182f6);border-radius:50%;font-size:0;animation:ptrSpin .7s linear infinite}
+    @keyframes ptrSpin{to{transform:rotate(360deg)}}
+  `;
+  document.head.appendChild(style);
+  const pill=document.createElement('div');
+  pill.className='ptr-pill';
+  pill.innerHTML='<span class="ptr-ico">↓</span><span class="ptr-txt">당겨서 새로고침</span>';
+  document.body.appendChild(pill);
+  const ico=pill.querySelector('.ptr-ico');
+  const txt=pill.querySelector('.ptr-txt');
+  const skipSel='input,textarea,select,.modal-bg.open,.modal-bg.on,.yn-raw,.rules-tbl-wrap';
+  const THRESH=72;
+  let sy=0,sx=0,pull=0,active=false,busy=false;
+  document.addEventListener('touchstart',e=>{
+    if(busy||!e.touches||e.touches.length!==1){active=false;return}
+    if(window.scrollY>1){active=false;return}
+    if($('sidebar')&&$('sidebar').classList.contains('open')){active=false;return}
+    const auth=$('authGate');if(auth&&!auth.classList.contains('hidden')){active=false;return}
+    if(e.target&&e.target.closest&&e.target.closest(skipSel)){active=false;return}
+    sx=e.touches[0].clientX;sy=e.touches[0].clientY;pull=0;active=true;
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!active||busy||!e.touches||!e.touches.length)return;
+    const dy=e.touches[0].clientY-sy;
+    const dx=e.touches[0].clientX-sx;
+    if(dy<=0||window.scrollY>1){if(pull>0){pill.style.opacity='0';pill.style.transform='translate(-50%,-72px)';pull=0}return}
+    if(Math.abs(dx)>Math.abs(dy)*1.1&&pull<10){active=false;return}
+    pull=Math.min(dy*0.55,96);
+    pill.classList.add('dragging');
+    pill.classList.toggle('ready',pull>=THRESH*0.85);
+    pill.style.opacity=String(Math.min(pull/42,1));
+    pill.style.transform='translate(-50%,'+(pull-64)+'px)';
+    ico.textContent=pull>=THRESH*0.85?'↻':'↓';
+    txt.textContent=pull>=THRESH*0.85?'놓으면 새로고침':'당겨서 새로고침';
+  },{passive:true});
+  const end=async()=>{
+    if(!active)return;
+    active=false;
+    pill.classList.remove('dragging');
+    if(pull>=THRESH*0.85&&!busy){
+      busy=true;
+      pill.classList.remove('ready');
+      pill.classList.add('loading');
+      pill.style.opacity='';pill.style.transform='';
+      txt.textContent='새로고침 중…';
+      try{
+        const ok=await kvLoad();
+        await loadAttendance();
+        if(typeof updateNavCounts==='function')updateNavCounts();
+        if(typeof renderOnlineWidget==='function')renderOnlineWidget();
+        if(currentPage!=='fellowship'&&RENDER[currentPage])RENDER[currentPage]();
+        toast(ok?'최신 정보로 새로고침했어요.':'오프라인 상태예요. 연결을 확인해 주세요.');
+      }catch(err){toast('새로고침하지 못했어요.')}
+      setTimeout(()=>{
+        pill.classList.remove('loading');
+        pill.style.opacity='0';pill.style.transform='translate(-50%,-72px)';
+        busy=false;
+      },350);
+    }else{
+      pill.classList.remove('ready');
+      pill.style.opacity='0';pill.style.transform='translate(-50%,-72px)';
+    }
+    pull=0;
+  };
+  document.addEventListener('touchend',end,{passive:true});
+  document.addEventListener('touchcancel',end,{passive:true});
 })();
 </script>
 <button type="button" class="rules-top-btn" id="rulesTopBtn" aria-label="맨 위로" title="맨 위로">↑</button>
