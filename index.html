@@ -5371,28 +5371,63 @@ function renderDuties(){
       ${past.length?`<details style="margin-top:14px"><summary class="hint" style="cursor:pointer;font-weight:700">지난 일정 보기 (${past.length}주)</summary><div style="margin-top:10px">${past.map(renderRow).join('')}</div></details>`:''}
     </div>`;
   } else if(dutiesTab==='parking'){
-    const list=[...d.parking].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-    body=`
-    <div class="card">
-      <div class="card-head"><h3>대집회 주차봉사</h3><span class="hint">${list.length}건</span></div>
-      <div class="dform">
-        <label class="f">행사명<input type="text" id="pkEvent" placeholder="예: 1월 대전도집회"></label>
-        <label class="f">날짜<input type="date" id="pkDate"></label>
-        <label class="f">시간대<input type="text" id="pkSlot" placeholder="예: 주일 오전 / 집회 첫날"></label>
-        <label class="f">배정 인원<input type="text" id="pkMembers" placeholder="예: 최재영b, 김지훈b (쉼표 구분)"></label>
-        <label class="f full">메모<input type="text" id="pkMemo" placeholder="예: 봉사자에게 사무실 전달"></label>
-      </div>
-      ${canEdit?'<button type="button" class="primary" id="pkAdd" style="width:100%">+ 주차봉사 추가</button>':''}
+    const PK_EVENTS=[
+      {key:'m1',label:'1월',event:'1월 대전도집회',start:'2027-01-11',end:'2027-01-17',speaker:'이성운P'},
+      {key:'m3',label:'3월',event:'3월 대전도집회',start:'2027-03-08',end:'2027-03-14',speaker:'김동영P'},
+      {key:'m9',label:'9월',event:'9월 대전도집회',start:'2027-09-06',end:'2027-09-12',speaker:'김형갑P'},
+      {key:'m11',label:'11월',event:'11월 대전도집회',start:'2027-11-22',end:'2027-11-28',speaker:'김재광P'}
+    ];
+    if(!window.parkingEvTab)window.parkingEvTab='m1';
+    const evMeta=PK_EVENTS.find(x=>x.key===window.parkingEvTab)||PK_EVENTS[0];
+    const matchEv=(k,ev)=>{
+      if(k.group===ev.key)return true;
+      const dt=String(k.date||'');
+      const nm=String(k.event||'');
+      if(ev.key==='m1')return dt.startsWith('2027-01')||nm.includes('1월');
+      if(ev.key==='m3')return dt.startsWith('2027-03')||nm.includes('3월');
+      if(ev.key==='m9')return dt.startsWith('2027-09')||nm.includes('9월');
+      if(ev.key==='m11')return dt.startsWith('2027-11')||nm.includes('11월');
+      return false;
+    };
+    const slotRank=s=>s==='말씀 전'?0:(s==='말씀 후'?1:2);
+    const list=[...d.parking].filter(k=>matchEv(k,evMeta)).sort((a,b)=>{
+      const dc=(a.date||'').localeCompare(b.date||'');
+      return dc!==0?dc:slotRank(a.slot)-slotRank(b.slot);
+    });
+    const evTabs=`<div class="segbar" style="margin-bottom:14px">
+      ${PK_EVENTS.map(ev=>{
+        const cnt=d.parking.filter(k=>matchEv(k,ev)).length;
+        return `<button type="button" data-pkev="${ev.key}" aria-pressed="${evMeta.key===ev.key}">${ev.label} 집회${cnt?` (${cnt})`:''}</button>`;
+      }).join('')}
+    </div>`;
+    body=`${evTabs}
+    <div class="card" style="background:linear-gradient(135deg,var(--blue-soft),var(--surface));border:1px solid var(--blue)">
+      <div class="card-head"><h3>${esc(evMeta.event)}</h3><span class="badge blue">${esc(evMeta.speaker)}</span></div>
+      <div class="hint">${esc(evMeta.start)} ~ ${esc(evMeta.end)} · 등록 ${list.length}건</div>
     </div>
-    <div class="card"><h3>주차봉사 명단</h3>
+    ${canEdit?`<div class="card">
+      <div class="card-head"><h3>${esc(evMeta.label)} 주차봉사 추가</h3><span class="hint">임원·관리자</span></div>
+      <div class="dform">
+        <label class="f">행사명<input type="text" id="pkEvent" value="${esc(evMeta.event)}"></label>
+        <label class="f">날짜<input type="date" id="pkDate" value="${esc(evMeta.start)}"></label>
+        <label class="f">시간대<input type="text" id="pkSlot" list="pkSlotOpts" placeholder="말씀 전 / 말씀 후"></label>
+        <label class="f">배정 인원<input type="text" id="pkMembers" placeholder="예: 박주원b, 경다혜s (쉼표 구분)"></label>
+        <label class="f full">메모<input type="text" id="pkMemo" placeholder="예: 일정 변경 시 다른 날짜 편성자와 직접 조율"></label>
+      </div>
+      <datalist id="pkSlotOpts"><option value="말씀 전"><option value="말씀 후"></datalist>
+      <button type="button" class="primary" id="pkAdd" style="width:100%">+ ${esc(evMeta.label)} 주차봉사 추가</button>
+    </div>`:''}
+    <div class="card">
+      <div class="card-head"><h3>${esc(evMeta.label)} 주차봉사 명단</h3><span class="hint">${list.length}건</span></div>
       ${list.length?list.map(k=>`<div class="duty-item ${k.done?'done':''}">
         <div class="grow">
-          <div class="t">${esc(k.event||'행사')}<span class="badge ${k.done?'teal':'amber'}">${k.done?'완료':'예정'}</span>${k.slot?`<span class="badge purple">${esc(k.slot)}</span>`:''}</div>
-          <div class="s">${esc(k.date||'-')}${k.dateEnd?' ~ '+esc(k.dateEnd):''} · <b style="color:var(--ink)">${esc(k.members||'배정 인원 미정')}</b>${k.memo?' · '+esc(k.memo):''}</div>
+          <div class="t">${esc(k.date||'-')}${k.slot?` <span class="badge ${k.slot==='말씀 전'?'blue':'purple'}">${esc(k.slot)}</span>`:''}<span class="badge ${k.done?'teal':'amber'}">${k.done?'완료':'예정'}</span></div>
+          <div class="s"><b style="color:var(--ink)">${esc(k.members||'배정 인원 미정')}</b>${k.memo?' · '+esc(k.memo):''}</div>
         </div>
-        ${canEdit?`<button type="button" class="small" data-pkdone="${esc(k.id)}">${k.done?'완료 해제':'완료 처리'}</button>
+        ${canEdit?`<button type="button" class="small" data-pkedit="${esc(k.id)}">수정</button>
+        <button type="button" class="small" data-pkdone="${esc(k.id)}">${k.done?'완료 해제':'완료'}</button>
         <button type="button" class="small danger" data-pkdel="${esc(k.id)}">삭제</button>`:''}
-      </div>`).join(''):'<p class="hint">아직 등록된 주차봉사가 없어요.</p>'}
+      </div>`).join(''):'<p class="hint">아직 등록된 주차봉사가 없어요. 위 입력란에서 추가해 보세요.</p>'}
     </div>`;
   } else {
     const wk=[...d.weekly].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
@@ -5448,14 +5483,54 @@ function renderDuties(){
       renderDuties();await kvSave('duties');
     });
   } else if(dutiesTab==='parking'){
+    document.querySelectorAll('#page-duties [data-pkev]').forEach(b=>b.onclick=()=>{window.parkingEvTab=b.dataset.pkev;renderDuties()});
     const pkAddBtn=$('pkAdd');
     if(pkAddBtn)pkAddBtn.onclick=async()=>{
       if(!editAllowed('duties'))return;
       const event=$('pkEvent').value.trim();const date=$('pkDate').value;
       if(!event||!date){toast('행사명과 날짜를 입력해 주세요.');return}
-      d.parking.push({id:'pk_'+uid(),event,date,dateEnd:'',slot:$('pkSlot').value.trim(),members:$('pkMembers').value.trim(),memo:$('pkMemo').value.trim(),done:false});
+      d.parking.push({id:'pk_'+uid(),group:window.parkingEvTab||'m1',event,date,dateEnd:'',slot:$('pkSlot').value.trim(),members:$('pkMembers').value.trim(),memo:$('pkMemo').value.trim(),done:false});
       await kvSave('duties');renderDuties();toast('주차봉사를 추가했어요.');
     };
+    document.querySelectorAll('[data-pkedit]').forEach(b=>b.onclick=()=>{
+      if(!editAllowed('duties'))return;
+      const k=d.parking.find(x=>x.id===b.dataset.pkedit);if(!k)return;
+      const old=document.getElementById('pkEditModal');if(old)old.remove();
+      const wrap=document.createElement('div');
+      wrap.id='pkEditModal';wrap.className='modal-bg open on';wrap.style.display='flex';
+      wrap.innerHTML=`<div class="modal" style="max-width:460px;width:92%">
+        <h3>주차봉사 수정</h3>
+        <div class="dform" style="margin-top:12px">
+          <label class="f full">행사명<input type="text" id="pkeEvent" value="${esc(k.event||'')}"></label>
+          <label class="f">날짜<input type="date" id="pkeDate" value="${esc(k.date||'')}"></label>
+          <label class="f">시간대<input type="text" id="pkeSlot" list="pkSlotOpts" value="${esc(k.slot||'')}" placeholder="말씀 전 / 말씀 후"></label>
+          <label class="f full">배정 인원<input type="text" id="pkeMembers" value="${esc(k.members||'')}" placeholder="예: 박주원b, 경다혜s"></label>
+          <label class="f full">메모<input type="text" id="pkeMemo" value="${esc(k.memo||'')}"></label>
+        </div>
+        <div class="m-actions" style="margin-top:16px">
+          <button type="button" id="pkeCancel">취소</button>
+          <button type="button" class="primary" id="pkeSave">저장</button>
+        </div>
+      </div>`;
+      document.body.appendChild(wrap);
+      const close=()=>wrap.remove();
+      wrap.onclick=e=>{if(e.target===wrap)close()};
+      wrap.querySelector('#pkeCancel').onclick=close;
+      wrap.querySelector('#pkeSave').onclick=async()=>{
+        if(!editAllowed('duties'))return;
+        const ev=wrap.querySelector('#pkeEvent').value.trim();
+        const dt=wrap.querySelector('#pkeDate').value;
+        if(!ev||!dt){toast('행사명과 날짜를 입력해 주세요.');return}
+        k.event=ev;k.date=dt;
+        k.slot=wrap.querySelector('#pkeSlot').value.trim();
+        k.members=wrap.querySelector('#pkeMembers').value.trim();
+        k.memo=wrap.querySelector('#pkeMemo').value.trim();
+        if(!k.group)k.group=window.parkingEvTab||'m1';
+        close();renderDuties();
+        const ok=await kvSave('duties');
+        toast(ok?'주차봉사를 수정하고 저장했어요.':'기기에 반영했어요 (서버 연결 확인 필요).');
+      };
+    });
     document.querySelectorAll('[data-pkdone]').forEach(b=>b.onclick=async()=>{
       if(!editAllowed('duties'))return;
       const k=d.parking.find(x=>x.id===b.dataset.pkdone);if(!k)return;
