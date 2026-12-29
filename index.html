@@ -5165,34 +5165,65 @@ function renderDuties(){
   </div>`;
   let body='';
   if(dutiesTab==='wash'){
+    const WASH_2027=[
+      {no:1,names:'박시원b, 박주원b, 손효서s',ratio:'형제 2 · 자매 1'},
+      {no:2,names:'손탁안b, 박시진b, 위하영s',ratio:'형제 2 · 자매 1'},
+      {no:3,names:'정재욱b, 문재민b, 전인화s',ratio:'형제 2 · 자매 1'},
+      {no:4,names:'장인수b, 한우리s, 김다연s',ratio:'형제 1 · 자매 2'},
+      {no:5,names:'최성영b, 김다은s, 경다혜s',ratio:'형제 1 · 자매 2'},
+      {no:6,names:'남재봉b, 정해광b, 박예진s',ratio:'형제 2 · 자매 1'},
+      {no:7,names:'안재혁b, 이세빈b, 손다민s',ratio:'형제 2 · 자매 1'},
+      {no:8,names:'송승재b, 김지훈b, 선가영s',ratio:'형제 2 · 자매 1'},
+      {no:9,names:'장하현b, 최재영b, 박인혜s',ratio:'형제 2 · 자매 1'}
+    ];
+    if(!d.washDone||typeof d.washDone!=='object')d.washDone={};
+    const sundays=[];
+    const cur=new Date(2027,0,3);
+    let idx=0;
+    while(cur.getFullYear()===2027){
+      const ds=cur.getFullYear()+'-'+p2(cur.getMonth()+1)+'-'+p2(cur.getDate());
+      const g=WASH_2027[idx%WASH_2027.length];
+      sundays.push({date:ds,no:g.no,names:g.names,ratio:g.ratio,done:!!d.washDone[ds]});
+      cur.setDate(cur.getDate()+7);idx++;
+    }
     const today=todayStr();
-    const list=[...d.wash].sort((a,b)=>{
-      const aUp=!a.done&&(a.date||'')>=today;
-      const bUp=!b.done&&(b.date||'')>=today;
-      if(aUp!==bUp)return aUp?-1:1;
-      if(aUp)return (a.date||'').localeCompare(b.date||'');
-      return (b.date||'').localeCompare(a.date||'');
-    });
-    body=`
-    <div class="card">
-      <div class="card-head"><h3>설거지 봉사</h3><span class="hint">${list.length}건</span></div>
-      <p class="hint" style="margin-bottom:14px">봉사자 편성 후 교회 사무실에 전달 · 어머니회 교제 (12.27 교제)</p>
-      <div class="dform">
-        <label class="f">날짜<input type="date" id="washDate" value="${todayStr()}"></label>
-        <label class="f">봉사자 / 팀<input type="text" id="washNames" placeholder="예: 온유부 (남재봉b, 김지훈b)"></label>
-        <label class="f full">메모<input type="text" id="washMemo" placeholder="예: 주일 오전 예배 후"></label>
+    const upcoming=sundays.filter(s=>s.date>=today);
+    const past=sundays.filter(s=>s.date<today).reverse();
+    const thisWeek=upcoming[0]||sundays[sundays.length-1];
+    const nextWeek=upcoming[1]||null;
+    const renderRow=s=>`<div class="duty-item ${s.done?'done':''}">
+      <div class="grow">
+        <div class="t">${esc(s.date)} (일) <span class="badge ${s.date===thisWeek.date?'blue':'purple'}">${s.no}조</span><span class="badge ${s.done?'teal':'amber'}">${s.done?'완료':'예정'}</span></div>
+        <div class="s"><b style="color:var(--ink)">${esc(s.names)}</b> · ${esc(s.ratio)}</div>
       </div>
-      ${canEdit?'<button type="button" class="primary" id="washAdd" style="width:100%">+ 설거지 봉사 추가</button>':''}
+      ${canEdit?`<button type="button" class="small" data-washdate="${esc(s.date)}">${s.done?'완료 해제':'완료 처리'}</button>`:''}
+    </div>`;
+    body=`
+    <div class="card" style="background:linear-gradient(135deg,var(--blue-soft),var(--surface));border:1px solid var(--blue)">
+      <div class="card-head"><h3>이번 주 설거지 봉사</h3><span class="badge blue">${esc(thisWeek.date)} (일)</span></div>
+      <div style="font-size:20px;font-weight:800;color:var(--ink);margin:4px 0 6px">${thisWeek.no}조 · ${esc(thisWeek.names)}</div>
+      <div class="hint">${esc(thisWeek.ratio)}${nextWeek?` · 다음 주(${nextWeek.date.slice(5)}): ${nextWeek.no}조 (${esc(nextWeek.names)})`:''}</div>
     </div>
-    <div class="card"><h3>설거지 봉사 명단</h3>
-      ${list.length?list.map(w=>`<div class="duty-item ${w.done?'done':''}">
-        <div class="grow">
-          <div class="t">${esc(w.date||'-')}<span class="badge ${w.done?'teal':'amber'}">${w.done?'완료':'예정'}</span></div>
-          <div class="s"><b style="color:var(--ink)">${esc(w.names||'봉사자 미정')}</b>${w.memo?' · '+esc(w.memo):''}</div>
-        </div>
-        ${canEdit?`<button type="button" class="small" data-washdone="${esc(w.id)}">${w.done?'완료 해제':'완료 처리'}</button>
-        <button type="button" class="small danger" data-washdel="${esc(w.id)}">삭제</button>`:''}
-      </div>`).join(''):'<p class="hint">아직 등록된 설거지 봉사가 없어요.</p>'}
+    <div class="card">
+      <div class="card-head"><h3>2027년 고정 조편성 (1~9조)</h3><span class="hint">총 27명 · 매주 일요일 순환</span></div>
+      <p class="hint" style="margin-bottom:12px">1월 3일(1조)부터 12월 26일까지 1~9조가 자동으로 돌아가며 편성돼요.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+        ${WASH_2027.map(g=>{
+          const active=thisWeek.no===g.no;
+          return `<div style="padding:12px 14px;border-radius:14px;border:${active?'2px solid var(--blue)':'1px solid var(--line-soft)'};background:${active?'var(--blue-soft)':'var(--surface-subtle)'}">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+              <b style="font-size:15px;color:var(--ink)">${g.no}조</b>
+              ${active?'<span class="badge blue">이번 차례</span>':`<span class="hint">${esc(g.ratio)}</span>`}
+            </div>
+            <div style="font-size:14px;font-weight:600;color:var(--ink-2)">${esc(g.names)}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>2027년 설거지 로테이션 일정</h3><span class="hint">다가오는 순 · 총 ${upcoming.length}주</span></div>
+      ${upcoming.length?upcoming.map(renderRow).join(''):'<p class="hint">2027년 예정된 설거지 일정이 모두 끝났어요.</p>'}
+      ${past.length?`<details style="margin-top:14px"><summary class="hint" style="cursor:pointer;font-weight:700">지난 일정 보기 (${past.length}주)</summary><div style="margin-top:10px">${past.map(renderRow).join('')}</div></details>`:''}
     </div>`;
   } else if(dutiesTab==='parking'){
     const list=[...d.parking].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
@@ -5264,24 +5295,12 @@ function renderDuties(){
   ${canEdit?'':'<div class="adm-ro-note adm-ro-bar">🔒 읽기 전용 · 임원 이상만 수정할 수 있어요.</div>'}${seg}${body}`;
   document.querySelectorAll('#page-duties [data-dtab]').forEach(b=>b.onclick=()=>{dutiesTab=b.dataset.dtab;renderDuties()});
   if(dutiesTab==='wash'){
-    const dRoot=$('page-duties');
-    const washAddBtn=dRoot.querySelector('#washAdd');
-    if(washAddBtn)washAddBtn.onclick=async()=>{
+    document.querySelectorAll('[data-washdate]').forEach(b=>b.onclick=async()=>{
       if(!editAllowed('duties'))return;
-      const date=dRoot.querySelector('#washDate').value;if(!date){toast('날짜를 선택해 주세요.');return}
-      d.wash.push({id:'ws_'+uid(),date,names:dRoot.querySelector('#washNames').value.trim(),memo:dRoot.querySelector('#washMemo').value.trim(),done:false});
-      await kvSave('duties');renderDuties();toast('설거지 봉사를 추가했어요.');
-    };
-    document.querySelectorAll('[data-washdone]').forEach(b=>b.onclick=async()=>{
-      if(!editAllowed('duties'))return;
-      const w=d.wash.find(x=>x.id===b.dataset.washdone);if(!w)return;
-      w.done=!w.done;renderDuties();await kvSave('duties');
-    });
-    document.querySelectorAll('[data-washdel]').forEach(b=>b.onclick=async()=>{
-      if(!editAllowed('duties'))return;
-      if(!(await askConfirm('이 설거지 봉사 항목을 삭제할까요?')))return;
-      d.wash=d.wash.filter(x=>x.id!==b.dataset.washdel);
-      await kvSave('duties');renderDuties();toast('삭제했어요.');
+      if(!d.washDone||typeof d.washDone!=='object')d.washDone={};
+      const ds=b.dataset.washdate;
+      if(d.washDone[ds])delete d.washDone[ds];else d.washDone[ds]=true;
+      renderDuties();await kvSave('duties');
     });
   } else if(dutiesTab==='parking'){
     const pkAddBtn=$('pkAdd');
