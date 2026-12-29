@@ -1510,6 +1510,56 @@ html[data-theme="dark"] .mem-live-pill{background:rgba(18,184,134,.18);color:#4e
   .rtp tr{break-inside:avoid;page-break-inside:avoid}
   .rtp thead{display:table-header-group}
 }
+
+/* ---------- 📇 청년회 주소록 (directory) ---------- */
+.dir-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+@media(min-width:760px){.dir-stats{grid-template-columns:repeat(4,1fr)}}
+.dir-stat{background:var(--surface-subtle);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px}
+.dir-stat .k{font-size:12px;font-weight:700;color:var(--muted)}
+.dir-stat .v{font-size:22px;font-weight:800;color:var(--ink);line-height:1.25;letter-spacing:-.02em;margin-top:2px}
+.dir-stat.married .v{color:var(--amber-text)}
+.dir-stat.single .v{color:var(--blue-text)}
+.dir-stat.role .v{color:var(--purple-text)}
+.dir-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.dir-search{position:relative;flex:1 1 260px;min-width:0}
+.dir-search input{width:100%;padding-left:40px;font-size:16px}
+.dir-search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
+#page-directory .fchip{background:var(--surface);color:var(--ink-3)}
+#page-directory .fchip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+html[data-theme="dark"] #page-directory .fchip{background:var(--surface-subtle);border-color:var(--line);color:var(--ink-3)}
+html[data-theme="dark"] #page-directory .fchip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.dir-count-hint{margin:0;font-size:12.5px;color:var(--muted);font-weight:600}
+.dir-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+@media(min-width:700px){.dir-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1120px){.dir-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dir-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:17px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:11px;min-width:0}
+.dir-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.dir-card-title{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.dir-name{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.dir-birth{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.dir-no{font-size:11.5px;font-weight:700;color:var(--muted-2);white-space:nowrap;padding-top:3px}
+.dir-card .badge{font-size:11px;padding:3px 7px;border-radius:7px}
+.dir-meta{display:grid;gap:7px;border-top:1px solid var(--line-soft);padding-top:11px}
+.dir-meta-row{display:flex;gap:8px;align-items:flex-start;min-width:0;font-size:13.5px;line-height:1.45}
+.dir-meta-k{flex:0 0 64px;font-size:12px;font-weight:700;color:var(--muted);padding-top:1px}
+.dir-meta-v{flex:1;min-width:0;color:var(--ink-2);font-weight:500;word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
+.dir-meta-v.muted{color:var(--muted-2)}
+.dir-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:2px}
+.dir-actions button,.dir-actions a.btn{font-size:12.5px;font-weight:700;padding:7px 8px;min-height:36px;border-radius:10px}
+.dir-actions a.btn.dir-act{background:var(--blue-soft);border-color:transparent;color:var(--blue-text)}
+.dir-actions a.btn.dir-act:hover{background:var(--blue-soft)}
+html[data-theme="dark"] .dir-actions button.small{background:var(--surface-subtle);border-color:var(--line);color:var(--ink-2)}
+html[data-theme="dark"] .dir-actions button.danger{background:var(--red-soft);border-color:transparent;color:var(--red-text)}
+html[data-theme="dark"] .dir-actions a.btn.dir-act{background:var(--blue-soft);color:var(--blue-text)}
+.dir-empty{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:34px 20px;text-align:center;color:var(--muted);font-size:14px;font-weight:600;grid-column:1/-1}
+.dir-modal{max-width:560px}
+.dir-form-grid{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media(min-width:560px){.dir-form-grid{grid-template-columns:1fr 1fr}.dir-form-grid .full{grid-column:1/-1}}
+.dir-modal label.f{margin-bottom:12px}
+.dir-modal input,.dir-modal select{font-size:16px}
+.dir-modal input[type=tel]{width:100%;font-family:inherit;font-size:16px;font-weight:500;line-height:1.45;color:var(--ink);background:var(--surface-subtle);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:44px;outline:none;transition:border-color .15s,background .15s,box-shadow .15s}
+.dir-modal input[type=tel]:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(49,130,246,.14)}
+html[data-theme="dark"] .dir-modal input[type=tel]{background:var(--surface-subtle)!important;color:var(--ink)!important;border-color:var(--line)!important}
 </style>
 </head>
 <body>
@@ -1578,6 +1628,7 @@ html[data-theme="dark"] .mem-live-pill{background:rgba(18,184,134,.18);color:#4e
       <section class="page" id="page-rules"></section>
       <section class="page" id="page-budget"></section>
       <section class="page" id="page-report"></section>
+      <section class="page" id="page-directory"></section>
       <section class="page" id="page-members"></section>
     </div>
   </main>
@@ -1682,7 +1733,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ADMIN_ID='pon01281';
 const ROLE_LEVELS=['회원','임원','관리자'];
 const ROLE_RANK={'회원':1,'임원':2,'관리자':3};
-const BACKUP_KEYS=['users','invites','adminConfig','events','ynCustom','ynTodos','visits','vehicles','budget','dues2027','execAtt','duties','retreats','rules'];
+const BACKUP_KEYS=['users','invites','adminConfig','events','ynCustom','ynTodos','visits','vehicles','budget','dues2027','execAtt','duties','retreats','directory','rules'];
 const DEFAULT_PERMS={
   dashboard:{view:'회원',edit:'임원'},
   notes:{view:'임원',edit:'임원'},
@@ -1696,13 +1747,14 @@ const DEFAULT_PERMS={
   vehicles:{view:'회원',edit:'임원'},
   budget:{view:'임원',edit:'임원'},
   rules:{view:'회원',edit:'관리자'},
+  directory:{view:'임원',edit:'임원'},
   members:{view:'관리자',edit:'관리자'}
 };
 const PAGE_DESC={
   dashboard:'대시보드',notes:'회장단 교제록',events:'교회일정',attendance:'청년회 조직도',
   fellowship:'교제록 작성',visits:'심방 관리',duties:'봉사 · 당번표',retreat:'행사 · 수련회 준비',
   report:'월별 출석 보고 · 전체임원모임 출석',vehicles:'차량 관리',budget:'예산 관리 (세부예산 · 입출금 · 회비)',
-  rules:'청년회 규정 및 매뉴얼',members:'관리자 모드'
+  rules:'청년회 규정 및 매뉴얼',directory:'청년회 주소록',members:'관리자 모드'
 };
 function makeDefaultAdminConfig(){
   const perms={};
@@ -1878,7 +1930,7 @@ function downloadBackup(){
 }
 async function restoreBackupObject(obj,keys){
   keys.forEach(k=>{store[k]=obj[k]});
-  ensureAdminConfig();ensureInvites();ensureBudget2027();ensureDuties();ensureRetreats();ensureExecAtt();ynEnsureCustom();
+  ensureAdminConfig();ensureInvites();ensureDirectory();ensureBudget2027();ensureDuties();ensureRetreats();ensureExecAtt();ynEnsureCustom();
   let saved=0,failed=0;
   for(const k of keys){
     const ok=await kvSave(k);
@@ -1919,7 +1971,8 @@ const ICONS={
   report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
   members:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16.5c.8-1.6 2-2.5 3.5-2.5s2.7.9 3.5 2.5"/></svg>',
   duties:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.2V3.4A1.4 1.4 0 0 1 10.4 2h3.2A1.4 1.4 0 0 1 15 3.4v.8"/><path d="m9 13 2 2 4-4"/></svg>',
-  retreat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 20h19"/><path d="M4.5 20 12 5l7.5 15"/><path d="M12 12.5V20"/><path d="M8.8 20 12 14.2 15.2 20"/></svg>'
+  retreat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 20h19"/><path d="M4.5 20 12 5l7.5 15"/><path d="M12 12.5V20"/><path d="M8.8 20 12 14.2 15.2 20"/></svg>',
+  directory:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2h11A2.5 2.5 0 0 1 20 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-11"/><path d="M6.5 2A2.5 2.5 0 0 0 4 4.5v15A2.5 2.5 0 0 0 6.5 22"/><path d="M4 6.5h2.5M4 10h2.5M4 17.5h2.5M4 21h2.5"/><circle cx="13.5" cy="9.5" r="2.3"/><path d="M9.8 16.5c.8-1.8 2.1-2.7 3.7-2.7s2.9.9 3.7 2.7"/></svg>'
 };
 
 /* ---------- 명단 (내장 기본 데이터) ---------- */
@@ -2007,7 +2060,8 @@ const store={
   dues2027:{},
   execAtt:{_labels:{'2026-12-27':'전체임원수련회'}},
   duties:null,
-  retreats:null
+  retreats:null,
+  directory:[]
 };
 function ynEnsureCustom(){
   if(!store.ynCustom||typeof store.ynCustom!=='object')store.ynCustom={notes:[],todos:[],catItems:[],pending:[]};
@@ -2275,11 +2329,11 @@ function setSync(ok,label){
   t.textContent=label;
 }
 function cacheSave(){try{localStorage.setItem('youth-mgmt',JSON.stringify(store))}catch(e){}}
-function cacheLoad(){try{const s=localStorage.getItem('youth-mgmt');if(s){const d=JSON.parse(s);Object.keys(store).forEach(k=>{if(d[k]!=null)store[k]=d[k]});ensureAdminConfig();ensureInvites();}}catch(e){}}
+function cacheLoad(){try{const s=localStorage.getItem('youth-mgmt');if(s){const d=JSON.parse(s);Object.keys(store).forEach(k=>{if(d[k]!=null)store[k]=d[k]});ensureAdminConfig();ensureInvites();ensureDirectory();}}catch(e){}}
 async function kvLoad(){
   try{
     const r=await fetch(API+'?action=kv');const j=await r.json();
-    if(j.ok&&j.data){Object.keys(store).forEach(k=>{if(j.data[k]!=null)store[k]=j.data[k]});ensureAdminConfig();ensureInvites();cacheSave();setSync(true,'시트 연결됨');if(typeof applyAuthConfig==='function')applyAuthConfig();if(currentUser){if(typeof buildNav==='function')buildNav();if(typeof renderTopBanners==='function')renderTopBanners();}return true}
+    if(j.ok&&j.data){Object.keys(store).forEach(k=>{if(j.data[k]!=null)store[k]=j.data[k]});ensureAdminConfig();ensureInvites();ensureDirectory();cacheSave();setSync(true,'시트 연결됨');if(typeof applyAuthConfig==='function')applyAuthConfig();if(currentUser){if(typeof buildNav==='function')buildNav();if(typeof renderTopBanners==='function')renderTopBanners();}return true}
   }catch(e){}
   setSync(false,'오프라인 보관');return false;
 }
@@ -6724,6 +6778,339 @@ function renderRetreat(){
   }
 }
 
+/* ---------- 📇 청년회 주소록 (directory) ---------- */
+const DIR_CSV_HEADERS=['순번','성명','출생년도','구원일자','소속(구역)','핸드폰','봉사','미혼/기혼','직분','직장(학교)','주소'];
+let dirQuery='';
+let dirFilter='all';
+
+function ensureDirectory(){
+  if(!Array.isArray(store.directory))store.directory=[];
+  return store.directory;
+}
+function dirNoNum(v){
+  const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);
+  return Number.isFinite(n)?n:null;
+}
+function dirSorted(list){
+  return (list||[]).slice().sort((a,b)=>{
+    const na=dirNoNum(a&&a.no),nb=dirNoNum(b&&b.no);
+    if(na!==null&&nb!==null&&na!==nb)return na-nb;
+    if(na!==null&&nb===null)return -1;
+    if(na===null&&nb!==null)return 1;
+    return String((a&&a.name)||'').localeCompare(String((b&&b.name)||''),'ko');
+  });
+}
+function dirMaritalKey(v){
+  const s=String(v||'').trim();
+  if(s.startsWith('기혼'))return 'married';
+  if(s.startsWith('미혼'))return 'single';
+  return '';
+}
+function dirBirthText(v){
+  const s=String(v||'').trim();
+  return /^\d{4}$/.test(s)?s+'년생':s;
+}
+function dirPhoneText(v){
+  const raw=String(v||'').trim();
+  const d=raw.replace(/\D/g,'');
+  if(d.length===11)return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);
+  if(d.length===10&&d.startsWith('0'))return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
+  return raw;
+}
+function dirPhoneHref(v){return String(v||'').replace(/[^0-9+]/g,'');}
+function dirNextNo(){
+  const list=ensureDirectory();
+  const nums=list.map(x=>dirNoNum(x&&x.no)).filter(n=>n!==null);
+  return String(nums.length?Math.max(...nums)+1:list.length+1);
+}
+function dirMatch(x,q,filter){
+  if(filter==='single'&&dirMaritalKey(x.marital)!=='single')return false;
+  if(filter==='married'&&dirMaritalKey(x.marital)!=='married')return false;
+  if(filter==='role'&&!String(x.role||'').trim())return false;
+  const term=String(q||'').trim().toLowerCase();
+  if(!term)return true;
+  const hay=[x.name,x.phone,dirPhoneText(x.phone),x.group,x.role,x.service,x.work,x.address,x.birth,x.marital,x.savedDate,x.no]
+    .map(v=>String(v==null?'':v).toLowerCase());
+  const digits=term.replace(/\D/g,'');
+  if(digits&&String(x.phone||'').replace(/\D/g,'').includes(digits))return true;
+  return hay.some(v=>v.includes(term));
+}
+function dirStats(list){
+  let married=0,single=0,role=0;
+  (list||[]).forEach(x=>{
+    const k=dirMaritalKey(x&&x.marital);
+    if(k==='married')married++;else if(k==='single')single++;
+    if(String((x&&x.role)||'').trim())role++;
+  });
+  return {total:(list||[]).length,married,single,role};
+}
+function dirMetaRow(label,val){
+  const v=String(val==null?'':val).trim();
+  return `<div class="dir-meta-row"><span class="dir-meta-k">${label}</span><span class="dir-meta-v${v?'':' muted'}">${v?esc(v):'—'}</span></div>`;
+}
+function dirCardHtml(x){
+  const canEdit=canEditPage('directory');
+  const id=String(x.id||'');
+  const name=String(x.name||'').trim()||'(이름 없음)';
+  const role=String(x.role||'').trim();
+  const birth=dirBirthText(x.birth);
+  const marital=String(x.marital||'').trim();
+  const mkey=dirMaritalKey(marital);
+  const phone=String(x.phone||'').trim();
+  const pText=dirPhoneText(phone);
+  const pDigits=dirPhoneHref(phone);
+  const roleBadge=role?`<span class="badge purple dir-role-badge">${esc(role)}</span>`:'';
+  const marBadge=marital?`<span class="badge ${mkey==='married'?'amber':mkey==='single'?'teal':'gray'}">${esc(marital)}</span>`:'';
+  const callBtns=pDigits
+    ? `<a class="btn small dir-act" href="tel:${esc(pDigits)}" aria-label="${esc(name)}님에게 전화">전화</a><a class="btn small dir-act" href="sms:${esc(pDigits)}" aria-label="${esc(name)}님에게 문자">문자</a><button type="button" class="small dir-act" data-dircopy="${esc(pText)}">번호 복사</button>`
+    : `<button type="button" class="small dir-act" disabled>전화</button><button type="button" class="small dir-act" disabled>문자</button><button type="button" class="small dir-act" disabled>번호 복사</button>`;
+  return `<article class="dir-card" data-dirid="${esc(id)}">
+    <div class="dir-card-head">
+      <div class="dir-card-title">
+        <span class="dir-name">${esc(name)}</span>
+        ${roleBadge}
+        ${birth?`<span class="dir-birth">${esc(birth)}</span>`:''}
+        ${marBadge}
+      </div>
+      ${String(x.no||'').trim()?`<span class="dir-no">#${esc(String(x.no).trim())}</span>`:''}
+    </div>
+    <div class="dir-meta">
+      ${dirMetaRow('소속(구역)',x.group)}
+      ${dirMetaRow('핸드폰',pText)}
+      ${dirMetaRow('봉사',x.service)}
+      ${dirMetaRow('구원일자',x.savedDate)}
+      ${dirMetaRow('직장(학교)',x.work)}
+      ${dirMetaRow('주소',x.address)}
+    </div>
+    <div class="dir-actions">
+      ${callBtns}
+      ${canEdit?`<button type="button" class="small dir-act" data-diredit="${esc(id)}">수정</button><button type="button" class="small danger dir-act" data-dirdel="${esc(id)}">삭제</button>`:''}
+    </div>
+  </article>`;
+}
+function dirGridHtml(list){
+  if(!list.length){
+    const msg=ensureDirectory().length?'조건에 맞는 인원이 없어요.':'아직 주소록에 등록된 인원이 없어요.';
+    return `<div class="dir-empty">${msg}</div>`;
+  }
+  return list.map(dirCardHtml).join('');
+}
+function bindDirCardActions(){
+  const root=$('page-directory');if(!root)return;
+  root.querySelectorAll('[data-dircopy]').forEach(b=>{
+    if(b.disabled)return;
+    b.onclick=()=>dirCopyPhone(b.dataset.dircopy||'');
+  });
+  root.querySelectorAll('[data-diredit]').forEach(b=>{
+    b.onclick=()=>openDirModal(b.dataset.diredit);
+  });
+  root.querySelectorAll('[data-dirdel]').forEach(b=>{
+    b.onclick=async()=>{
+      if(!editAllowed('directory'))return;
+      const item=ensureDirectory().find(x=>x.id===b.dataset.dirdel);
+      if(!item)return;
+      const ok=await askConfirm('주소록에서 삭제할까요?',(String(item.name||'').trim()||'이 인원')+' 님을 주소록에서 삭제해요. 되돌릴 수 없어요.','삭제');
+      if(!ok)return;
+      store.directory=ensureDirectory().filter(x=>x.id!==b.dataset.dirdel);
+      await kvSave('directory');
+      renderDirectory();
+      toast('주소록에서 삭제했어요.');
+    };
+  });
+}
+function renderDirGrid(){
+  const grid=$('dirGrid');if(!grid)return;
+  const all=ensureDirectory();
+  const list=dirSorted(all.filter(x=>dirMatch(x,dirQuery,dirFilter)));
+  grid.innerHTML=dirGridHtml(list);
+  const hint=$('dirCountHint');
+  if(hint)hint.textContent=(dirQuery.trim()||dirFilter!=='all')?`검색·필터 결과 ${list.length}명 / 전체 ${all.length}명`:`전체 ${all.length}명`;
+  bindDirCardActions();
+  document.querySelectorAll('#page-directory [data-dirfilter]').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.dirfilter===dirFilter)));
+}
+async function dirCopyPhone(text){
+  const val=String(text||'').trim();
+  if(!val){toast('복사할 번호가 없어요.');return false;}
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(val);toast('번호를 복사했어요: '+val);return true;}
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');ta.value=val;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='-1000px';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();
+    if(ok){toast('번호를 복사했어요: '+val);return true;}
+  }catch(e){}
+  toast('번호를 복사하지 못했어요.');
+  return false;
+}
+function csvCell(v){
+  const s=String(v==null?'':v);
+  return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function exportDirectoryCsv(){
+  if(!canViewPage('directory'))return '';
+  const rows=dirSorted(ensureDirectory()).map(x=>[x.no,x.name,x.birth,x.savedDate,x.group,x.phone,x.service,x.marital,x.role,x.work,x.address]);
+  const csv=[DIR_CSV_HEADERS,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='청년회_주소록_'+todayStr()+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('주소록 '+rows.length+'명을 CSV로 내보냈어요.');
+  return csv;
+}
+function ensureDirModal(){
+  let wrap=$('dirModal');
+  if(wrap)return wrap;
+  wrap=document.createElement('div');
+  wrap.id='dirModal';
+  wrap.className='modal-bg';
+  wrap.innerHTML=`<div class="modal dir-modal" role="dialog" aria-modal="true" aria-labelledby="dirModalTitle">
+    <div class="modal-head"><h3 id="dirModalTitle">주소록 인원 추가</h3><button type="button" class="x" id="dirModalClose" aria-label="닫기">×</button></div>
+    <form id="dirForm" autocomplete="off" novalidate>
+      <div class="dir-form-grid">
+        <label class="f">순번<input type="text" id="dfNo" inputmode="numeric" placeholder="번호"></label>
+        <label class="f">성명 *<input type="text" id="dfName" placeholder="성명을 입력하세요" required></label>
+        <label class="f">출생년도<input type="text" id="dfBirth" inputmode="numeric" placeholder="출생연도"></label>
+        <label class="f">구원일자<input type="text" id="dfSavedDate" placeholder="YY.MM.DD"></label>
+        <label class="f">소속(구역)<input type="text" id="dfGroup" placeholder="소속 구역"></label>
+        <label class="f">핸드폰<input type="tel" id="dfPhone" placeholder="010-0000-0000"></label>
+        <label class="f">봉사<input type="text" id="dfService" placeholder="봉사 부서"></label>
+        <label class="f">미혼/기혼<input type="text" id="dfMarital" list="dfMaritalList" placeholder="미혼 또는 기혼"><datalist id="dfMaritalList"><option value="미혼"></option><option value="기혼"></option></datalist></label>
+        <label class="f">직분<input type="text" id="dfRole" placeholder="직분이 있으면 입력"></label>
+        <label class="f">직장(학교)<input type="text" id="dfWork" placeholder="직장명 또는 학교"></label>
+        <label class="f full">주소<input type="text" id="dfAddress" placeholder="주소를 입력하세요"></label>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button type="button" id="dirCancel">취소</button>
+        <button type="submit" class="primary" id="dirSave">저장</button>
+      </div>
+    </form>
+  </div>`;
+  document.body.appendChild(wrap);
+  $('dirModalClose').onclick=closeDirModal;
+  $('dirCancel').onclick=closeDirModal;
+  wrap.onclick=e=>{if(e.target===wrap)closeDirModal();};
+  $('dirForm').onsubmit=async e=>{e.preventDefault();await saveDirModal();};
+  return wrap;
+}
+function closeDirModal(){
+  const wrap=$('dirModal');
+  if(wrap){wrap.classList.remove('open');wrap.dataset.editId='';}
+}
+function openDirModal(id){
+  if(!editAllowed('directory'))return;
+  const wrap=ensureDirModal();
+  const existing=id?ensureDirectory().find(x=>x.id===id):null;
+  if(id&&!existing){toast('해당 인원을 찾을 수 없어요.');return;}
+  wrap.dataset.editId=existing?existing.id:'';
+  $('dirModalTitle').textContent=existing?'주소록 인원 수정':'주소록 인원 추가';
+  $('dfNo').value=existing?String(existing.no==null?'':existing.no):dirNextNo();
+  $('dfName').value=existing?String(existing.name||''):'';
+  $('dfBirth').value=existing?String(existing.birth||''):'';
+  $('dfSavedDate').value=existing?String(existing.savedDate||''):'';
+  $('dfGroup').value=existing?String(existing.group||''):'';
+  $('dfPhone').value=existing?String(existing.phone||''):'';
+  $('dfService').value=existing?String(existing.service||''):'';
+  $('dfMarital').value=existing?String(existing.marital||''):'';
+  $('dfRole').value=existing?String(existing.role||''):'';
+  $('dfWork').value=existing?String(existing.work||''):'';
+  $('dfAddress').value=existing?String(existing.address||''):'';
+  wrap.classList.add('open');
+}
+async function saveDirModal(){
+  if(!editAllowed('directory'))return false;
+  const wrap=$('dirModal');if(!wrap)return false;
+  const name=$('dfName').value.trim();
+  if(!name){toast('성명을 입력해 주세요.');$('dfName').focus();return false;}
+  const rec={
+    no:$('dfNo').value.trim(),
+    name,
+    birth:$('dfBirth').value.trim(),
+    savedDate:$('dfSavedDate').value.trim(),
+    group:$('dfGroup').value.trim(),
+    phone:$('dfPhone').value.trim(),
+    service:$('dfService').value.trim(),
+    marital:$('dfMarital').value.trim(),
+    role:$('dfRole').value.trim(),
+    work:$('dfWork').value.trim(),
+    address:$('dfAddress').value.trim()
+  };
+  const list=ensureDirectory();
+  const editId=wrap.dataset.editId;
+  const btn=$('dirSave');
+  if(btn){btn.disabled=true;btn.textContent='저장 중…';}
+  try{
+    if(editId){
+      const idx=list.findIndex(x=>x.id===editId);
+      if(idx<0){toast('해당 인원을 찾을 수 없어요.');return false;}
+      list[idx]=Object.assign({},list[idx],rec,{id:editId});
+    }else{
+      let nid='dir_'+uid();
+      while(list.some(x=>x.id===nid))nid='dir_'+uid();
+      list.push(Object.assign({id:nid},rec));
+    }
+    store.directory=list;
+    const ok=await kvSave('directory');
+    closeDirModal();
+    renderDirectory();
+    toast(ok?(editId?'주소록 인원 정보를 수정했어요.':'주소록에 인원을 추가했어요.'):'이 기기에만 저장됐어요 (서버 연결 확인 필요)');
+    return ok;
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='저장';}
+  }
+}
+function renderDirectory(){
+  const root=$('page-directory');
+  if(!root)return;
+  if(!canViewPage('directory')){
+    root.innerHTML=`<div class="card"><h3>접근 권한 없음</h3><p class="hint">청년회 주소록은 <b>임원 이상</b>만 볼 수 있어요.</p></div>`;
+    return;
+  }
+  const all=ensureDirectory();
+  const st=dirStats(all);
+  const canEdit=canEditPage('directory');
+  const chips=[['all','전체'],['single','미혼'],['married','기혼'],['role','직분 있음']]
+    .map(([k,label])=>`<button type="button" class="fchip" data-dirfilter="${k}" aria-pressed="${dirFilter===k}">${label}</button>`).join('');
+  root.innerHTML=`
+  <div class="page-head">
+    <div><h2>청년회 주소록</h2><p>청년회 인원의 연락처·소속·봉사·직분 정보를 한눈에 보고, 전화·문자로 바로 연결해요</p></div>
+    <div class="row">
+      ${canEdit?'<button type="button" class="primary" id="dirAddBtn">+ 인원 추가</button>':''}
+      <button type="button" id="dirCsvBtn">CSV 내보내기</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="dir-stats">
+      <div class="dir-stat"><div class="k">전체 인원</div><div class="v" id="dirStatTotal">${st.total}명</div></div>
+      <div class="dir-stat married"><div class="k">기혼</div><div class="v" id="dirStatMarried">${st.married}명</div></div>
+      <div class="dir-stat single"><div class="k">미혼</div><div class="v" id="dirStatSingle">${st.single}명</div></div>
+      <div class="dir-stat role"><div class="k">직분 있음</div><div class="v" id="dirStatRole">${st.role}명</div></div>
+    </div>
+    <div class="dir-tools">
+      <div class="dir-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="dirSearch" placeholder="이름 · 전화 · 소속 · 직분 · 봉사 · 직장 · 주소 검색" aria-label="주소록 검색" value="${esc(dirQuery)}">
+      </div>
+    </div>
+    <div class="filter-chips" style="margin-bottom:10px">${chips}</div>
+    <p class="dir-count-hint" id="dirCountHint"></p>
+  </div>
+  ${canEdit?'':'<div class="adm-ro-note" style="margin-bottom:14px">🔒 읽기 전용 · 임원 이상 수정 가능</div>'}
+  <div class="dir-grid" id="dirGrid"></div>`;
+  renderDirGrid();
+  const search=$('dirSearch');
+  if(search)search.oninput=()=>{dirQuery=search.value;renderDirGrid();};
+  root.querySelectorAll('[data-dirfilter]').forEach(ch=>{
+    ch.onclick=()=>{dirFilter=ch.dataset.dirfilter||'all';renderDirGrid();};
+  });
+  const addBtn=$('dirAddBtn');if(addBtn)addBtn.onclick=()=>openDirModal(null);
+  const csvBtn=$('dirCsvBtn');if(csvBtn)csvBtn.onclick=exportDirectoryCsv;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){const w=$('dirModal');if(w&&w.classList.contains('open'))closeDirModal();}
+});
+
 /* ---------- Navigation (Left Sidebar + Mobile Drawer) ---------- */
 const NAV_GROUPS=[
   {label:'주요',items:[
@@ -6743,11 +7130,12 @@ const NAV_GROUPS=[
     ['vehicles','차량 관리'],
     ['budget','예산 관리'],
     ['rules','청년회 규정 및 메뉴얼'],
+    ['directory','청년회 주소록'],
     ['members','관리자 모드']
   ]}
 ];
 const PAGES=NAV_GROUPS.flatMap(g=>g.items);
-const RENDER={dashboard:renderDashboard,notes:renderNotes,events:renderEvents,attendance:renderAttendance,fellowship:renderFellowship,visits:renderVisits,duties:renderDuties,retreat:renderRetreat,vehicles:renderVehicles,rules:renderRules,budget:renderBudget,report:renderReport,members:renderMembers};
+const RENDER={dashboard:renderDashboard,notes:renderNotes,events:renderEvents,attendance:renderAttendance,fellowship:renderFellowship,visits:renderVisits,duties:renderDuties,retreat:renderRetreat,vehicles:renderVehicles,rules:renderRules,budget:renderBudget,report:renderReport,directory:renderDirectory,members:renderMembers};
 let currentPage='dashboard';
 
 function closeDrawer(){$('sidebar').classList.remove('open');$('scrim').classList.remove('open')}
