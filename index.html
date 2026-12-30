@@ -2090,7 +2090,10 @@ const BUDGET_CATS=['청년회비','행사비','심방비','차량유지비','기
 let currentUser=null;
 let previewRole='관리자';
 const SESSION_KEY='ym:session';
+const LAST_ID_KEY='ym:lastId';
 const LAST_ACTIVE_KEY='ym:lastActive';
+function saveLastId(id){try{if(id)localStorage.setItem(LAST_ID_KEY,id)}catch(e){}}
+function prefillLoginId(){try{const id=localStorage.getItem(LAST_ID_KEY)||'';const el=$('loginId');if(el&&id&&!el.value)el.value=id}catch(e){}}
 const IDLE_LIMIT_MS=60*60*1000;
 const USERS_LOCAL='ym:users';
 let idleTimer=null,lastTouchWrite=0;
@@ -2231,6 +2234,7 @@ function setAuthMode(mode){
   document.querySelectorAll('input[name=authMode]').forEach(r=>r.checked=r.value===mode);
   $('loginForm').hidden=mode!=='login';
   $('signupForm').hidden=mode!=='signup';
+  if(mode==='login')prefillLoginId();
   $('authSubtitle').textContent=mode==='login'?'로그인하고 청년회 시스템을 이용하세요':(ensureAdminConfig().inviteOnly?'초대 코드로 가입하고 바로 시작하세요':'간단한 정보로 가입하고 바로 시작하세요');
 }
 function initAuth(){
@@ -2240,6 +2244,7 @@ function initAuth(){
     const id=$('loginId').value.trim().toLowerCase();
     const pw=$('loginPw').value;
     const keep=$('keepLogin').checked;
+    saveLastId(id);
     if(!id||!pw){setAuthErr('아이디와 비밀번호를 모두 입력해 주세요.');return}
     const btn=$('loginBtn');btn.disabled=true;btn.textContent='확인 중…';
     try{
@@ -2315,6 +2320,7 @@ function initAuth(){
   };
   const invInput=$('suInvite');
   if(invInput)invInput.oninput=()=>{const p=invInput.selectionStart;try{invInput.value=invInput.value.toUpperCase();invInput.setSelectionRange(p,p)}catch(e){}};
+  prefillLoginId();
   const sess=getSession();
   if(sess&&sess.id){currentUser=sess;touchActivity(true);startIdleWatch();}
   applySessionUI();
