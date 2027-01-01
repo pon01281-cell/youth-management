@@ -11,8 +11,11 @@
   const fr=document.getElementById('fr');
   const res={steps:[]};
   const log=(k,v)=>res.steps.push([k,v]);
-  await new Promise(r=>{ if(fr.contentDocument && fr.contentDocument.readyState==='complete') r(); else fr.onload=r; });
-  await sleep(2500);
+  for(let i=0;i<150;i++){
+    try{ const cd=fr.contentDocument; if(cd&&cd.getElementById('authGate')&&typeof fr.contentWindow.openDrawer==='function') break; }catch(e){}
+    await sleep(200);
+  }
+  await sleep(1200);
   const d=fr.contentDocument, w=fr.contentWindow;
   try{
     res.innerWidth=w.innerWidth;
