@@ -3579,10 +3579,47 @@ function prefillVisit(name){
   visitFilter=name;renderVisits();
   const s=$('visitName');if(s)s.value=name;
 }
+function extractVisitName(title){
+  const t=String(title||'');
+  for(const n of ALL_NAMES){
+    const bare=n.replace(/[bs]$/,'');
+    if(bare&&t.includes(bare))return n;
+  }
+  const m=t.match(/\(([^)]+)\)/);
+  if(m&&m[1].trim())return m[1].trim();
+  return t.trim()||'심방';
+}
+function mergedVisits(){
+  const saved=[...(store.visits||[])];
+  const out=[...saved];
+  (store.events||[]).forEach(ev=>{
+    const title=String(ev.title||'');
+    if(!title.includes('심방')||!ev.start)return;
+    const name=extractVisitName(title);
+    const bare=name.replace(/[bs]$/,'');
+    const dup=saved.some(v=>(v.eventId&&v.eventId===ev.id)||(v.date===ev.start&&(v.name===name||(bare&&String(v.name||'').includes(bare)))));
+    if(dup)return;
+    const memo=String(ev.memo||'').trim();
+    const parts=[title+(ev.time?' · '+ev.time:'')];
+    if(memo)parts.push(memo);
+    const isPast=ev.start<todayStr();
+    out.push({
+      id:'ev_'+ev.id,
+      eventId:ev.id,
+      name,
+      date:ev.start,
+      content:parts.join('\n'),
+      next:'',
+      status:isPast?'done':'plan',
+      fromEvent:true
+    });
+  });
+  return out;
+}
 function openVisitModal(dateStr){
   if(!editAllowed('visits'))return;
   visitSelDate=dateStr;
-  const existing=(store.visits||[]).filter(v=>v.date===dateStr||v.next===dateStr);
+  const existing=mergedVisits().filter(v=>v.date===dateStr||v.next===dateStr);
   let mode='plan';
   const bg=document.createElement('div');
   bg.className='modal-bg';
@@ -3598,8 +3635,8 @@ function openVisitModal(dateStr){
       ${existing.length?`<div style="margin-bottom:14px;padding:10px 12px;background:var(--bg);border-radius:12px">
         <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:6px">이 날 심방 내역 (${existing.length}건)</div>
         ${existing.map(v=>`<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:13px">
-          <div><b>${esc(v.name)}</b> <span class="badge ${v.next===dateStr||v.status==='plan'?'teal':'blue'}" style="font-size:10px;padding:1px 6px">${v.next===dateStr?'다음예정':v.status==='plan'?'예정':'완료'}</span><div style="color:var(--ink-2);margin-top:2px;white-space:pre-line">${esc(v.content)}</div></div>
-          <button type="button" class="small danger" data-vmdel="${v.id}">삭제</button>
+          <div><b>${esc(v.name)}</b> <span class="badge ${v.next===dateStr||v.status==='plan'?'teal':'blue'}" style="font-size:10px;padding:1px 6px">${v.next===dateStr?'다음예정':v.status==='plan'?'예정':'완료'}</span>${v.fromEvent?' <span class="badge purple" style="font-size:10px;padding:1px 6px">일정 연동</span>':''}<div style="color:var(--ink-2);margin-top:2px;white-space:pre-line">${esc(v.content)}</div></div>
+          ${v.fromEvent?'<span class="hint" style="font-size:11px;white-space:nowrap">교회일정</span>':`<button type="button" class="small danger" data-vmdel="${v.id}">삭제</button>`}
         </div>`).join('')}
       </div>`:''}
       <div class="vcal-seg">
@@ -3643,7 +3680,8 @@ function openVisitModal(dateStr){
 }
 function renderVisits(){
   const care=careList(thisMonth(),8);
-  const names=visitFilter?store.visits.filter(v=>v.name===visitFilter):store.visits;
+  const allVisits=mergedVisits();
+  const names=visitFilter?allVisits.filter(v=>v.name===visitFilter):allVisits;
   const list=[...names].sort((a,b)=>b.date.localeCompare(a.date));
   const [cy,cm]=visitCalMonth.split('-').map(Number);
   const firstDow=new Date(cy,cm-1,1).getDay();
@@ -3652,7 +3690,7 @@ function renderVisits(){
   const today=todayStr();
   const dayItems={};
   const pushDay=(d,obj)=>{if(!d)return;(dayItems[d]=dayItems[d]||[]).push(obj)};
-  (store.visits||[]).forEach(v=>{
+  allVisits.forEach(v=>{
     pushDay(v.date,{name:v.name,type:v.status==='plan'?'plan':'done'});
     if(v.next)pushDay(v.next,{name:'예정·'+v.name,type:'plan'});
   });
@@ -3717,7 +3755,7 @@ function renderVisits(){
     </div>
     <div class="card">
       <div class="card-head"><h3>심방 이력</h3><select id="visitFilterSel" style="width:auto;min-height:36px;padding:6px 12px"><option value="">전체 보기</option>${ALL_NAMES.map(n=>`<option ${n===visitFilter?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
-      ${list.length?'<div class="list">'+list.map(v=>`<div class="item" style="align-items:flex-start"><div class="grow"><div class="title">${esc(v.name)} <span class="badge ${v.status==='plan'?'teal':'blue'}" style="font-size:10px;padding:1px 6px;margin-left:4px">${v.status==='plan'?'예정':'완료'}</span> <span class="hint" style="font-weight:500">${esc(v.date)}${v.next?' · 다음 '+esc(v.next):''}</span></div><div class="sub" style="color:var(--ink-2);margin-top:4px;white-space:pre-line">${esc(v.content)}</div></div>${canEditPage('visits')?`<button class="small danger" data-vdel="${v.id}">삭제</button>`:''}</div>`).join('')+'</div>':'<p class="hint">아직 심방 기록이 없어요.</p>'}
+      ${list.length?'<div class="list">'+list.map(v=>`<div class="item" style="align-items:flex-start"><div class="grow"><div class="title">${esc(v.name)} <span class="badge ${v.status==='plan'?'teal':'blue'}" style="font-size:10px;padding:1px 6px;margin-left:4px">${v.status==='plan'?'예정':'완료'}</span>${v.fromEvent?' <span class="badge purple" style="font-size:10px;padding:1px 6px">일정 연동</span>':''} <span class="hint" style="font-weight:500">${esc(v.date)}${v.next?' · 다음 '+esc(v.next):''}</span></div><div class="sub" style="color:var(--ink-2);margin-top:4px;white-space:pre-line">${esc(v.content)}</div></div>${v.fromEvent?'<span class="hint" style="font-size:11px;white-space:nowrap">교회일정</span>':canEditPage('visits')?`<button class="small danger" data-vdel="${v.id}">삭제</button>`:''}</div>`).join('')+'</div>':'<p class="hint">아직 심방 기록이 없어요.</p>'}
     </div>
   </div>`;
   $('vcalPrev').onclick=()=>{visitCalMonth=shiftMonthStr(visitCalMonth,-1);renderVisits()};
