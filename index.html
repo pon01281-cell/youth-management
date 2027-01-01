@@ -7194,7 +7194,7 @@ function bindCalSwipe(el,onPrev,onNext){
   document.addEventListener('touchstart',e=>{
     if(window.innerWidth>960||!e.touches||e.touches.length!==1){tracking=false;return}
     const auth=document.getElementById('authGate');
-    if(auth&&!auth.classList.contains('hidden')){tracking=false;return}
+    if(auth&&!auth.hidden){tracking=false;return}
     opened=$('sidebar').classList.contains('open');
     const t=e.touches[0];
     if(!opened&&e.target&&e.target.closest&&e.target.closest(skipSel)){tracking=false;return}
@@ -7296,9 +7296,9 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#events')showPage(
   let sy=0,sx=0,pull=0,active=false,busy=false;
   document.addEventListener('touchstart',e=>{
     if(busy||!e.touches||e.touches.length!==1){active=false;return}
-    if(window.scrollY>1){active=false;return}
+    if((window.scrollY||document.documentElement.scrollTop||0)>4){active=false;return}
     if($('sidebar')&&$('sidebar').classList.contains('open')){active=false;return}
-    const auth=$('authGate');if(auth&&!auth.classList.contains('hidden')){active=false;return}
+    const auth=$('authGate');if(auth&&!auth.hidden){active=false;return}
     if(e.target&&e.target.closest&&e.target.closest(skipSel)){active=false;return}
     sx=e.touches[0].clientX;sy=e.touches[0].clientY;pull=0;active=true;
   },{passive:true});
@@ -7306,7 +7306,7 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#events')showPage(
     if(!active||busy||!e.touches||!e.touches.length)return;
     const dy=e.touches[0].clientY-sy;
     const dx=e.touches[0].clientX-sx;
-    if(dy<=0||window.scrollY>1){if(pull>0){pill.style.opacity='0';pill.style.transform='translate(-50%,-72px)';pull=0}return}
+    if(dy<=0||(window.scrollY||document.documentElement.scrollTop||0)>4){if(pull>0){pill.style.opacity='0';pill.style.transform='translate(-50%,-72px)';pull=0}return}
     if(Math.abs(dx)>Math.abs(dy)*1.1&&pull<10){active=false;return}
     pull=Math.min(dy*0.55,96);
     pill.classList.add('dragging');
