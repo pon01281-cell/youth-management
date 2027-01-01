@@ -1985,6 +1985,8 @@ const ORG=[
 ];
 const TARGETS=[];
 ORG.slice(0,2).forEach(g=>g.members.forEach(([name])=>{if(!MILITARY.includes(name))TARGETS.push({name,dept:g.dept})}));
+TARGETS.push({name:'박상균b',dept:'동행부',from:'2027-01'});
+function targetsForMonth(month){return TARGETS.filter(t=>!t.from||!month||month>=t.from)}
 const ALL_NAMES=[...new Set(ORG.flatMap(g=>g.members.map(m=>m[0])))].sort();
 
 /* ---------- 회장단 교제록 데이터 ---------- */
@@ -2373,14 +2375,14 @@ function personStat(name,month){
   return {present,absent,unchecked,total,rate:total?Math.round(present/total*100):null};
 }
 function deptStat(dept,month){
-  const people=TARGETS.filter(t=>dept==='전체'||t.dept===dept);
+  const people=targetsForMonth(month).filter(t=>dept==='전체'||t.dept===dept);
   let present=0,total=0;
   people.forEach(t=>{const s=personStat(t.name,month);present+=s.present;total+=s.total});
   return {people:people.length,present,total,rate:total?Math.round(present/total*100):null,
     avg:monthDates(month).length?present/monthDates(month).length:null};
 }
 function careList(month,limit){
-  return TARGETS.map(t=>({...t,...personStat(t.name,month)}))
+  return targetsForMonth(month).map(t=>({...t,...personStat(t.name,month)}))
     .filter(x=>x.absent>0).sort((a,b)=>b.absent-a.absent||a.name.localeCompare(b.name,'ko'))
     .slice(0,limit||8);
 }
@@ -4279,7 +4281,7 @@ function renderReport(){
   const [y,m]=reportMonth.split('-').map(Number);
   const first=new Date(y,m-1,1),lastDay=new Date(y,m,0).getDate();
   const cellStat=(dept,date)=>{
-    const people=TARGETS.filter(t=>dept==='전체'||t.dept===dept);
+    const people=targetsForMonth(date.slice(0,7)).filter(t=>dept==='전체'||t.dept===dept);
     let present=0,counted=0;
     people.forEach(t=>{const mm=attMember(t.name);const v=mm&&mm.checks?mm.checks[date]:undefined;
       if(v===true){present++;counted++}else if(v===false)counted++});
@@ -4300,7 +4302,7 @@ function renderReport(){
   }
   const all=deptStat('전체',reportMonth),dong=deptStat('동행부',reportMonth),on=deptStat('온유부',reportMonth);
   const ds=monthDates(reportMonth);
-  const personCol=dept=>TARGETS.filter(t=>t.dept===dept).map(t=>{
+  const personCol=dept=>targetsForMonth(reportMonth).filter(t=>t.dept===dept).map(t=>{
     const mm=attMember(t.name);const s=personStat(t.name,reportMonth);
     const dots=ds.map(d=>{const v=mm&&mm.checks?mm.checks[d.date]:undefined;
       return `<span style="display:inline-block;text-align:center;margin-right:4px"><span class="dot ${dowClass(d.dow)} ${v===true?'fill':''}"></span><br><small style="color:var(--muted)">${Number(d.date.slice(8))}</small></span>`}).join('');
