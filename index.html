@@ -6879,7 +6879,12 @@ function renderRetreat(){
 const DIR_CSV_HEADERS=['순번','성명','출생년도','구원일자','소속(구역)','핸드폰','봉사','미혼/기혼','직분','직장(학교)','주소'];
 let dirQuery='';
 let dirFilter='all';
+let dirSort='name';
 
+function dirBirthYear(v){
+  const m=String(v==null?'':v).match(/\d{4}/);
+  return m?parseInt(m[0],10):null;
+}
 function ensureDirectory(){
   if(!Array.isArray(store.directory))store.directory=[];
   return store.directory;
@@ -6889,12 +6894,28 @@ function dirNoNum(v){
   return Number.isFinite(n)?n:null;
 }
 function dirSorted(list){
+  const nameCmp=(a,b)=>String((a&&a.name)||'').localeCompare(String((b&&b.name)||''),'ko');
   return (list||[]).slice().sort((a,b)=>{
+    if(dirSort==='name')return nameCmp(a,b);
+    if(dirSort==='age_asc'||dirSort==='age_desc'){
+      const ya=dirBirthYear(a&&a.birth),yb=dirBirthYear(b&&b.birth);
+      if(ya!==null&&yb!==null&&ya!==yb)return dirSort==='age_asc'?(ya-yb):(yb-ya);
+      if(ya!==null&&yb===null)return -1;
+      if(ya===null&&yb!==null)return 1;
+      return nameCmp(a,b);
+    }
+    if(dirSort==='group'){
+      const ga=String((a&&a.group)||'').trim(),gb=String((b&&b.group)||'').trim();
+      if(ga&&gb&&ga!==gb)return ga.localeCompare(gb,'ko');
+      if(ga&&!gb)return -1;
+      if(!ga&&gb)return 1;
+      return nameCmp(a,b);
+    }
     const na=dirNoNum(a&&a.no),nb=dirNoNum(b&&b.no);
     if(na!==null&&nb!==null&&na!==nb)return na-nb;
     if(na!==null&&nb===null)return -1;
     if(na===null&&nb!==null)return 1;
-    return String((a&&a.name)||'').localeCompare(String((b&&b.name)||''),'ko');
+    return nameCmp(a,b);
   });
 }
 function dirMaritalKey(v){
@@ -6985,34 +7006,70 @@ function dirCardHtml(x){
     </div>
   </article>`;
 }
+function dirRowHtml(x){
+  const id=String(x.id||'');
+  const name=String(x.name||'').trim()||'(이름 없음)';
+  const role=String(x.role||'').trim();
+  const group=String(x.group||'').trim();
+  const birth=dirBirthText(x.birth);
+  const sub=[group,birth].filter(Boolean).join(' · ');
+  return `<button type="button" class="dir-row" data-diropen="${esc(id)}">
+    <div class="dir-row-main">
+      <div class="dir-row-top">
+        <span class="dir-row-name">${esc(name)}</span>
+        ${role?`<span class="badge purple dir-role-badge" style="font-size:10.5px;padding:1px 7px">${esc(role)}</span>`:''}
+      </div>
+      ${sub?`<div class="dir-row-sub">${esc(sub)}</div>`:''}
+    </div>
+    <span class="dir-row-arrow" aria-hidden="true">›</span>
+  </button>`;
+}
+function openDirDetailModal(id){
+  const x=ensureDirectory().find(it=>it.id===id);
+  if(!x)return;
+  const old=$('dirDetailModal');if(old)old.remove();
+  const bg=document.createElement('div');
+  bg.id='dirDetailModal';
+  bg.className='modal-bg';
+  bg.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.48);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px';
+  const wrap=document.createElement('div');
+  wrap.style.cssText='width:100%;max-width:440px;max-height:88vh;overflow:auto;position:relative';
+  wrap.innerHTML=`<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="small" id="ddmClose" style="background:var(--surface,#fff);color:var(--ink,#191f28)">닫기 ✕</button></div>${dirCardHtml(x)}`;
+  bg.append(wrap);
+  document.body.append(bg);
+  bg.onclick=e=>{if(e.target===bg)bg.remove();};
+  wrap.querySelector('#ddmClose').onclick=()=>bg.remove();
+  wrap.querySelectorAll('[data-dircopy]').forEach(b=>{
+    if(b.disabled)return;
+    b.onclick=()=>dirCopyPhone(b.dataset.dircopy||'');
+  });
+  wrap.querySelectorAll('[data-diredit]').forEach(b=>{
+    b.onclick=()=>{bg.remove();openDirModal(b.dataset.diredit);};
+  });
+  wrap.querySelectorAll('[data-dirdel]').forEach(b=>{
+    b.onclick=async()=>{
+      if(!editAllowed('directory'))return;
+      const ok=await askConfirm('주소록에서 삭제할까요?',(String(x.name||'').trim()||'이 인원')+' 님을 주소록에서 삭제해요. 되돌릴 수 없어요.','삭제');
+      if(!ok)return;
+      store.directory=ensureDirectory().filter(it=>it.id!==x.id);
+      await kvSave('directory');
+      bg.remove();
+      renderDirectory();
+      toast('주소록에서 삭제했어요.');
+    };
+  });
+}
 function dirGridHtml(list){
   if(!list.length){
     const msg=ensureDirectory().length?'조건에 맞는 인원이 없어요.':'아직 주소록에 등록된 인원이 없어요.';
     return `<div class="dir-empty">${msg}</div>`;
   }
-  return list.map(dirCardHtml).join('');
+  return list.map(dirRowHtml).join('');
 }
 function bindDirCardActions(){
   const root=$('page-directory');if(!root)return;
-  root.querySelectorAll('[data-dircopy]').forEach(b=>{
-    if(b.disabled)return;
-    b.onclick=()=>dirCopyPhone(b.dataset.dircopy||'');
-  });
-  root.querySelectorAll('[data-diredit]').forEach(b=>{
-    b.onclick=()=>openDirModal(b.dataset.diredit);
-  });
-  root.querySelectorAll('[data-dirdel]').forEach(b=>{
-    b.onclick=async()=>{
-      if(!editAllowed('directory'))return;
-      const item=ensureDirectory().find(x=>x.id===b.dataset.dirdel);
-      if(!item)return;
-      const ok=await askConfirm('주소록에서 삭제할까요?',(String(item.name||'').trim()||'이 인원')+' 님을 주소록에서 삭제해요. 되돌릴 수 없어요.','삭제');
-      if(!ok)return;
-      store.directory=ensureDirectory().filter(x=>x.id!==b.dataset.dirdel);
-      await kvSave('directory');
-      renderDirectory();
-      toast('주소록에서 삭제했어요.');
-    };
+  root.querySelectorAll('[data-diropen]').forEach(b=>{
+    b.onclick=()=>openDirDetailModal(b.dataset.diropen);
   });
 }
 function renderDirGrid(){
@@ -7190,14 +7247,36 @@ function renderDirectory(){
         <input type="search" id="dirSearch" placeholder="이름 · 전화 · 소속 · 직분 · 봉사 · 직장 · 주소 검색" aria-label="주소록 검색" value="${esc(dirQuery)}">
       </div>
     </div>
-    <div class="filter-chips" style="margin-bottom:10px">${chips}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+      <div class="filter-chips" style="margin:0">${chips}</div>
+      <select id="dirSortSel" aria-label="정렬 순서" style="width:auto;min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:700">
+        <option value="name"${dirSort==='name'?' selected':''}>한글순 (가나다)</option>
+        <option value="age_asc"${dirSort==='age_asc'?' selected':''}>나이순 (연장자순)</option>
+        <option value="age_desc"${dirSort==='age_desc'?' selected':''}>나이순 (어린순)</option>
+        <option value="group"${dirSort==='group'?' selected':''}>소속순</option>
+        <option value="no"${dirSort==='no'?' selected':''}>기본순 (번호순)</option>
+      </select>
+    </div>
     <p class="dir-count-hint" id="dirCountHint"></p>
   </div>
   ${canEdit?'':'<div class="adm-ro-note" style="margin-bottom:14px">🔒 읽기 전용 · 임원 이상 수정 가능</div>'}
-  <div class="dir-grid" id="dirGrid"></div>`;
+  <style>
+    .dir-list{background:var(--surface,#fff);border-radius:var(--radius,18px);box-shadow:var(--shadow);overflow:hidden}
+    .dir-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border:0;border-bottom:1px solid var(--line-soft,#eef0f3);background:transparent;color:var(--ink,#191f28);font-family:inherit;text-align:left;cursor:pointer;transition:background .12s}
+    .dir-row:last-child{border-bottom:0}
+    .dir-row:active,.dir-row:hover{background:var(--surface-subtle,#f8fafc)}
+    .dir-row-main{min-width:0;display:flex;flex-direction:column;gap:2px}
+    .dir-row-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .dir-row-name{font-size:15.5px;font-weight:700;letter-spacing:-0.015em}
+    .dir-row-sub{font-size:12.5px;color:var(--ink-3,#6b7684)}
+    .dir-row-arrow{font-size:20px;line-height:1;color:var(--muted,#8b95a1);flex-shrink:0}
+  </style>
+  <div class="dir-list" id="dirGrid"></div>`;
   renderDirGrid();
   const search=$('dirSearch');
   if(search)search.oninput=()=>{dirQuery=search.value;renderDirGrid();};
+  const sortSel=$('dirSortSel');
+  if(sortSel)sortSel.onchange=()=>{dirSort=sortSel.value||'name';renderDirGrid();};
   root.querySelectorAll('[data-dirfilter]').forEach(ch=>{
     ch.onclick=()=>{dirFilter=ch.dataset.dirfilter||'all';renderDirGrid();};
   });
@@ -7205,7 +7284,10 @@ function renderDirectory(){
   const csvBtn=$('dirCsvBtn');if(csvBtn)csvBtn.onclick=exportDirectoryCsv;
 }
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){const w=$('dirModal');if(w&&w.classList.contains('open'))closeDirModal();}
+  if(e.key==='Escape'){
+    const dm=$('dirDetailModal');if(dm){dm.remove();return;}
+    const w=$('dirModal');if(w&&w.classList.contains('open'))closeDirModal();
+  }
 });
 
 /* ---------- Navigation (Left Sidebar + Mobile Drawer) ---------- */
