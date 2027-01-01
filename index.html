@@ -7275,6 +7275,14 @@ function updateRulesTopBtn(){
 window.addEventListener('scroll',updateRulesTopBtn,{passive:true});
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#rulesTopBtn'))window.scrollTo({top:0,behavior:'smooth'})});
 
+const YM_PUSH_VAPID='BJTPdFws98JWcKfhm4mnCsGbC4vq9bnm31pzJAyy5nGBour5xD8VviOXvcTcA5ZMPEeeCENcnVOFvrb87-_GDsg';
+const YM_PUSH_FS='https://firestore.googleapis.com/v1/projects/church-71d03/databases/(default)/documents/ym_push_subs';
+const YM_PUSH_DEV_KEY='ym:pushDeviceId';
+const YM_PUSH_ON_KEY='ym:pushEnabled';
+let ymPushOn=false;
+try{ymPushOn=localStorage.getItem(YM_PUSH_ON_KEY)==='1'}catch(e){}
+window._ymPushOn=ymPushOn;
+
 $('footMonth').textContent=thisMonth().replace('-','.');
 buildNav();
 cacheLoad();
@@ -7395,13 +7403,6 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#events')showPage(
 })();
 
 /* ---------- Web Push (매일 아침 7시 오늘의 일정 알림) ---------- */
-const YM_PUSH_VAPID='BJTPdFws98JWcKfhm4mnCsGbC4vq9bnm31pzJAyy5nGBour5xD8VviOXvcTcA5ZMPEeeCENcnVOFvrb87-_GDsg';
-const YM_PUSH_FS='https://firestore.googleapis.com/v1/projects/church-71d03/databases/(default)/documents/ym_push_subs';
-const YM_PUSH_DEV_KEY='ym:pushDeviceId';
-const YM_PUSH_ON_KEY='ym:pushEnabled';
-let ymPushOn=false;
-try{ymPushOn=localStorage.getItem(YM_PUSH_ON_KEY)==='1'}catch(e){}
-window._ymPushOn=ymPushOn;
 function ymPushDeviceId(){
   let id='';
   try{id=localStorage.getItem(YM_PUSH_DEV_KEY)||''}catch(e){}
