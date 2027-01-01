@@ -35,6 +35,12 @@
     const mk=(type,x,y)=>{const t=new w.Touch({identifier:Date.now()%9999,target:d.body,clientX:x,clientY:y,pageX:x,pageY:y,screenX:x,screenY:y});
       return new w.TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[t],targetTouches:type==='touchend'?[]:[t],changedTouches:[t]});};
 
+    if(!d.querySelector('nav.sidenav button')){
+      try{ w.eval("currentUser={id:'tester',name:'테스트',role:'관리자'}; buildNav();"); }catch(e){ res.navErr=String(e); }
+      await sleep(300);
+    }
+    res.navBtnCount=d.querySelectorAll('nav.sidenav button').length;
+
     // 1) 왼쪽→오른쪽 스와이프로 메뉴 열기
     d.dispatchEvent(mk('touchstart',30,400));
     d.dispatchEvent(mk('touchend',200,400));
