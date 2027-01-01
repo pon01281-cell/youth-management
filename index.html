@@ -2442,6 +2442,7 @@ function renderDashboard(){
       <p>${month.replace('-','년 ')}월 현황${attLoaded?'':' · 출석 기록을 불러오는 중이에요'}</p>
     </div>
     <div class="row">
+      <button type="button" class="theme-toggle-btn" id="dashPushBtn" aria-label="아침 7시 일정 알림 설정">🔔 7시 일정 알림</button>
       <button type="button" class="theme-toggle-btn" id="dashThemeBtn" aria-label="화면 테마 전환">${document.documentElement.dataset.theme==='dark'?'☀️ 라이트모드':'🌙 다크모드'}</button>
       <button class="soft" data-go="notes">회장단 교제록 (${allNotes.length})</button>
       <button class="primary" data-go="events">일정 캘린더</button>
@@ -2492,6 +2493,7 @@ function renderDashboard(){
     try{localStorage.setItem('ym:theme',next)}catch(e){}
     tb.textContent=next==='dark'?'☀️ 라이트모드':'🌙 다크모드';
   };
+  if(typeof bindYmPushBtn==='function')bindYmPushBtn();
   document.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{showPage('visits');prefillVisit(b.dataset.visit)});
   document.querySelectorAll('[data-open-note]').forEach(el=>el.onclick=()=>{ynTab='notes';ynOpenId=el.dataset.openNote;showPage('notes')});
 }
@@ -7260,7 +7262,8 @@ $('footMonth').textContent=thisMonth().replace('-','.');
 buildNav();
 cacheLoad();
 initAuth();
-showPage('dashboard');
+showPage((location.hash==='#events')?'events':'dashboard');
+window.addEventListener('hashchange',()=>{if(location.hash==='#events')showPage('events')});
 (async()=>{
   const ok=await kvLoad();
   renderOnlineWidget();
@@ -7344,6 +7347,152 @@ showPage('dashboard');
   };
   document.addEventListener('touchend',end,{passive:true});
   document.addEventListener('touchcancel',end,{passive:true});
+})();
+
+/* ---------- Web Push (매일 아침 7시 오늘의 일정 알림) ---------- */
+const YM_PUSH_VAPID='BJTPdFws98JWcKfhm4mnCsGbC4vq9bnm31pzJAyy5nGBour5xD8VviOXvcTcA5ZMPEeeCENcnVOFvrb87-_GDsg';
+const YM_PUSH_FS='https://firestore.googleapis.com/v1/projects/church-71d03/databases/(default)/documents/ym_push_subs';
+const YM_PUSH_DEV_KEY='ym:pushDeviceId';
+const YM_PUSH_ON_KEY='ym:pushEnabled';
+let ymPushOn=false;
+try{ymPushOn=localStorage.getItem(YM_PUSH_ON_KEY)==='1'}catch(e){}
+function ymPushDeviceId(){
+  let id='';
+  try{id=localStorage.getItem(YM_PUSH_DEV_KEY)||''}catch(e){}
+  if(!id){
+    id=(crypto.randomUUID?crypto.randomUUID():('d-'+Date.now()+'-'+Math.random().toString(36).slice(2,10)));
+    try{localStorage.setItem(YM_PUSH_DEV_KEY,id)}catch(e){}
+  }
+  return id;
+}
+function ymB64ToU8(b64){
+  const pad='='.repeat((4-b64.length%4)%4);
+  const raw=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  const arr=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);
+  return arr;
+}
+function ymPushSupported(){
+  return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+}
+function ymIsIosBrowser(){
+  const ua=navigator.userAgent||'';
+  const ios=/iP(hone|ad|od)/.test(ua);
+  const standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+  return ios&&!standalone;
+}
+function updateYmPushBtn(){
+  const b=$('dashPushBtn');
+  if(!b)return;
+  if(ymPushOn){
+    b.textContent='🔔 알림 켜짐';
+    b.style.borderColor='var(--blue,#3182f6)';
+    b.style.color='var(--blue,#3182f6)';
+  }else{
+    b.textContent='🔔 7시 일정 알림';
+    b.style.borderColor='';
+    b.style.color='';
+  }
+}
+async function ymSavePushSub(sub){
+  const j=sub.toJSON();
+  if(!j||!j.endpoint||!j.keys||!j.keys.p256dh||!j.keys.auth)throw new Error('구독 정보가 올바르지 않아요.');
+  const id=ymPushDeviceId();
+  const userName=(typeof currentUser!=='undefined'&&currentUser&&currentUser.name)?String(currentUser.name):'';
+  const body={fields:{
+    endpoint:{stringValue:String(j.endpoint)},
+    p256dh:{stringValue:String(j.keys.p256dh)},
+    auth:{stringValue:String(j.keys.auth)},
+    ua:{stringValue:(navigator.userAgent||'').slice(0,180)},
+    name:{stringValue:userName},
+    updatedAt:{stringValue:new Date().toISOString()}
+  }};
+  const r=await fetch(YM_PUSH_FS+'/'+encodeURIComponent(id),{
+    method:'PATCH',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  });
+  if(!r.ok)throw new Error('알림 저장 실패 ('+r.status+')');
+}
+async function ymDeletePushSub(){
+  const id=ymPushDeviceId();
+  await fetch(YM_PUSH_FS+'/'+encodeURIComponent(id),{method:'DELETE'}).catch(()=>{});
+}
+async function ymEnablePush(){
+  if(ymIsIosBrowser()){
+    toast('아이폰은 사파리 공유 → 홈 화면에 추가한 앱으로 열어야 알림을 받을 수 있어요!');
+    return;
+  }
+  if(!ymPushSupported()){
+    toast('이 브라우저는 푸시 알림을 지원하지 않아요.');
+    return;
+  }
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){
+    toast('알림 권한이 꺼져 있어요. 기기 설정에서 알림을 허용해 주세요.');
+    return;
+  }
+  const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+  await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ymB64ToU8(YM_PUSH_VAPID)});
+  }
+  await ymSavePushSub(sub);
+  ymPushOn=true;
+  try{localStorage.setItem(YM_PUSH_ON_KEY,'1')}catch(e){}
+  updateYmPushBtn();
+  toast('매일 아침 7시 오늘의 일정 알림이 켜졌어요!');
+}
+async function ymDisablePush(){
+  try{
+    if('serviceWorker' in navigator){
+      const reg=await navigator.serviceWorker.getRegistration('./');
+      if(reg){
+        const sub=await reg.pushManager.getSubscription();
+        if(sub)await sub.unsubscribe().catch(()=>{});
+      }
+    }
+    await ymDeletePushSub();
+  }catch(e){}
+  ymPushOn=false;
+  try{localStorage.setItem(YM_PUSH_ON_KEY,'0')}catch(e){}
+  updateYmPushBtn();
+  toast('아침 7시 일정 알림을 껐어요.');
+}
+function bindYmPushBtn(){
+  updateYmPushBtn();
+  const b=$('dashPushBtn');
+  if(!b)return;
+  b.onclick=async()=>{
+    b.disabled=true;
+    try{
+      if(ymPushOn){await ymDisablePush()}
+      else{await ymEnablePush()}
+    }catch(err){
+      toast('알림 설정 오류: '+(err&&err.message?err.message:'다시 시도해 주세요.'));
+    }finally{
+      b.disabled=false;
+    }
+  };
+}
+(async()=>{
+  try{
+    if(ymPushSupported()){
+      const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+      const sub=await reg.pushManager.getSubscription();
+      if(sub&&Notification.permission==='granted'){
+        ymPushOn=true;
+        try{localStorage.setItem(YM_PUSH_ON_KEY,'1')}catch(e){}
+        updateYmPushBtn();
+        ymSavePushSub(sub).catch(()=>{});
+      }else if(ymPushOn&&(!sub||Notification.permission!=='granted')){
+        ymPushOn=false;
+        try{localStorage.setItem(YM_PUSH_ON_KEY,'0')}catch(e){}
+        updateYmPushBtn();
+      }
+    }
+  }catch(e){}
 })();
 </script>
 <button type="button" class="rules-top-btn" id="rulesTopBtn" aria-label="맨 위로" title="맨 위로">↑</button>
