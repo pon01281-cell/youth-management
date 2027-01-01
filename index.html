@@ -1690,7 +1690,7 @@ html[data-theme="dark"] .dir-modal input[type=tel]{background:var(--surface-subt
     <form id="loginForm" autocomplete="on">
       <label class="f">아이디<input type="text" id="loginId" placeholder="아이디를 입력하세요" autocomplete="username" required></label>
       <label class="f">비밀번호<input type="password" id="loginPw" placeholder="비밀번호를 입력하세요" autocomplete="current-password" required></label>
-      <label class="auth-check"><input type="checkbox" id="keepLogin" checked>로그인 유지하기</label>
+      <label class="auth-check"><input type="checkbox" id="keepLogin">자동로그인</label>
       <button type="submit" class="primary" id="loginBtn" style="width:100%;min-height:48px;font-size:15.5px">로그인</button>
     </form>
 
@@ -2091,47 +2091,9 @@ let currentUser=null;
 let previewRole='관리자';
 const SESSION_KEY='ym:session';
 const LAST_ID_KEY='ym:lastId';
-const LAST_ACTIVE_KEY='ym:lastActive';
 function saveLastId(id){try{if(id)localStorage.setItem(LAST_ID_KEY,id)}catch(e){}}
 function prefillLoginId(){try{const id=localStorage.getItem(LAST_ID_KEY)||'';const el=$('loginId');if(el&&id&&!el.value)el.value=id}catch(e){}}
-const IDLE_LIMIT_MS=60*60*1000;
 const USERS_LOCAL='ym:users';
-let idleTimer=null,lastTouchWrite=0;
-function getLastActive(){
-  try{return Number(localStorage.getItem(LAST_ACTIVE_KEY)||sessionStorage.getItem(LAST_ACTIVE_KEY)||0)}catch(e){return 0}
-}
-function touchActivity(force){
-  const now=Date.now();
-  if(!force&&now-lastTouchWrite<10000)return;
-  lastTouchWrite=now;
-  try{
-    if(localStorage.getItem(SESSION_KEY)||force)localStorage.setItem(LAST_ACTIVE_KEY,String(now));
-    else sessionStorage.setItem(LAST_ACTIVE_KEY,String(now));
-  }catch(e){}
-}
-function checkIdleLogout(){
-  if(!currentUser)return false;
-  const la=getLastActive();
-  if(la&&Date.now()-la>=IDLE_LIMIT_MS){
-    clearSession();
-    closeDrawer();
-    setAuthMode('login');
-    toast('1시간 동안 활동이 없어 자동 로그아웃됐어요.');
-    return true;
-  }
-  return false;
-}
-function startIdleWatch(){
-  stopIdleWatch();
-  idleTimer=setInterval(checkIdleLogout,30000);
-}
-function stopIdleWatch(){
-  if(idleTimer){clearInterval(idleTimer);idleTimer=null}
-}
-['click','touchstart','keydown','input','scroll'].forEach(ev=>{
-  document.addEventListener(ev,()=>{if(currentUser){if(!checkIdleLogout())touchActivity()}},{passive:true,capture:true});
-});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)checkIdleLogout()});
 function randHex(len){
   const a=new Uint8Array(len||12);
   if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
@@ -2166,15 +2128,7 @@ function getUsers(){
 function getSession(){
   try{
     const s=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY);
-    if(s){
-      const la=getLastActive();
-      if(la&&Date.now()-la>=IDLE_LIMIT_MS){
-        localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);
-        localStorage.removeItem(LAST_ACTIVE_KEY);sessionStorage.removeItem(LAST_ACTIVE_KEY);
-        return null;
-      }
-      return JSON.parse(s);
-    }
+    if(s)return JSON.parse(s);
   }catch(e){}
   return null;
 }
@@ -2183,16 +2137,13 @@ function setSession(user,keep){
   const val=JSON.stringify({id:user.id,name:user.name,dept:user.dept,role:user.role||'회원'});
   try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY)}catch(e){}
   try{(keep?localStorage:sessionStorage).setItem(SESSION_KEY,val)}catch(e){}
-  touchActivity(true);
-  startIdleWatch();
   applySessionUI();
   if(typeof startPresenceLoop==='function')startPresenceLoop();
 }
 function clearSession(){
   const prevId=currentUser&&currentUser.id;
   currentUser=null;
-  stopIdleWatch();
-  try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(LAST_ACTIVE_KEY);sessionStorage.removeItem(LAST_ACTIVE_KEY)}catch(e){}
+  try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('ym:lastActive');sessionStorage.removeItem('ym:lastActive')}catch(e){}
   if(typeof stopPresenceLoop==='function')stopPresenceLoop();
   if(prevId&&typeof removePresence==='function')removePresence(prevId);
   applySessionUI();
@@ -2305,7 +2256,7 @@ function initAuth(){
         inv.status='used';inv.usedBy=id;inv.usedByName=name;inv.usedAt=todayStr();
         await kvSave('invites');
       }
-      setSession(nu,true);
+      setSession(nu,false);
       $('signupForm').reset();
       applyAuthConfig();
       toast(okUsers?name+'님, 가입을 환영해요!':'가입 완료! (현재 기기에 저장됐어요)');
@@ -2322,7 +2273,7 @@ function initAuth(){
   if(invInput)invInput.oninput=()=>{const p=invInput.selectionStart;try{invInput.value=invInput.value.toUpperCase();invInput.setSelectionRange(p,p)}catch(e){}};
   prefillLoginId();
   const sess=getSession();
-  if(sess&&sess.id){currentUser=sess;touchActivity(true);startIdleWatch();}
+  if(sess&&sess.id){currentUser=sess;}
   applySessionUI();
   if(currentUser&&typeof startPresenceLoop==='function')startPresenceLoop();
 }
