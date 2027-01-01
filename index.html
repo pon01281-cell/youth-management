@@ -2008,9 +2008,15 @@ function ynTodoDone(id){
 }
 async function ynToggleTodo(id){
   if(!editAllowed('notes'))return false;
-  const map=ynEnsureMap();
   const next=!ynTodoDone(id);
-  map[id]=next?'1':'0';
+  let base=Object.assign({},ynEnsureMap());
+  try{
+    const r=await fetch(API+'?action=kv',{cache:'no-store'});
+    const j=await r.json();
+    if(j.ok&&j.data&&j.data.ynTodos&&typeof j.data.ynTodos==='object'&&!Array.isArray(j.data.ynTodos))base=Object.assign({},j.data.ynTodos);
+  }catch(e){}
+  base[id]=next?'1':'0';
+  store.ynTodos=base;
   try{localStorage.setItem('yn:todo:'+id,next?'1':'0')}catch(e){}
   renderNotes();
   updateNavCounts();
@@ -2020,6 +2026,48 @@ async function ynToggleTodo(id){
   else toast('이 기기에만 저장됐어요 (서버 연결 확인 필요)');
   return next;
 }
+/* ---------- 회장단 교제록 동기화 (다른 임원이 수정한 체크·교제록을 모든 사람 화면에 자동 반영) ---------- */
+let ynSyncTimer=null, ynSyncing=false;
+function ynSameJson(a,b){try{return JSON.stringify(a||{})===JSON.stringify(b||{})}catch(e){return false}}
+async function syncSharedNotes(opts){
+  if(!currentUser||ynSyncing)return false;
+  if(document.querySelector('.modal-bg.open,.modal-bg.on'))return false;
+  ynSyncing=true;
+  try{
+    const r=await fetch(API+'?action=kv',{cache:'no-store'});
+    const j=await r.json();
+    if(!j.ok||!j.data)return false;
+    let changed=false;
+    const rt=j.data.ynTodos;
+    if(rt&&typeof rt==='object'&&!Array.isArray(rt)&&!ynSameJson(store.ynTodos,rt)){
+      store.ynTodos=Object.assign({},rt); changed=true;
+    }
+    const rc=j.data.ynCustom;
+    if(rc&&typeof rc==='object'&&!Array.isArray(rc)&&!ynSameJson(store.ynCustom,rc)){
+      store.ynCustom=rc; changed=true;
+    }
+    if(!changed)return false;
+    cacheSave();
+    const ae=document.activeElement;
+    const searching=!!(ae&&ae.id==='ynSearch');
+    const pos=searching?ae.selectionStart:0;
+    if(typeof renderNotes==='function'&&currentPage==='notes')renderNotes();
+    if(typeof renderDashboard==='function'&&currentPage==='dashboard')renderDashboard();
+    if(typeof updateNavCounts==='function')updateNavCounts();
+    if(searching){const el=$('ynSearch');if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
+    if(!opts||opts.notify!==false)toast('다른 임원이 수정한 내용을 반영했어요.');
+    return true;
+  }catch(e){return false}
+  finally{ynSyncing=false}
+}
+function startYnSyncLoop(){
+  stopYnSyncLoop();
+  if(!currentUser)return;
+  ynSyncTimer=setInterval(()=>{if(!document.hidden&&currentUser)syncSharedNotes();},30000);
+}
+function stopYnSyncLoop(){if(ynSyncTimer){clearInterval(ynSyncTimer);ynSyncTimer=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser&&typeof syncSharedNotes==='function')syncSharedNotes()});
+window.addEventListener('online',()=>{if(currentUser&&typeof syncSharedNotes==='function')syncSharedNotes()});
 
 /* ---------- 상태 ---------- */
 let ATT={dates:[],members:[]};
@@ -2139,10 +2187,12 @@ function setSession(user,keep){
   try{(keep?localStorage:sessionStorage).setItem(SESSION_KEY,val)}catch(e){}
   applySessionUI();
   if(typeof startPresenceLoop==='function')startPresenceLoop();
+  if(typeof startYnSyncLoop==='function')startYnSyncLoop();
 }
 function clearSession(){
   const prevId=currentUser&&currentUser.id;
   currentUser=null;
+  if(typeof stopYnSyncLoop==='function')stopYnSyncLoop();
   try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('ym:lastActive');sessionStorage.removeItem('ym:lastActive')}catch(e){}
   if(typeof stopPresenceLoop==='function')stopPresenceLoop();
   if(prevId&&typeof removePresence==='function')removePresence(prevId);
@@ -2276,6 +2326,7 @@ function initAuth(){
   if(sess&&sess.id){currentUser=sess;}
   applySessionUI();
   if(currentUser&&typeof startPresenceLoop==='function')startPresenceLoop();
+  if(currentUser&&typeof startYnSyncLoop==='function')startYnSyncLoop();
 }
 
 /* ---------- 저장/불러오기 ---------- */
@@ -2640,6 +2691,15 @@ function openPasteNoteModal(){
   $('pnSaveBtn').onclick=async()=>{
     if(!editAllowed('notes'))return;
     if(!parsed)return;
+    // 다른 임원이 그사이 수정한 체크·교제록을 먼저 받아와 합친 뒤 저장 (덮어쓰기 방지)
+    try{
+      const r=await fetch(API+'?action=kv',{cache:'no-store'});
+      const j=await r.json();
+      if(j.ok&&j.data){
+        if(j.data.ynCustom&&typeof j.data.ynCustom==='object'&&!Array.isArray(j.data.ynCustom))store.ynCustom=Object.assign({},j.data.ynCustom);
+        if(j.data.ynTodos&&typeof j.data.ynTodos==='object'&&!Array.isArray(j.data.ynTodos))store.ynTodos=Object.assign({},j.data.ynTodos);
+      }
+    }catch(e){}
     const c=ynEnsureCustom();
     const noteId='nc_'+uid();
     const fTitle=$('pnTitle').value.trim()||parsed.title;
@@ -2807,7 +2867,7 @@ function renderNotes(){
   <div class="page-head">
     <div>
       <h2>회장단 교제록</h2>
-      <p>교제록 ${allNotes.length}건 · 할 일 ${openCnt}건 남음 · 미정 ${allPending.length}건 · v1229</p>
+      <p>교제록 ${allNotes.length}건 · 할 일 ${openCnt}건 남음 · 미정 ${allPending.length}건 · 실시간 동기화 · v0101</p>
     </div>
     <div class="row">
       ${canEditPage('notes')?'<button type="button" class="primary" id="ynPasteBtn" onclick="openPasteNoteModal()">+ 교제록 붙여넣기</button>':'<span class="adm-ro-note">🔒 읽기 전용 · 임원 이상 수정 가능</span>'}
