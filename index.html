@@ -2086,9 +2086,28 @@ function ynEnsureMap(){
   }
   return store.ynTodos;
 }
+let ynServerLoaded=false;
+function ynMirrorTodosToLocal(map){
+  try{
+    const stale=[];
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k&&k.startsWith('yn:todo:'))stale.push(k);
+    }
+    stale.forEach(k=>localStorage.removeItem(k));
+    if(map&&typeof map==='object'&&!Array.isArray(map)){
+      Object.keys(map).forEach(id=>{
+        localStorage.setItem('yn:todo:'+id,(map[id]==='1'||map[id]===true)?'1':'0');
+      });
+    }
+  }catch(e){}
+}
 function ynTodoDone(id){
-  if(typeof store!=='undefined'&&store&&store.ynTodos&&Object.prototype.hasOwnProperty.call(store.ynTodos,id)){
-    return store.ynTodos[id]==='1'||store.ynTodos[id]===true;
+  if(typeof store!=='undefined'&&store&&store.ynTodos){
+    if(Object.prototype.hasOwnProperty.call(store.ynTodos,id)){
+      return store.ynTodos[id]==='1'||store.ynTodos[id]===true;
+    }
+    if(ynServerLoaded)return false;
   }
   try{
     const v=localStorage.getItem('yn:todo:'+id);
@@ -2099,26 +2118,65 @@ function ynTodoDone(id){
 async function ynToggleTodo(id){
   if(!editAllowed('notes'))return false;
   const next=!ynTodoDone(id);
-  let base=Object.assign({},ynEnsureMap());
+  let base=null;
   try{
     const r=await fetch(API+'?action=kv',{cache:'no-store'});
     const j=await r.json();
-    if(j.ok&&j.data&&j.data.ynTodos&&typeof j.data.ynTodos==='object'&&!Array.isArray(j.data.ynTodos))base=Object.assign({},j.data.ynTodos);
+    if(j.ok&&j.data&&j.data.ynTodos&&typeof j.data.ynTodos==='object'&&!Array.isArray(j.data.ynTodos)){
+      base=Object.assign({},j.data.ynTodos);
+      ynServerLoaded=true;
+    }else if(j.ok&&j.data){
+      base=Object.assign({},ynEnsureMap());
+    }
   }catch(e){}
-  base[id]=next?'1':'0';
-  store.ynTodos=base;
-  try{localStorage.setItem('yn:todo:'+id,next?'1':'0')}catch(e){}
+  if(!base){
+    toast('서버에 연결하지 못했어요. 동기화를 위해 잠시 후 다시 눌러 주세요.');
+    return !next;
+  }
+  const prev=Object.assign({},base);
+  const updated=Object.assign({},base);
+  updated[id]=next?'1':'0';
+  store.ynTodos=updated;
+  ynMirrorTodosToLocal(updated);
   renderNotes();
   updateNavCounts();
   renderDashboard();
-  const ok=await kvSave('ynTodos');
-  if(ok)toast(next?'완료 처리해 서버에 저장했어요.':'완료 해제하고 서버에 저장했어요.');
-  else toast('이 기기에만 저장됐어요 (서버 연결 확인 필요)');
-  return next;
+  let ok=await kvSave('ynTodos');
+  if(!ok){
+    ok=await kvSave('ynTodos');
+  }
+  if(ok){
+    cacheSave();
+    toast(next?'완료 처리해 서버에 동기화했어요.':'완료 해제하고 서버에 동기화했어요.');
+    return next;
+  }
+  store.ynTodos=prev;
+  ynMirrorTodosToLocal(prev);
+  cacheSave();
+  renderNotes();
+  updateNavCounts();
+  renderDashboard();
+  toast('서버 저장에 실패해 원래대로 되돌렸어요. 다시 시도해 주세요.');
+  return !next;
 }
 /* ---------- 회장단 교제록 동기화 (다른 임원이 수정한 체크·교제록을 모든 사람 화면에 자동 반영) ---------- */
 let ynSyncTimer=null, ynSyncing=false;
 function ynSameJson(a,b){try{return JSON.stringify(a||{})===JSON.stringify(b||{})}catch(e){return false}}
+function ynLocalTodoMismatch(map){
+  try{
+    let cnt=0;
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(!k||!k.startsWith('yn:todo:'))continue;
+      const id=k.slice(8);
+      if(!Object.prototype.hasOwnProperty.call(map,id))return true;
+      const want=(map[id]==='1'||map[id]===true)?'1':'0';
+      if(localStorage.getItem(k)!==want)return true;
+      cnt++;
+    }
+    return cnt!==Object.keys(map).length;
+  }catch(e){return false}
+}
 async function syncSharedNotes(opts){
   if(!currentUser||ynSyncing)return false;
   if(document.querySelector('.modal-bg.open,.modal-bg.on'))return false;
@@ -2129,8 +2187,16 @@ async function syncSharedNotes(opts){
     if(!j.ok||!j.data)return false;
     let changed=false;
     const rt=j.data.ynTodos;
-    if(rt&&typeof rt==='object'&&!Array.isArray(rt)&&!ynSameJson(store.ynTodos,rt)){
-      store.ynTodos=Object.assign({},rt); changed=true;
+    if(rt&&typeof rt==='object'&&!Array.isArray(rt)){
+      const wasLoaded=ynServerLoaded;
+      const diffMap=!ynSameJson(store.ynTodos,rt);
+      const diffLocal=ynLocalTodoMismatch(rt);
+      ynServerLoaded=true;
+      if(diffMap||diffLocal||!wasLoaded){
+        store.ynTodos=Object.assign({},rt);
+        ynMirrorTodosToLocal(rt);
+        changed=true;
+      }
     }
     const rc=j.data.ynCustom;
     if(rc&&typeof rc==='object'&&!Array.isArray(rc)&&!ynSameJson(store.ynCustom,rc)){
@@ -2145,7 +2211,7 @@ async function syncSharedNotes(opts){
     if(typeof renderDashboard==='function'&&currentPage==='dashboard')renderDashboard();
     if(typeof updateNavCounts==='function')updateNavCounts();
     if(searching){const el=$('ynSearch');if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
-    if(!opts||opts.notify!==false)toast('다른 임원이 수정한 내용을 반영했어요.');
+    if(!opts||opts.notify!==false)toast('최신 할 일 상태로 동기화했어요.');
     return true;
   }catch(e){return false}
   finally{ynSyncing=false}
@@ -2430,8 +2496,18 @@ function cacheSave(){try{localStorage.setItem('youth-mgmt',JSON.stringify(store)
 function cacheLoad(){try{const s=localStorage.getItem('youth-mgmt');if(s){const d=JSON.parse(s);Object.keys(store).forEach(k=>{if(d[k]!=null)store[k]=d[k]});ensureAdminConfig();ensureInvites();ensureDirectory();}}catch(e){}}
 async function kvLoad(){
   try{
-    const r=await fetch(API+'?action=kv');const j=await r.json();
-    if(j.ok&&j.data){Object.keys(store).forEach(k=>{if(j.data[k]!=null)store[k]=j.data[k]});ensureAdminConfig();ensureInvites();ensureDirectory();cacheSave();setSync(true,'시트 연결됨');if(typeof applyAuthConfig==='function')applyAuthConfig();if(currentUser){if(typeof buildNav==='function')buildNav();if(typeof renderTopBanners==='function')renderTopBanners();}return true}
+    const r=await fetch(API+'?action=kv',{cache:'no-store'});const j=await r.json();
+    if(j.ok&&j.data){
+      Object.keys(store).forEach(k=>{if(j.data[k]!=null)store[k]=j.data[k]});
+      if(j.data.ynTodos&&typeof j.data.ynTodos==='object'&&!Array.isArray(j.data.ynTodos)){
+        ynServerLoaded=true;
+        ynMirrorTodosToLocal(j.data.ynTodos);
+      }
+      ensureAdminConfig();ensureInvites();ensureDirectory();cacheSave();setSync(true,'시트 연결됨');
+      if(typeof applyAuthConfig==='function')applyAuthConfig();
+      if(currentUser){if(typeof buildNav==='function')buildNav();if(typeof renderTopBanners==='function')renderTopBanners();}
+      return true;
+    }
   }catch(e){}
   setSync(false,'오프라인 보관');return false;
 }
