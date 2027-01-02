@@ -666,6 +666,9 @@ tr:last-child td{border-bottom:0}
 .yn-plan-sec h4{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px}
 .yn-plan-list{display:flex;flex-direction:column;gap:6px}
 .yn-plan-li{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;line-height:1.45;color:var(--ink-2);padding:7px 10px;border-radius:10px;background:var(--surface-subtle)}
+.yn-plan-li>.yn-plan-body{flex:1;min-width:0}
+.yn-plan-del{flex:0 0 auto;border:0;background:transparent;color:var(--muted);width:24px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;cursor:pointer;margin:-2px -4px -2px 2px;transition:background .15s,color .15s}
+.yn-plan-del:hover,.yn-plan-del:active{background:rgba(240,68,82,.12);color:#f04452}
 .yn-plan-li .badge{flex:0 0 auto;margin-top:1px}
 .yn-plan-li b{color:var(--ink)}
 .yn-plan-txt{width:100%;min-height:220px;font-size:13.5px;line-height:1.55;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:pre-wrap;font-family:inherit}
@@ -1915,7 +1918,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ADMIN_ID='pon01281';
 const ROLE_LEVELS=['회원','임원','관리자'];
 const ROLE_RANK={'회원':1,'임원':2,'관리자':3};
-const BACKUP_KEYS=['users','invites','adminConfig','events','ynCustom','ynTodos','ynKinds','visits','vehicles','budget','dues2027','execAtt','duties','retreats','directory','rules'];
+const BACKUP_KEYS=['users','invites','adminConfig','events','ynCustom','ynTodos','ynKinds','ynPlanHidden','visits','vehicles','budget','dues2027','execAtt','duties','retreats','directory','rules'];
 const DEFAULT_PERMS={
   dashboard:{view:'회원',edit:'임원'},
   notes:{view:'임원',edit:'임원'},
@@ -2351,6 +2354,10 @@ async function syncSharedNotes(opts){
     if(rk&&typeof rk==='object'&&!Array.isArray(rk)&&!ynSameJson(store.ynKinds,rk)){
       store.ynKinds=Object.assign({},rk); changed=true;
     }
+    const rh=j.data.ynPlanHidden;
+    if(rh&&typeof rh==='object'&&!Array.isArray(rh)&&!ynSameJson(store.ynPlanHidden,rh)){
+      store.ynPlanHidden=Object.assign({},rh); changed=true;
+    }
     if(!changed)return false;
     cacheSave();
     const ae=document.activeElement;
@@ -2410,6 +2417,7 @@ const store={
   presence:{},
   ynTodos:Object.assign({},YN_INIT_TODOS),
   ynKinds:{},
+  ynPlanHidden:{},
   ynCustom:{notes:[],todos:[],catItems:[],pending:[]},
   dues2027:{},
   execAtt:{_labels:{'2026-12-27':'전체임원수련회'}},
@@ -3161,6 +3169,78 @@ function ynIsPastText(text,today){
   }
   return false;
 }
+function ynPlanHiddenMap(){
+  if(typeof store==='undefined'||!store)return {};
+  if(!store.ynPlanHidden||typeof store.ynPlanHidden!=='object'||Array.isArray(store.ynPlanHidden))store.ynPlanHidden={};
+  return store.ynPlanHidden;
+}
+function ynPlanKey(kind,val){
+  return `${kind}:${String(val||'').trim()}`;
+}
+async function ynTogglePlanHidden(key){
+  if(!key)return;
+  const map=Object.assign({},ynPlanHiddenMap());
+  map[key]=1;
+  store.ynPlanHidden=map;
+  renderNotes();
+  if(canEditPage('notes')){
+    const ok=await kvSave('ynPlanHidden');
+    toast(ok?'계획안에서 제외했어요 (아래에서 복구 가능)':'기기에 임시 제외했어요 (서버 저장 확인)');
+  } else {
+    toast('이 화면에서 임시로 제외했어요');
+  }
+}
+async function ynRestorePlanHidden(){
+  store.ynPlanHidden={};
+  renderNotes();
+  if(canEditPage('notes'))await kvSave('ynPlanHidden');
+  toast('숨겼던 항목을 모두 다시 불러왔어요');
+}
+function ynLoadHtml2Canvas(){
+  if(window.html2canvas)return Promise.resolve(window.html2canvas);
+  return new Promise((resolve,reject)=>{
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+    sc.onload=()=>resolve(window.html2canvas);
+    sc.onerror=()=>reject(new Error('html2canvas load failed'));
+    document.head.appendChild(sc);
+  });
+}
+async function ynSharePlanReportImage(d,btn){
+  const prevTxt=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='이미지 만드는 중…'}
+  let host=null;
+  try{
+    const h2c=await ynLoadHtml2Canvas();
+    host=document.createElement('div');
+    host.style.cssText='position:fixed;left:-9999px;top:0;width:760px;background:#fff;z-index:-1';
+    host.innerHTML=ynBuildPlanReportHtml(d);
+    document.body.appendChild(host);
+    const target=host.firstElementChild||host;
+    const canvas=await h2c(target,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+    const blob=await new Promise(res=>canvas.toBlob(res,'image/png'));
+    if(!blob)throw new Error('blob failed');
+    const fname=`청년회_${d.title.replace(/\s+/g,'_')}_${d.today}.png`;
+    const file=new File([blob],fname,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:`${d.title} 보고서`});
+      toast('보고서 이미지를 공유했어요');
+    } else {
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=fname;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+      toast('보고서 이미지(PNG)를 저장했어요');
+    }
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    toast('이미지 만들기에 실패했어요. 인쇄/PDF로 저장해 보세요.');
+  }finally{
+    if(host)host.remove();
+    if(btn){btn.disabled=false;btn.textContent=prevTxt}
+  }
+}
 function ynBuildPlanData(type,days,allNotes,allTodos,allPending,allCats){
   const labels={exec:'회장단 교제',dept:'부서장 모임',all:'전체임원모임'};
   const title=labels[type]||labels.exec;
@@ -3192,8 +3272,11 @@ function ynBuildPlanData(type,days,allNotes,allTodos,allPending,allCats){
     dept:{todos:[],pending:[],refs:[],events:[]},
     all:{todos:[],pending:[],refs:[],events:[]}
   };
+  const hidden=ynPlanHiddenMap();
+  const hiddenCount=Object.keys(hidden).length;
   allTodos.filter(t=>{
     if(ynTodoDone(t.id))return false;
+    if(hidden[ynPlanKey('t',t.id)])return false;
     if(t.due&&t.due<today)return false;
     if(ynIsPastText(t.t,today))return false;
     return true;
@@ -3201,7 +3284,7 @@ function ynBuildPlanData(type,days,allNotes,allTodos,allPending,allCats){
     const sc=ynClassifyScope(t.t+' '+(t.note||''),t.who,'');
     buckets[sc].todos.push(t);
   });
-  allPending.filter(p=>!ynIsPastText(p.t,today)&&!ynIsPastText(p.t+' '+(p.n||''),today)).forEach(p=>{
+  allPending.filter(p=>!hidden[ynPlanKey('p',p.t)]&&!ynIsPastText(p.t,today)&&!ynIsPastText(p.t+' '+(p.n||''),today)).forEach(p=>{
     const sc=ynClassifyScope(p.t+' '+(p.n||''),'',p.cat);
     buckets[sc].pending.push(p);
   });
@@ -3211,6 +3294,7 @@ function ynBuildPlanData(type,days,allNotes,allTodos,allPending,allCats){
   catList.forEach(c=>{
     const key=String(c.t||'').trim();
     if(!key||seenRef.has(key))return;
+    if(hidden[ynPlanKey('r',key)])return;
     if(ynIsPastText(c.t,today))return;
     seenRef.add(key);
     const sc=ynClassifyScope(c.t,'',c.cat);
@@ -3245,7 +3329,7 @@ function ynBuildPlanData(type,days,allNotes,allTodos,allPending,allCats){
       evH:'다가오는 전체 행사 · 봉사 일정'
     }
   };
-  return {type,title,today,endStr,days:Number(days)||21,dday,allEv,visits,buckets,cur,headings:scopeTitles[type]||scopeTitles.exec,lastNote};
+  return {type,title,today,endStr,days:Number(days)||21,dday,allEv,visits,buckets,cur,headings:scopeTitles[type]||scopeTitles.exec,lastNote,hiddenCount};
 }
 function ynFormatPlanText(d){
   const h=d.headings,c=d.cur;
@@ -3443,13 +3527,15 @@ function ynOpenPlanReportPreview(d){
   box.innerHTML=`
     <div class="modal-head"><h3>${esc(d.title)} 보고서 (A4 1장)</h3><button type="button" class="ghost small" id="ynRptClose">닫기</button></div>
     <div class="rtp-preview">${ynBuildPlanReportHtml(d)}</div>
-    <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px">
+    <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px;flex-wrap:wrap">
       <button type="button" id="ynRptClose2">닫기</button>
+      <button type="button" id="ynRptShareImg">🖼️ 이미지 공유·저장</button>
       <button type="button" class="primary" id="ynRptPrintGo">🖨️ 인쇄 · PDF로 저장</button>
     </div>`;
   const close=()=>{wrap.classList.remove('on');wrap.style.display='none'};
   $('ynRptClose').onclick=close;
   $('ynRptClose2').onclick=close;
+  $('ynRptShareImg').onclick=()=>ynSharePlanReportImage(d,$('ynRptShareImg'));
   $('ynRptPrintGo').onclick=()=>{
     let root=$('rtPrintRoot');
     if(!root){root=document.createElement('div');root.id='rtPrintRoot';root.className='rt-print-root';document.body.appendChild(root)}
@@ -3637,12 +3723,12 @@ function renderNotes(){
 
       <div class="yn-plan-sec">
         <h4>1. ${esc(h.todoH)} <span class="badge red">${cur.todos.length}건</span></h4>
-        <div class="yn-plan-list">${cur.todos.length?cur.todos.slice(0,12).map(t=>`<div class="yn-plan-li"><span class="badge blue">${esc(t.who||'공통')}</span><span>${esc(t.t)}${t.due?` <span class="hint">(~${esc(t.due.slice(5))})</span>`:''}</span></div>`).join(''):'<p class="hint" style="margin:0">이 영역의 미완료 할 일은 모두 마쳤어요. 👏</p>'}</div>
+        <div class="yn-plan-list">${cur.todos.length?cur.todos.slice(0,12).map(t=>`<div class="yn-plan-li"><span class="badge blue">${esc(t.who||'공통')}</span><span class="yn-plan-body">${esc(t.t)}${t.due?` <span class="hint">(~${esc(t.due.slice(5))})</span>`:''}</span><button type="button" class="yn-plan-del" data-ynpdel="${esc(ynPlanKey('t',t.id))}" title="계획안에서 제외" aria-label="제외">×</button></div>`).join(''):'<p class="hint" style="margin:0">이 영역의 미완료 할 일은 모두 마쳤어요. 👏</p>'}</div>
       </div>
 
       <div class="yn-plan-sec">
         <h4>2. ${esc(h.refH)} <span class="badge teal">${cur.refs.length}건</span></h4>
-        <div class="yn-plan-list">${cur.refs.length?cur.refs.slice(0,10).map(r=>`<div class="yn-plan-li"><span class="badge teal">${esc(r.cat||'기준')}</span><span>${esc(r.t)}${r.srcs&&r.srcs.length?` <span class="hint">(${esc(r.srcs.join('·'))})</span>`:''}</span></div>`).join(''):'<p class="hint" style="margin:0">분류된 기준 항목이 없어요.</p>'}</div>
+        <div class="yn-plan-list">${cur.refs.length?cur.refs.slice(0,10).map(r=>`<div class="yn-plan-li"><span class="badge teal">${esc(r.cat||'기준')}</span><span class="yn-plan-body">${esc(r.t)}${r.srcs&&r.srcs.length?` <span class="hint">(${esc(r.srcs.join('·'))})</span>`:''}</span><button type="button" class="yn-plan-del" data-ynpdel="${esc(ynPlanKey('r',r.t))}" title="계획안에서 제외" aria-label="제외">×</button></div>`).join(''):'<p class="hint" style="margin:0">분류된 기준 항목이 없어요.</p>'}</div>
       </div>
 
       <div class="yn-plan-sec">
@@ -3650,18 +3736,18 @@ function renderNotes(){
         <div class="yn-plan-list">${cur.events.length?cur.events.slice(0,10).map(e=>{
           const s=e.start||e.date||'';
           const en=e.end&&e.end!==s?`~${e.end.slice(5)}`:'';
-          return `<div class="yn-plan-li"><span class="badge gray">${esc(pd.dday(s))}</span><span><b>${esc(s.slice(5)+en)}</b> ${esc(e.title||'')}</span></div>`;
+          return `<div class="yn-plan-li"><span class="badge gray">${esc(pd.dday(s))}</span><span class="yn-plan-body"><b>${esc(s.slice(5)+en)}</b> ${esc(e.title||'')}</span></div>`;
         }).join(''):'<p class="hint" style="margin:0">기간 안에 잡힌 관련 일정이 없어요.</p>'}</div>
       </div>
 
       ${ynPlanType==='dept'&&pd.visits.length?`<div class="yn-plan-sec">
         <h4>예정된 심방 <span class="badge purple">${pd.visits.length}건</span></h4>
-        <div class="yn-plan-list">${pd.visits.map(v=>`<div class="yn-plan-li"><span class="badge purple">${esc((v.date||'').slice(5))}</span><span><b>${esc(v.name||'')}</b>${v.note?` · ${esc(v.note)}`:''}</span></div>`).join('')}</div>
+        <div class="yn-plan-list">${pd.visits.map(v=>`<div class="yn-plan-li"><span class="badge purple">${esc((v.date||'').slice(5))}</span><span class="yn-plan-body"><b>${esc(v.name||'')}</b>${v.note?` · ${esc(v.note)}`:''}</span></div>`).join('')}</div>
       </div>`:''}
 
       <div class="yn-plan-sec">
         <h4>4. ${esc(h.pendH)} <span class="badge amber">${cur.pending.length}건</span></h4>
-        <div class="yn-plan-list">${cur.pending.length?cur.pending.slice(0,10).map(p=>`<div class="yn-plan-li"><span class="badge amber">${esc(p.cat)}</span><span>${esc(p.t)}</span></div>`).join(''):'<p class="hint" style="margin:0">남은 미정 안건이 없어요.</p>'}</div>
+        <div class="yn-plan-list">${cur.pending.length?cur.pending.slice(0,10).map(p=>`<div class="yn-plan-li"><span class="badge amber">${esc(p.cat)}</span><span class="yn-plan-body">${esc(p.t)}</span><button type="button" class="yn-plan-del" data-ynpdel="${esc(ynPlanKey('p',p.t))}" title="계획안에서 제외" aria-label="제외">×</button></div>`).join(''):'<p class="hint" style="margin:0">남은 미정 안건이 없어요.</p>'}</div>
       </div>
 
       ${ynPlanEditOpen?`<div class="yn-plan-sec">
@@ -3670,7 +3756,9 @@ function renderNotes(){
       </div>`:`<textarea id="ynPlanTxt" style="display:none">${esc(planText)}</textarea>`}
 
       <div class="yn-plan-acts">
+        ${pd.hiddenCount?`<button type="button" id="ynPlanRestore">↩️ 숨긴 항목 복구 (${pd.hiddenCount})</button>`:''}
         <button type="button" id="ynPlanEditToggle">${ynPlanEditOpen?'편집 닫기':'✏️ 문구 다듬기'}</button>
+        <button type="button" id="ynPlanImgShare">🖼️ 이미지 공유·저장</button>
         <button type="button" id="ynPlanPrint">🖨️ 보고서 출력 / PDF</button>
         <button type="button" class="primary" id="ynPlanCopy">📋 ${esc(pd.title)} 공지 복사</button>
       </div>
@@ -3707,6 +3795,12 @@ function renderNotes(){
   document.querySelectorAll('[data-ynptype]').forEach(b=>b.onclick=()=>{ynPlanType=b.dataset.ynptype;ynPlanEditOpen=false;renderNotes()});
   document.querySelectorAll('[data-ynpdays]').forEach(b=>b.onclick=()=>{ynPlanDays=Number(b.dataset.ynpdays)||21;ynPlanEditOpen=false;renderNotes()});
   const ynPE=$('ynPlanEditToggle');if(ynPE)ynPE.onclick=()=>{ynPlanEditOpen=!ynPlanEditOpen;renderNotes()};
+  document.querySelectorAll('[data-ynpdel]').forEach(b=>b.onclick=()=>ynTogglePlanHidden(b.dataset.ynpdel));
+  const ynPR=$('ynPlanRestore');if(ynPR)ynPR.onclick=()=>ynRestorePlanHidden();
+  const ynPI=$('ynPlanImgShare');if(ynPI)ynPI.onclick=()=>{
+    const pd=ynBuildPlanData(ynPlanType,ynPlanDays,allNotes,allTodos,allPending,allCats);
+    ynSharePlanReportImage(pd,ynPI);
+  };
   const ynPP=$('ynPlanPrint');if(ynPP)ynPP.onclick=()=>{
     const pd=ynBuildPlanData(ynPlanType,ynPlanDays,allNotes,allTodos,allPending,allCats);
     ynOpenPlanReportPreview(pd);
