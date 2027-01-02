@@ -189,12 +189,11 @@ aside.sidebar{
   margin-bottom:14px;
 }
 .brand-mark{
-  width:38px;height:38px;border-radius:11px;
-  background:#fff;
-  border:1px solid var(--line-soft);
-  color:#fff;
+  width:40px;height:40px;border-radius:0;
+  background:transparent;
+  border:none;
   display:grid;place-items:center;
-  overflow:hidden;
+  overflow:visible;
   flex-shrink:0;
 }
 .brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
@@ -726,9 +725,10 @@ body.auth-locked{overflow:hidden}
   margin-bottom:24px;
 }
 .auth-brand .brand-mark{
-  width:60px;height:60px;border-radius:16px;margin-bottom:14px;
-  box-shadow:0 8px 20px rgba(49,130,246,.18);
-  padding:2px;
+  width:68px;height:68px;border-radius:0;margin-bottom:14px;
+  box-shadow:none;
+  padding:0;
+  background:transparent;
 }
 .auth-brand h1{
   margin:0;font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-0.03em;
@@ -1667,7 +1667,7 @@ html[data-theme="dark"] .dir-modal input[type=tel]{background:var(--surface-subt
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-mark">
-        <img src="./logo.png?v=0102" alt="광양교회 청년회 마크">
+        <img src="./logo.png?v=0102b" alt="광양교회 청년회 마크">
       </div>
       <div>
         <div class="brand-title">광양교회 청년회</div>
@@ -1765,7 +1765,7 @@ html[data-theme="dark"] .dir-modal input[type=tel]{background:var(--surface-subt
   <div class="auth-card">
     <div class="auth-brand">
       <div class="brand-mark">
-        <img src="./logo.png?v=0102" alt="광양교회 청년회 마크">
+        <img src="./logo.png?v=0102b" alt="광양교회 청년회 마크">
       </div>
       <h1>광양교회 청년회</h1>
       <p id="authSubtitle">로그인하고 청년회 시스템을 이용하세요</p>
