@@ -1807,7 +1807,8 @@ html[data-theme="dark"] .dir-modal input[type=tel]{background:var(--surface-subt
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const API='https://script.google.com/macros/s/AKfycbwWxTRIuHrGyVQeiFnRUyhvkKxziC4o66tDNDNk7SM-2O9nqyYyK-fg1rUAjK0sN18J/exec';
+// 기존 Apps Script 직접 주소(롤백용): const API='https://script.google.com/macros/s/AKfycbwWxTRIuHrGyVQeiFnRUyhvkKxziC4o66tDNDNk7SM-2O9nqyYyK-fg1rUAjK0sN18J/exec';
+const API='https://ym-api-proxy.pon01281.workers.dev';
 const W=['일','월','화','수','목','금','토'];
 const p2=n=>String(n).padStart(2,'0');
 const todayStr=()=>{const t=new Date();return t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate())};
