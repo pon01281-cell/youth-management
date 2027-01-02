@@ -656,7 +656,7 @@ tr:last-child td{border-bottom:0}
 .yn-todo.done .yn-chk svg{opacity:1;transform:scale(1)}
 .yn-todo.done .yn-txt{text-decoration:line-through;color:var(--muted)}
 .yn-txt{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.4}
-.yn-kind-sel{font-size:11.5px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);cursor:pointer;flex-shrink:0}
+.yn-kind-sel{width:auto !important;min-width:104px;max-width:128px;flex:0 0 auto;font-size:11.5px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);cursor:pointer;align-self:flex-start}
 .yn-sec{margin-top:16px}
 .yn-sec-sum{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:700;font-size:14px;color:var(--ink-2)}
 .yn-sec-sum::-webkit-details-marker{display:none}
@@ -3105,7 +3105,10 @@ function renderNotes(){
     <div class="card">
       <div class="card-head">
         <h3>해야 할 일 (기한 있음 ${openOf(grp.dated)}건 · 전체 남은 ${openCnt}건)</h3>
-        <span class="hint">완료 ${doneCnt} / 전체 ${allTodos.length}</span>
+        <div class="row" style="gap:8px;align-items:center">
+          <span class="hint">완료 ${doneCnt} / 전체 ${allTodos.length}</span>
+          ${canEditNotes?`<button type="button" class="primary small" id="ynAddTodoBtn">+ 할 일 추가</button>`:''}
+        </div>
       </div>
       <div class="bar" style="margin-bottom:14px"><i style="width:${allTodos.length?Math.round(doneCnt/allTodos.length*100):0}%"></i></div>
       <div class="filter-chips" style="margin-bottom:8px">${kindChips}</div>
@@ -3195,6 +3198,7 @@ function renderNotes(){
   ${bodyHtml}`;
 
   const ynPb=$('ynPasteBtn');if(ynPb)ynPb.onclick=openPasteNoteModal;
+  const ynAb=$('ynAddTodoBtn');if(ynAb)ynAb.onclick=openAddTodoModal;
 
   document.querySelectorAll('[data-yntab]').forEach(b=>b.onclick=()=>{ynTab=b.dataset.yntab;renderNotes()});
   document.querySelectorAll('[data-ynwho]').forEach(b=>b.onclick=()=>{ynWho=b.dataset.ynwho;renderNotes()});
@@ -3217,6 +3221,92 @@ function renderNotes(){
     renderNotes();
     const inp=$('ynSearch');if(inp){inp.focus();inp.setSelectionRange(pos,pos)}
   };
+}
+function openAddTodoModal(){
+  if(!editAllowed('notes'))return;
+  let wrap=$('ynAddTodoModal');
+  if(!wrap){
+    wrap=document.createElement('div');
+    wrap.id='ynAddTodoModal';
+    wrap.className='modal-bg';
+    wrap.innerHTML=`<div class="modal" style="max-width:460px">
+      <div class="modal-head"><h3>할 일 추가</h3><button type="button" class="ghost small" id="atClose">닫기</button></div>
+      <div class="modal-body" style="display:grid;gap:12px">
+        <label class="f">할 일 내용<input type="text" id="atText" placeholder="예: 1월 예산안 최종 확인"></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label class="f">구분<select id="atKind">
+            <option value="dated">📅 기한 있음</option>
+            <option value="ongoing">🔁 계속 챙길 일</option>
+            <option value="discuss">💭 고민·논의</option>
+          </select></label>
+          <label class="f">담당자<select id="atWho">${['회장단','총무',...YN.who.filter(w=>w!=='회장단'&&w!=='총무')].map(w=>`<option value="${esc(w)}">${esc(w)}</option>`).join('')}</select></label>
+        </div>
+        <label class="f">기한 날짜 (선택)<input type="date" id="atDue"></label>
+        <label class="f">메모 (선택)<input type="text" id="atNote" placeholder="참고 사항이 있으면 적어 주세요"></label>
+        <div class="row" style="justify-content:flex-end;margin-top:4px">
+          <button type="button" id="atCancel">취소</button>
+          <button type="button" class="primary" id="atSave">추가하기</button>
+        </div>
+      </div>
+    </div>`;
+    document.body.appendChild(wrap);
+    const close=()=>{wrap.classList.remove('open','on');wrap.style.display='none'};
+    $('atClose').onclick=close;
+    $('atCancel').onclick=close;
+    wrap.onclick=e=>{if(e.target===wrap)close()};
+    $('atKind').onchange=()=>{
+      if($('atKind').value!=='dated')$('atDue').value='';
+    };
+    $('atDue').onchange=()=>{
+      if($('atDue').value)$('atKind').value='dated';
+    };
+    $('atSave').onclick=async()=>{
+      const text=$('atText').value.trim();
+      if(!text){toast('할 일 내용을 입력해 주세요.');$('atText').focus();return}
+      const kind=$('atKind').value;
+      const who=$('atWho').value;
+      const due=$('atDue').value;
+      const note=$('atNote').value.trim();
+      const saveBtn=$('atSave');saveBtn.disabled=true;
+      try{
+        const r=await fetch(API+'?action=kv',{cache:'no-store'});
+        const j=await r.json();
+        if(!j.ok||!j.data){toast('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');saveBtn.disabled=false;return}
+        if(j.data.ynCustom&&typeof j.data.ynCustom==='object'&&!Array.isArray(j.data.ynCustom))store.ynCustom=Object.assign({},j.data.ynCustom);
+        if(j.data.ynTodos&&typeof j.data.ynTodos==='object'&&!Array.isArray(j.data.ynTodos))store.ynTodos=Object.assign({},j.data.ynTodos);
+        if(j.data.ynKinds&&typeof j.data.ynKinds==='object'&&!Array.isArray(j.data.ynKinds))store.ynKinds=Object.assign({},j.data.ynKinds);
+      }catch(e){
+        toast('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');saveBtn.disabled=false;return;
+      }
+      const c=ynEnsureCustom();
+      const id='tc_'+uid();
+      c.todos.unshift({id,t:text,who,due:due||'',dl:due||'',src:'직접 추가',note});
+      ynEnsureKinds()[id]=kind;
+      ynEnsureMap()[id]='0';
+      const ok1=await kvSave('ynCustom');
+      const ok2=await kvSave('ynKinds');
+      const ok3=await kvSave('ynTodos');
+      saveBtn.disabled=false;
+      if(ok1&&ok2&&ok3){
+        ynServerLoaded=true;
+        ynMirrorTodosToLocal(store.ynTodos);
+        cacheSave();
+        close();
+        renderNotes();updateNavCounts();renderDashboard();
+        toast('새 할 일을 추가하고 서버에 동기화했어요.');
+      }else{
+        toast('저장이 일부 실패했어요. 네트워크 확인 후 다시 시도해 주세요.');
+      }
+    };
+  }
+  $('atText').value='';
+  $('atKind').value=ynKindFilter!=='all'?ynKindFilter:'dated';
+  $('atWho').value='회장단';
+  $('atDue').value='';
+  $('atNote').value='';
+  wrap.style.display='flex';
+  wrap.classList.add('open','on');
+  setTimeout(()=>$('atText').focus(),50);
 }
 
 /* ---------- 3. 일정 (캘린더 형식) ---------- */
