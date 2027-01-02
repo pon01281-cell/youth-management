@@ -670,6 +670,50 @@ tr:last-child td{border-bottom:0}
 .yn-plan-li b{color:var(--ink)}
 .yn-plan-txt{width:100%;min-height:220px;font-size:13.5px;line-height:1.55;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:pre-wrap;font-family:inherit}
 .yn-plan-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+.yn-plan-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.yn-plan-sum button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .12s}
+.yn-plan-sum button:hover{border-color:var(--blue)}
+.yn-plan-sum button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft)}
+.yn-plan-sum .s-lbl{font-size:12px;font-weight:800;color:var(--muted)}
+.yn-plan-sum button[aria-pressed="true"] .s-lbl{color:var(--blue-text)}
+.yn-plan-sum .s-num{font-size:20px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.yn-plan-sum .s-sub{font-size:11.5px;color:var(--muted);line-height:1.3}
+@media(max-width:560px){.yn-plan-sum{grid-template-columns:1fr}}
+
+/* 교제 계획안 A4 1장 보고서 스타일 */
+.yn-rpt{background:#fff;color:#191f28;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;border-radius:12px;overflow:hidden;border:1px solid #e5e8eb}
+.yn-rpt-head{background:linear-gradient(135deg,#1b64da 0%,#3182f6 100%);color:#fff;padding:18px 22px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.yn-rpt-eyebrow{font-size:10px;font-weight:800;letter-spacing:.08em;color:#dbeafe;margin-bottom:4px}
+.yn-rpt-head h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.02em;color:#fff}
+.yn-rpt-meta{text-align:right;font-size:10.5px;line-height:1.45;color:#e8f3ff;white-space:nowrap}
+.yn-rpt-body{padding:14px 20px 16px;display:flex;flex-direction:column;gap:11px}
+.yn-rpt-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.yn-rpt-kpi{background:#f7f8fa;border:1px solid #e5e8eb;border-radius:9px;padding:8px 10px}
+.yn-rpt-kpi .k{font-size:9.5px;font-weight:700;color:#6b7684}
+.yn-rpt-kpi .v{font-size:16px;font-weight:900;color:#191f28;margin-top:1px;font-variant-numeric:tabular-nums}
+.yn-rpt-kpi.blue .v{color:#1b64da}
+.yn-rpt-kpi.teal .v{color:#0b875b}
+.yn-rpt-kpi.purple .v{color:#6b4fbb}
+.yn-rpt-sec{border:1px solid #e5e8eb;border-radius:10px;padding:9px 12px}
+.yn-rpt-sec h2{margin:0 0 6px;font-size:11.5px;font-weight:900;color:#191f28;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eef0f3;padding-bottom:4px}
+.yn-rpt-sec h2 span{font-size:9.5px;font-weight:700;color:#6b7684}
+.yn-rpt-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn-rpt-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3.5px}
+.yn-rpt-list li{font-size:10px;line-height:1.38;color:#333d4b;display:flex;gap:6px;align-items:flex-start}
+.yn-rpt-tag{flex:0 0 auto;font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:4px;background:#e8f3ff;color:#1b64da;margin-top:1px}
+.yn-rpt-tag.amber{background:#fff4e0;color:#b26200}
+.yn-rpt-tag.teal{background:#e5f7f0;color:#0b875b}
+.yn-rpt-tag.purple{background:#f1edff;color:#5a3ea8}
+.yn-rpt-tag.gray{background:#eef0f3;color:#4e5968}
+.yn-rpt-evstrip{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px}
+.yn-rpt-ev{font-size:10px;color:#333d4b;display:flex;gap:6px;align-items:baseline}
+.yn-rpt-ev b{color:#1b64da;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.yn-rpt-foot{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#8b95a1;padding:6px 20px 10px;border-top:1px solid #eef0f3}
+@media print{
+  body.rt-printing .yn-rpt{border:0;border-radius:0}
+  body.rt-printing .yn-rpt-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.rt-printing .yn-rpt-kpi,body.rt-printing .yn-rpt-tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .yn-sec{margin-top:16px}
 .yn-sec-sum{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:700;font-size:14px;color:var(--ink-2)}
 .yn-sec-sum::-webkit-details-marker{display:none}
@@ -3063,7 +3107,17 @@ function openPasteNoteModal(){
   setTimeout(()=>{try{$('pnRaw').focus()}catch(e){}},120);
 }
 
-function ynBuildPlanData(type,days,allNotes,allTodos,allPending){
+function ynClassifyScope(text,who,cat){
+  const s=String(text||'');
+  const w=String(who||'');
+  if(/전체\s*공지|공지\s*필요|재공지|에티켓|착석|음료\s*반입|11시\s*반|12시\s*전|귀가|1식\s*3찬|발.*씻는|유출|누설|대전도집회|성경강연회|합심기도|주차봉사|설거지|전체교제|전체\s*임원|만나방|성경퀴즈|챌린지|동계수련회|임원수련회|유인물|명찰|시상식|졸업식|번개|찬양\s*인도|암송\s*인도|단체/.test(s))return 'all';
+  if(/부서장|부서별|부서임원|부서\s*모임|동행부|온유부|친교부|독려|납부명단|완납자|부서가정교제|부서\s*가정교제|부서\s*심방|심방\s*월|부서\s*계획안|부서\s*회비|부서지원금|부서편성|차편|수송|명단\s*취합|기도부탁\s*명단/.test(s)||w==='친교부')return 'dept';
+  if(/봉사회장|집회헌금|부목사|규정|매뉴얼|메뉴얼|업무\s*분장|계좌\s*4개|예산편성|예산안|회계보고|타임트리|심방선물|졸업선물|임원\s*출석부|출석\s*파악\s*방법|회장단/.test(s)||['회장단','총무','청년회장','자매부장','김다연s'].includes(w))return 'exec';
+  if(cat==='심방·양육')return 'dept';
+  if(cat==='말씀·방향')return 'all';
+  return 'exec';
+}
+function ynBuildPlanData(type,days,allNotes,allTodos,allPending,allCats){
   const labels={exec:'회장단 교제',dept:'부서장 모임',all:'전체임원모임'};
   const title=labels[type]||labels.exec;
   const today=todayStr();
@@ -3078,74 +3132,199 @@ function ynBuildPlanData(type,days,allNotes,allTodos,allPending){
     if(diff>1)return `D-${diff}`;
     return `D+${Math.abs(diff)}`;
   };
-  const upcoming=(typeof store!=='undefined'&&Array.isArray(store.events)?store.events:[])
+  const allEv=(typeof store!=='undefined'&&Array.isArray(store.events)?store.events:[])
     .filter(e=>{
       const s=e.start||e.date||'';
       const en=e.end||s;
       return s&&en>=today&&s<=endStr;
     })
-    .sort((a,b)=>(a.start||a.date||'').localeCompare(b.start||b.date||''))
-    .slice(0,12);
-  const openTodos=allTodos.filter(t=>!ynTodoDone(t.id));
-  const datedTodos=openTodos.filter(t=>ynTodoKind(t)==='dated').sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
-  const ongoingTodos=openTodos.filter(t=>ynTodoKind(t)==='ongoing');
-  const discussTodos=openTodos.filter(t=>ynTodoKind(t)==='discuss');
-  const kwByType={
-    dept:/출석|회비|심방|봉사|부서|수련회|교제|계획|기도|집회/,
-    all:/전체|임원|계획안|회계|회비|출석|집회|주차|기도|수련회|에티켓|유출/,
-    exec:null
-  };
-  const kw=kwByType[type]||null;
-  const sortedPending=[...allPending].sort((a,b)=>{
-    if(!kw)return 0;
-    const am=kw.test(a.t+' '+a.n+' '+a.cat)?0:1;
-    const bm=kw.test(b.t+' '+b.n+' '+b.cat)?0:1;
-    return am-bm;
-  });
+    .sort((a,b)=>(a.start||a.date||'').localeCompare(b.start||b.date||''));
   const visits=(typeof mergedVisits==='function'?mergedVisits():[])
     .filter(v=>(v.date||'')>=today&&(v.date||'')<=endStr&&v.status!=='done')
     .sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  const lastNote=allNotes[0]||null;
-  const guideByType={
-    exec:['직전 할 일 진행 상황 점검','다가오는 일정별 담당자·준비물 확정','미정·고민 안건 결론 도출'],
-    dept:['부서별 출석·회비·심방 현황 공유','부서별 계획안·분기 가정교제 일정 조율','청년회 공통 에티켓·봉사 순번 확인'],
-    all:['부서별 착석 및 출석·회계보고','부서별 월간 계획안 발표 (임원모임 주 1회·심방 월 3회)','집회·수련회 준비 사항 및 당부 말씀 공유']
+
+  const buckets={
+    exec:{todos:[],pending:[],refs:[],events:[]},
+    dept:{todos:[],pending:[],refs:[],events:[]},
+    all:{todos:[],pending:[],refs:[],events:[]}
   };
-  return {type,title,today,endStr,days:Number(days)||21,dday,upcoming,datedTodos,ongoingTodos,discussTodos,pending:sortedPending,visits,lastNote,guide:guideByType[type]||guideByType.exec};
+  allTodos.filter(t=>!ynTodoDone(t.id)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).forEach(t=>{
+    const sc=ynClassifyScope(t.t+' '+(t.note||''),t.who,'');
+    buckets[sc].todos.push(t);
+  });
+  allPending.forEach(p=>{
+    const sc=ynClassifyScope(p.t+' '+(p.n||''),'',p.cat);
+    buckets[sc].pending.push(p);
+  });
+  // Latest guidelines / decisions from category items (deduped by text)
+  const seenRef=new Set();
+  const catList=Array.isArray(allCats)?[...allCats].reverse():[];
+  catList.forEach(c=>{
+    const key=String(c.t||'').trim();
+    if(!key||seenRef.has(key))return;
+    seenRef.add(key);
+    const sc=ynClassifyScope(c.t,'',c.cat);
+    buckets[sc].refs.push(c);
+  });
+  allEv.forEach(e=>{
+    const t=String(e.title||'');
+    if(/회장단|임원수련회|계획|예산/.test(t))buckets.exec.events.push(e);
+    if(/심방|부서|교제|강연회|기도/.test(t))buckets.dept.events.push(e);
+    if(/전체|대전도|집회|수련회|강연회|기도|교제/.test(t))buckets.all.events.push(e);
+  });
+
+  const cur=buckets[type]||buckets.exec;
+  const lastNote=allNotes[0]||null;
+  const scopeTitles={
+    exec:{
+      todoH:'회장단이 직접 실행할 남은 할 일',
+      refH:'회장단 참고 · 운영 기준',
+      pendH:'회장단이 결정·확정해야 할 미정 안건',
+      evH:'다가오는 일정 (회장단 챙김)'
+    },
+    dept:{
+      todoH:'부서임원들이 챙길 남은 할 일',
+      refH:'부서임원들이 꼭 알아야 할 기준·운영 사항',
+      pendH:'부서와 조율·확인할 미정 안건',
+      evH:'다가오는 일정 (부서·심방·교제)'
+    },
+    all:{
+      todoH:'함께 준비해야 할 남은 할 일',
+      refH:'전체 공지 · 재안내할 사항',
+      pendH:'다 같이 확인할 미정 안건',
+      evH:'다가오는 전체 행사 · 봉사 일정'
+    }
+  };
+  return {type,title,today,endStr,days:Number(days)||21,dday,allEv,visits,buckets,cur,headings:scopeTitles[type]||scopeTitles.exec,lastNote};
 }
 function ynFormatPlanText(d){
-  const lines=[`[광양교회 청년회] ${d.title} 안건 초안`, `기준일: ${d.today} (앞으로 ${d.days}일 일정 반영)`,''];
-  lines.push('1. 모임 체크 포인트');
-  d.guide.forEach(g=>lines.push(`- ${g}`));
-  if(d.upcoming.length){
-    lines.push('','2. 다가오는 주요 일정');
-    d.upcoming.slice(0,8).forEach(e=>{
+  const h=d.headings,c=d.cur;
+  const lines=[`[광양교회 청년회] ${d.title} 안건 정리`, `기준일: ${d.today} (앞으로 ${d.days}일 일정 반영)`,''];
+  if(c.todos.length){
+    lines.push(`1. ${h.todoH}`);
+    c.todos.slice(0,10).forEach(t=>lines.push(`- [${t.who||'공통'}] ${t.t}${t.due?` (~${t.due.slice(5)})`:''}`));
+    lines.push('');
+  }
+  if(c.refs.length){
+    lines.push(`${lines.length>3?'2':'1'}. ${h.refH}`);
+    c.refs.slice(0,10).forEach(r=>lines.push(`- ${r.t}`));
+    lines.push('');
+  }
+  if(c.events.length){
+    lines.push(`${d.title} 관련 다가오는 일정`);
+    c.events.slice(0,8).forEach(e=>{
       const s=e.start||e.date||'';
       const en=e.end&&e.end!==s?`~${e.end.slice(5)}`:'';
       lines.push(`- ${s.slice(5)}${en} (${d.dday(s)}) ${e.title||''}`);
     });
+    lines.push('');
   }
-  if(d.datedTodos.length){
-    lines.push('','3. 기한 있는 남은 할 일');
-    d.datedTodos.slice(0,10).forEach(t=>lines.push(`- [${t.who||'공통'}] ${t.t}${t.due?` (~${t.due.slice(5)})`:''}`));
-  }
-  if(d.visits.length){
-    lines.push('','4. 예정된 심방');
+  if(d.type==='dept'&&d.visits.length){
+    lines.push('예정된 심방');
     d.visits.forEach(v=>lines.push(`- ${(v.date||'').slice(5)} ${v.name||''}${v.note?` (${v.note})`:''}`));
+    lines.push('');
   }
-  if(d.discussTodos.length||d.pending.length){
-    lines.push('','5. 논의 · 미정 확인 안건');
-    d.discussTodos.slice(0,5).forEach(t=>lines.push(`- ${t.t}`));
-    d.pending.slice(0,6).forEach(p=>lines.push(`- [${p.cat}] ${p.t}`));
-  }
-  if(d.ongoingTodos.length){
-    lines.push('','6. 계속 챙길 일');
-    d.ongoingTodos.slice(0,5).forEach(t=>lines.push(`- ${t.t}`));
+  if(c.pending.length){
+    lines.push(h.pendH);
+    c.pending.slice(0,8).forEach(p=>lines.push(`- [${p.cat}] ${p.t}`));
+    lines.push('');
   }
   if(d.lastNote){
-    lines.push('',`참고: 직전 교제록 「${d.lastNote.title||d.lastNote.date||''}」`);
+    lines.push(`참고: 직전 교제록 「${d.lastNote.title||d.lastNote.date||''}」`);
   }
-  return lines.join('\n');
+  return lines.join('\n').trim();
+}
+function ynBuildPlanReportHtml(d){
+  const b=d.buckets;
+  const evItems=d.allEv.slice(0,8);
+  const liTodo=arr=>arr.slice(0,6).map(t=>`<li><span class="yn-rpt-tag">${esc(t.who||'공통')}</span><span>${esc(t.t)}${t.due?` <b>(~${esc(t.due.slice(5))})</b>`:''}</span></li>`).join('');
+  const liRef=arr=>arr.slice(0,7).map(r=>`<li><span class="yn-rpt-tag teal">${esc(r.cat||'기준')}</span><span>${esc(r.t)}</span></li>`).join('');
+  const liPend=arr=>arr.slice(0,5).map(p=>`<li><span class="yn-rpt-tag amber">미정</span><span>${esc(p.t)}</span></li>`).join('');
+  return `<div class="yn-rpt">
+    <div class="yn-rpt-head">
+      <div>
+        <div class="yn-rpt-eyebrow">GWANGYANG CHURCH YOUTH · 교제 계획 보고서</div>
+        <h1>청년회 교제 · 준비 계획안</h1>
+      </div>
+      <div class="yn-rpt-meta">기준일 ${esc(d.today)}<br>일정 범위 앞으로 ${d.days}일</div>
+    </div>
+    <div class="yn-rpt-body">
+      <div class="yn-rpt-kpis">
+        <div class="yn-rpt-kpi blue"><div class="k">회장단 할 일·결정</div><div class="v">${b.exec.todos.length+b.exec.pending.length}건</div></div>
+        <div class="yn-rpt-kpi purple"><div class="k">부서임원 챙김</div><div class="v">${b.dept.todos.length+b.dept.pending.length}건</div></div>
+        <div class="yn-rpt-kpi teal"><div class="k">전체 공지·준비</div><div class="v">${b.all.todos.length+b.all.pending.length}건</div></div>
+        <div class="yn-rpt-kpi"><div class="k">다가오는 일정</div><div class="v">${d.allEv.length}건</div></div>
+      </div>
+
+      <div class="yn-rpt-sec">
+        <h2>다가오는 주요 일정 <span>${esc(d.today.slice(5))} ~ ${esc(d.endStr.slice(5))}</span></h2>
+        <div class="yn-rpt-evstrip">
+          ${evItems.length?evItems.map(e=>{
+            const s=e.start||e.date||'';
+            const en=e.end&&e.end!==s?`~${e.end.slice(5)}`:'';
+            return `<div class="yn-rpt-ev"><b>${esc(s.slice(5)+en)}</b><span>${esc(e.title||'')}</span></div>`;
+          }).join(''):'<div class="yn-rpt-ev"><span>기간 내 일정 없음</span></div>'}
+        </div>
+      </div>
+
+      <div class="yn-rpt-grid2">
+        <div class="yn-rpt-sec">
+          <h2>① 회장단이 해야 할 일 · 결정 <span>할 일 ${b.exec.todos.length} · 미정 ${b.exec.pending.length}</span></h2>
+          <ul class="yn-rpt-list">
+            ${liTodo(b.exec.todos)}
+            ${liPend(b.exec.pending)}
+            ${(!b.exec.todos.length&&!b.exec.pending.length)?liRef(b.exec.refs.slice(0,5)):''}
+          </ul>
+        </div>
+        <div class="yn-rpt-sec">
+          <h2>② 부서임원이 챙기고 알아야 할 일 <span>할 일 ${b.dept.todos.length} · 기준 ${b.dept.refs.length}</span></h2>
+          <ul class="yn-rpt-list">
+            ${liTodo(b.dept.todos)}
+            ${d.visits.slice(0,3).map(v=>`<li><span class="yn-rpt-tag purple">심방</span><span>${esc((v.date||'').slice(5))} ${esc(v.name||'')}</span></li>`).join('')}
+            ${liRef(b.dept.refs.slice(0,5))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="yn-rpt-sec">
+        <h2>③ 전체 공지 · 함께 준비해야 할 일 <span>할 일 ${b.all.todos.length} · 공지 기준 ${b.all.refs.length} · 미정 ${b.all.pending.length}</span></h2>
+        <ul class="yn-rpt-list">
+          ${liTodo(b.all.todos)}
+          ${liRef(b.all.refs.slice(0,8))}
+          ${liPend(b.all.pending.slice(0,4))}
+        </ul>
+      </div>
+    </div>
+    <div class="yn-rpt-foot">
+      <span>광양교회 청년회 통합관리 시스템 · 자동 분류 보고서</span>
+      <span>${d.lastNote?`직전 교제록: ${esc(d.lastNote.title||d.lastNote.date||'')}`:''}</span>
+    </div>
+  </div>`;
+}
+function ynOpenPlanReportPreview(d){
+  const wrap=rtPreviewModal(),box=$('rtPrintBox');
+  box.innerHTML=`
+    <div class="modal-head"><h3>교제 계획안 보고서 (A4 1장)</h3><button type="button" class="ghost small" id="ynRptClose">닫기</button></div>
+    <div class="rtp-preview">${ynBuildPlanReportHtml(d)}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px">
+      <button type="button" id="ynRptClose2">닫기</button>
+      <button type="button" class="primary" id="ynRptPrintGo">🖨️ 인쇄 · PDF로 저장</button>
+    </div>`;
+  const close=()=>{wrap.classList.remove('on');wrap.style.display='none'};
+  $('ynRptClose').onclick=close;
+  $('ynRptClose2').onclick=close;
+  $('ynRptPrintGo').onclick=()=>{
+    let root=$('rtPrintRoot');
+    if(!root){root=document.createElement('div');root.id='rtPrintRoot';root.className='rt-print-root';document.body.appendChild(root)}
+    root.innerHTML=ynBuildPlanReportHtml(d);
+    close();
+    document.body.classList.add('rt-printing');
+    const done=()=>{document.body.classList.remove('rt-printing');window.removeEventListener('afterprint',done)};
+    window.addEventListener('afterprint',done);
+    setTimeout(()=>{window.print();setTimeout(done,800)},80);
+  };
+  wrap.classList.add('on');
+  wrap.style.display='flex';
 }
 function renderNotes(){
   const allNotes=ynAllNotes();
@@ -3287,17 +3466,13 @@ function renderNotes(){
       </div>
     </div>`;
   } else if(ynTab==='plan'){
-    const pd=ynBuildPlanData(ynPlanType,ynPlanDays,allNotes,allTodos,allPending);
+    const pd=ynBuildPlanData(ynPlanType,ynPlanDays,allNotes,allTodos,allPending,allCats);
+    const b=pd.buckets,cur=pd.cur,h=pd.headings;
     const planText=ynFormatPlanText(pd);
     bodyHtml=`
     <div class="card">
-      <div class="card-head"><h3>다음 교제 자동 계획안</h3><span class="hint">저장된 교제록·할 일·일정 자동 취합</span></div>
-      <div class="yn-plan-bar">
-        <div class="chips">
-          <button type="button" class="chip" data-ynptype="exec" aria-pressed="${ynPlanType==='exec'}">회장단 교제</button>
-          <button type="button" class="chip" data-ynptype="dept" aria-pressed="${ynPlanType==='dept'}">부서장 모임</button>
-          <button type="button" class="chip" data-ynptype="all" aria-pressed="${ynPlanType==='all'}">전체임원모임</button>
-        </div>
+      <div class="card-head">
+        <h3>역할별 자동 분석 계획안</h3>
         <div class="chips">
           <button type="button" class="chip" data-ynpdays="14" aria-pressed="${ynPlanDays===14}">14일</button>
           <button type="button" class="chip" data-ynpdays="21" aria-pressed="${ynPlanDays===21}">21일</button>
@@ -3305,52 +3480,62 @@ function renderNotes(){
         </div>
       </div>
 
-      <div class="yn-plan-sec">
-        <h4>1. ${esc(pd.title)} 체크 포인트</h4>
-        <div class="yn-plan-list">${pd.guide.map(g=>`<div class="yn-plan-li"><span class="badge blue">핵심</span><span>${esc(g)}</span></div>`).join('')}</div>
+      <div class="yn-plan-sum">
+        <button type="button" data-ynptype="exec" aria-pressed="${ynPlanType==='exec'}">
+          <span class="s-lbl">회장단 교제</span>
+          <span class="s-num">${b.exec.todos.length+b.exec.pending.length}건</span>
+          <span class="s-sub">할 일 ${b.exec.todos.length} · 결정 ${b.exec.pending.length} · 기준 ${b.exec.refs.length}</span>
+        </button>
+        <button type="button" data-ynptype="dept" aria-pressed="${ynPlanType==='dept'}">
+          <span class="s-lbl">부서장 모임</span>
+          <span class="s-num">${b.dept.todos.length+b.dept.pending.length}건</span>
+          <span class="s-sub">할 일 ${b.dept.todos.length} · 조율 ${b.dept.pending.length} · 기준 ${b.dept.refs.length}</span>
+        </button>
+        <button type="button" data-ynptype="all" aria-pressed="${ynPlanType==='all'}">
+          <span class="s-lbl">전체임원모임</span>
+          <span class="s-num">${b.all.todos.length+b.all.pending.length}건</span>
+          <span class="s-sub">할 일 ${b.all.todos.length} · 미정 ${b.all.pending.length} · 공지 ${b.all.refs.length}</span>
+        </button>
       </div>
 
       <div class="yn-plan-sec">
-        <h4>2. 다가오는 일정 <span class="badge teal">${pd.upcoming.length}건</span></h4>
-        <div class="yn-plan-list">${pd.upcoming.length?pd.upcoming.slice(0,10).map(e=>{
+        <h4>1. ${esc(h.todoH)} <span class="badge red">${cur.todos.length}건</span></h4>
+        <div class="yn-plan-list">${cur.todos.length?cur.todos.slice(0,12).map(t=>`<div class="yn-plan-li"><span class="badge blue">${esc(t.who||'공통')}</span><span>${esc(t.t)}${t.due?` <span class="hint">(~${esc(t.due.slice(5))})</span>`:''}</span></div>`).join(''):'<p class="hint" style="margin:0">이 영역의 미완료 할 일은 모두 마쳤어요. 👏</p>'}</div>
+      </div>
+
+      <div class="yn-plan-sec">
+        <h4>2. ${esc(h.refH)} <span class="badge teal">${cur.refs.length}건</span></h4>
+        <div class="yn-plan-list">${cur.refs.length?cur.refs.slice(0,10).map(r=>`<div class="yn-plan-li"><span class="badge teal">${esc(r.cat||'기준')}</span><span>${esc(r.t)}${r.srcs&&r.srcs.length?` <span class="hint">(${esc(r.srcs.join('·'))})</span>`:''}</span></div>`).join(''):'<p class="hint" style="margin:0">분류된 기준 항목이 없어요.</p>'}</div>
+      </div>
+
+      <div class="yn-plan-sec">
+        <h4>3. ${esc(h.evH)} <span class="badge gray">${cur.events.length}건</span></h4>
+        <div class="yn-plan-list">${cur.events.length?cur.events.slice(0,10).map(e=>{
           const s=e.start||e.date||'';
           const en=e.end&&e.end!==s?`~${e.end.slice(5)}`:'';
           return `<div class="yn-plan-li"><span class="badge gray">${esc(pd.dday(s))}</span><span><b>${esc(s.slice(5)+en)}</b> ${esc(e.title||'')}</span></div>`;
-        }).join(''):'<p class="hint" style="margin:0">기간 안에 잡힌 일정이 없어요.</p>'}</div>
+        }).join(''):'<p class="hint" style="margin:0">기간 안에 잡힌 관련 일정이 없어요.</p>'}</div>
       </div>
 
-      <div class="yn-plan-sec">
-        <h4>3. 기한 있는 남은 할 일 <span class="badge red">${pd.datedTodos.length}건</span></h4>
-        <div class="yn-plan-list">${pd.datedTodos.length?pd.datedTodos.slice(0,10).map(t=>`<div class="yn-plan-li"><span class="badge blue">${esc(t.who||'공통')}</span><span>${esc(t.t)}${t.due?` <span class="hint">(~${esc(t.due.slice(5))})</span>`:''}</span></div>`).join(''):'<p class="hint" style="margin:0">기한 있는 남은 할 일이 없어요. 👏</p>'}</div>
-      </div>
-
-      ${pd.visits.length?`<div class="yn-plan-sec">
-        <h4>4. 예정된 심방 <span class="badge purple">${pd.visits.length}건</span></h4>
+      ${ynPlanType==='dept'&&pd.visits.length?`<div class="yn-plan-sec">
+        <h4>예정된 심방 <span class="badge purple">${pd.visits.length}건</span></h4>
         <div class="yn-plan-list">${pd.visits.map(v=>`<div class="yn-plan-li"><span class="badge purple">${esc((v.date||'').slice(5))}</span><span><b>${esc(v.name||'')}</b>${v.note?` · ${esc(v.note)}`:''}</span></div>`).join('')}</div>
       </div>`:''}
 
       <div class="yn-plan-sec">
-        <h4>${pd.visits.length?5:4}. 논의 · 미정 확인 <span class="badge amber">${pd.discussTodos.length+pd.pending.length}건</span></h4>
-        <div class="yn-plan-list">
-          ${pd.discussTodos.slice(0,6).map(t=>`<div class="yn-plan-li"><span class="badge purple">고민</span><span>${esc(t.t)}</span></div>`).join('')}
-          ${pd.pending.slice(0,8).map(p=>`<div class="yn-plan-li"><span class="badge amber">${esc(p.cat)}</span><span>${esc(p.t)}</span></div>`).join('')}
-          ${!pd.discussTodos.length&&!pd.pending.length?'<p class="hint" style="margin:0">남은 미정 안건이 없어요.</p>':''}
-        </div>
+        <h4>4. ${esc(h.pendH)} <span class="badge amber">${cur.pending.length}건</span></h4>
+        <div class="yn-plan-list">${cur.pending.length?cur.pending.slice(0,10).map(p=>`<div class="yn-plan-li"><span class="badge amber">${esc(p.cat)}</span><span>${esc(p.t)}</span></div>`).join(''):'<p class="hint" style="margin:0">남은 미정 안건이 없어요.</p>'}</div>
       </div>
 
-      ${pd.ongoingTodos.length?`<div class="yn-plan-sec">
-        <h4>${pd.visits.length?6:5}. 계속 챙길 일 <span class="badge gray">${pd.ongoingTodos.length}건</span></h4>
-        <div class="yn-plan-list">${pd.ongoingTodos.slice(0,6).map(t=>`<div class="yn-plan-li"><span class="badge gray">${esc(t.who||'공통')}</span><span>${esc(t.t)}</span></div>`).join('')}</div>
-      </div>`:''}
-
       ${ynPlanEditOpen?`<div class="yn-plan-sec">
-        <h4>카톡 공지문 편집</h4>
+        <h4>카톡 공지문 편집 (${esc(pd.title)})</h4>
         <textarea class="yn-plan-txt" id="ynPlanTxt">${esc(planText)}</textarea>
       </div>`:`<textarea id="ynPlanTxt" style="display:none">${esc(planText)}</textarea>`}
 
       <div class="yn-plan-acts">
-        <button type="button" id="ynPlanEditToggle">${ynPlanEditOpen?'편집 닫기':'✏️ 문구 직접 다듬기'}</button>
-        <button type="button" class="primary" id="ynPlanCopy">📋 카톡 공지문 복사</button>
+        <button type="button" id="ynPlanEditToggle">${ynPlanEditOpen?'편집 닫기':'✏️ 문구 다듬기'}</button>
+        <button type="button" id="ynPlanPrint">🖨️ 보고서 출력 / PDF</button>
+        <button type="button" class="primary" id="ynPlanCopy">📋 ${esc(pd.title)} 공지 복사</button>
       </div>
       ${pd.lastNote?`<p class="hint" style="margin:10px 0 0">참고한 직전 교제록: ${esc(pd.lastNote.title||pd.lastNote.date||'')}</p>`:''}
     </div>`;
@@ -3385,6 +3570,10 @@ function renderNotes(){
   document.querySelectorAll('[data-ynptype]').forEach(b=>b.onclick=()=>{ynPlanType=b.dataset.ynptype;ynPlanEditOpen=false;renderNotes()});
   document.querySelectorAll('[data-ynpdays]').forEach(b=>b.onclick=()=>{ynPlanDays=Number(b.dataset.ynpdays)||21;ynPlanEditOpen=false;renderNotes()});
   const ynPE=$('ynPlanEditToggle');if(ynPE)ynPE.onclick=()=>{ynPlanEditOpen=!ynPlanEditOpen;renderNotes()};
+  const ynPP=$('ynPlanPrint');if(ynPP)ynPP.onclick=()=>{
+    const pd=ynBuildPlanData(ynPlanType,ynPlanDays,allNotes,allTodos,allPending,allCats);
+    ynOpenPlanReportPreview(pd);
+  };
   const ynPC=$('ynPlanCopy');if(ynPC)ynPC.onclick=async()=>{
     const txt=$('ynPlanTxt')?.value||'';
     try{
