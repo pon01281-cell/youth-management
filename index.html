@@ -669,6 +669,12 @@ tr:last-child td{border-bottom:0}
 .yn-plan-li>.yn-plan-body{flex:1;min-width:0}
 .yn-plan-del{flex:0 0 auto;border:0;background:transparent;color:var(--muted);width:24px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;cursor:pointer;margin:-2px -4px -2px 2px;transition:background .15s,color .15s}
 .yn-plan-del:hover,.yn-plan-del:active{background:rgba(240,68,82,.12);color:#f04452}
+.yn-hid-all{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer}
+.yn-hid-list{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;padding-right:2px}
+.yn-hid-li{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:10px;background:var(--surface-subtle);cursor:pointer}
+.yn-hid-li input[type=checkbox]{flex:0 0 auto;width:17px;height:17px;margin:2px 0 0;accent-color:#3182f6}
+.yn-hid-body{flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.yn-hid-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
 .yn-plan-li .badge{flex:0 0 auto;margin-top:1px}
 .yn-plan-li b{color:var(--ink)}
 .yn-plan-txt{width:100%;min-height:220px;font-size:13.5px;line-height:1.55;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:pre-wrap;font-family:inherit}
@@ -2439,15 +2445,15 @@ function ynAllNotes(){
 }
 function ynAllTodos(){
   const c=ynEnsureCustom();
-  return [...c.todos,...YN.todos];
+  return [...c.todos,...YN.todos].filter(t=>!ynPlanDeleted('t',t.id));
 }
 function ynAllCatItems(){
   const c=ynEnsureCustom();
-  return [...c.catItems,...YN.catItems];
+  return [...c.catItems,...YN.catItems].filter(x=>!ynPlanDeleted('r',x.t));
 }
 function ynAllPending(){
   const c=ynEnsureCustom();
-  return [...c.pending,...YN.pending];
+  return [...c.pending,...YN.pending].filter(x=>!ynPlanDeleted('p',x.t));
 }
 const BUDGET_CATS=['청년회비','행사비','심방비','차량유지비','기타'];
 
@@ -3199,6 +3205,139 @@ async function ynRestorePlanHidden(){
   if(canEditPage('notes'))await kvSave('ynPlanHidden');
   toast('숨겼던 항목을 모두 다시 불러왔어요');
 }
+function ynPlanDeleted(kind,val){
+  try{
+    const m=store&&store.ynPlanHidden;
+    if(!m||typeof m!=='object')return false;
+    return Number(m[ynPlanKey(kind,val)])===2;
+  }catch(e){return false}
+}
+function ynHiddenPlanItems(){
+  const m=ynPlanHiddenMap();
+  const todos=ynAllTodos();
+  const out=[];
+  Object.keys(m).forEach(k=>{
+    if(Number(m[k])!==1)return;
+    const i=k.indexOf(':');
+    const kind=k.slice(0,i),val=k.slice(i+1);
+    if(kind==='t'){
+      const t=todos.find(x=>String(x.id)===val);
+      out.push({key:k,kind,tag:'할 일',tone:'blue',label:t?t.t:val,sub:t?[t.who||'공통',t.due?'~'+t.due:'',t.src||''].filter(Boolean).join(' · '):'원본 항목을 찾을 수 없어요'});
+    }else if(kind==='r'){
+      out.push({key:k,kind,tag:'기준·공지',tone:'teal',label:val,sub:''});
+    }else if(kind==='p'){
+      out.push({key:k,kind,tag:'미정 안건',tone:'amber',label:val,sub:''});
+    }
+  });
+  return out;
+}
+async function ynRestorePlanKeys(keys){
+  if(!keys||!keys.length)return;
+  const map=Object.assign({},ynPlanHiddenMap());
+  keys.forEach(k=>{delete map[k]});
+  store.ynPlanHidden=map;
+  renderNotes();
+  let ok=true;
+  if(canEditPage('notes'))ok=await kvSave('ynPlanHidden');
+  toast(`${keys.length}건을 계획안에 되돌렸어요`+(ok?'':' (기기에만 반영)'));
+}
+async function ynDeletePlanKeys(keys){
+  if(!keys||!keys.length)return;
+  const map=Object.assign({},ynPlanHiddenMap());
+  const c=ynEnsureCustom();
+  let customChanged=false;
+  keys.forEach(k=>{
+    const i=k.indexOf(':');
+    const kind=k.slice(0,i),val=k.slice(i+1);
+    if(kind==='t'){
+      const before=c.todos.length;
+      c.todos=c.todos.filter(t=>String(t.id)!==val);
+      if(c.todos.length!==before)customChanged=true;
+    }else if(kind==='r'){
+      const before=c.catItems.length;
+      c.catItems=c.catItems.filter(x=>String(x.t||'').trim()!==val);
+      if(c.catItems.length!==before)customChanged=true;
+    }else if(kind==='p'){
+      const before=c.pending.length;
+      c.pending=c.pending.filter(x=>String(x.t||'').trim()!==val);
+      if(c.pending.length!==before)customChanged=true;
+    }
+    map[k]=2;
+  });
+  store.ynPlanHidden=map;
+  renderNotes();
+  let ok=true;
+  if(canEditPage('notes')){
+    ok=await kvSave('ynPlanHidden');
+    if(customChanged)ok=(await kvSave('ynCustom'))&&ok;
+  }
+  try{updateNavCounts()}catch(e){}
+  try{renderDashboard()}catch(e){}
+  toast(`${keys.length}건을 완전히 삭제했어요`+(ok?'':' (서버 저장 확인 필요)'));
+}
+function closeYnHiddenModal(){
+  const w=$('ynHiddenModal');
+  if(w){w.classList.remove('open','on');w.style.display='none'}
+}
+function openHiddenPlanModal(){
+  const items=ynHiddenPlanItems();
+  const canEdit=canEditPage('notes');
+  let wrap=$('ynHiddenModal');
+  if(!wrap){
+    wrap=document.createElement('div');
+    wrap.id='ynHiddenModal';
+    wrap.className='modal-bg';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click',e=>{if(e.target===wrap)closeYnHiddenModal()});
+  }
+  wrap.innerHTML=`<div class="modal" style="max-width:520px">
+    <div class="modal-head"><h3>숨긴 항목 관리</h3><button type="button" class="ghost small" id="yhClose">닫기</button></div>
+    <div class="modal-body" style="display:grid;gap:10px">
+      <p class="hint" style="margin:0">계획안에서 <b>×</b>로 뺀 항목이에요. 고른 항목만 계획안에 되돌리거나, 원본에서 완전히 삭제할 수 있어요.</p>
+      <label class="yn-hid-all"><input type="checkbox" id="yhAll"><span>전체 선택</span></label>
+      <div class="yn-hid-list" id="yhList">${items.length?items.map(it=>`<label class="yn-hid-li"><input type="checkbox" class="yh-chk" value="${esc(it.key)}"><span class="yn-hid-body"><span class="badge ${it.tone}">${esc(it.tag)}</span> ${esc(it.label)}${it.sub?`<div class="yn-hid-sub">${esc(it.sub)}</div>`:''}</span></label>`).join(''):'<p class="hint" style="margin:10px 0">숨긴 항목이 없어요.</p>'}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button type="button" id="yhDel" class="danger" ${canEdit?'':'disabled'}>선택 삭제</button>
+        <button type="button" class="primary" id="yhRestore" ${canEdit?'':'disabled'}>선택 복구</button>
+      </div>
+    </div>
+  </div>`;
+  wrap.style.display='flex';
+  wrap.classList.add('open','on');
+  let delArmed=false;
+  const selKeys=()=>[...wrap.querySelectorAll('.yh-chk:checked')].map(c=>c.value);
+  const paint=()=>{
+    const keys=selKeys();
+    delArmed=false;
+    $('yhRestore').textContent=keys.length?`선택 복구 (${keys.length})`:'선택 복구';
+    $('yhDel').textContent=keys.length?`선택 삭제 (${keys.length})`:'선택 삭제';
+    const all=$('yhAll');
+    if(all){const list=[...wrap.querySelectorAll('.yh-chk')];all.checked=list.length>0&&keys.length===list.length}
+  };
+  wrap.querySelectorAll('.yh-chk').forEach(c=>c.onchange=paint);
+  const allBox=$('yhAll');
+  if(allBox)allBox.onchange=()=>{const v=allBox.checked;wrap.querySelectorAll('.yh-chk').forEach(c=>c.checked=v);paint()};
+  $('yhClose').onclick=closeYnHiddenModal;
+  $('yhRestore').onclick=async()=>{
+    const keys=selKeys();
+    if(!keys.length){toast('복구할 항목을 먼저 골라 주세요.');return}
+    await ynRestorePlanKeys(keys);
+    if(ynHiddenPlanItems().length)openHiddenPlanModal();else closeYnHiddenModal();
+  };
+  $('yhDel').onclick=async()=>{
+    const keys=selKeys();
+    if(!keys.length){toast('삭제할 항목을 먼저 골라 주세요.');return}
+    if(!delArmed){
+      delArmed=true;
+      $('yhDel').textContent=`정말 삭제할까요? (${keys.length}) 다시 누르기`;
+      setTimeout(()=>{if($('yhDel')&&delArmed){delArmed=false;paint()}},5000);
+      return;
+    }
+    await ynDeletePlanKeys(keys);
+    if(ynHiddenPlanItems().length)openHiddenPlanModal();else closeYnHiddenModal();
+  };
+  paint();
+}
 function ynLoadHtml2Canvas(){
   if(window.html2canvas)return Promise.resolve(window.html2canvas);
   return new Promise((resolve,reject)=>{
@@ -3278,7 +3417,7 @@ function ynBuildPlanData(type,days,allNotes,allTodos,allPending,allCats){
     all:{todos:[],pending:[],refs:[],events:[]}
   };
   const hidden=ynPlanHiddenMap();
-  const hiddenCount=Object.keys(hidden).length;
+  const hiddenCount=Object.keys(hidden).filter(k=>Number(hidden[k])===1).length;
   allTodos.filter(t=>{
     if(ynTodoDone(t.id))return false;
     if(hidden[ynPlanKey('t',t.id)])return false;
@@ -3761,7 +3900,7 @@ function renderNotes(){
       </div>`:`<textarea id="ynPlanTxt" style="display:none">${esc(planText)}</textarea>`}
 
       <div class="yn-plan-acts">
-        ${pd.hiddenCount?`<button type="button" id="ynPlanRestore">↩️ 숨긴 항목 복구 (${pd.hiddenCount})</button>`:''}
+        ${pd.hiddenCount?`<button type="button" id="ynPlanRestore">↩️ 숨긴 항목 관리 (${pd.hiddenCount})</button>`:''}
         <button type="button" id="ynPlanEditToggle">${ynPlanEditOpen?'편집 닫기':'✏️ 문구 다듬기'}</button>
         <button type="button" id="ynPlanImgShare">🖼️ 이미지 공유·저장</button>
         <button type="button" id="ynPlanPrint">🖨️ 보고서 출력 / PDF</button>
@@ -3801,7 +3940,7 @@ function renderNotes(){
   document.querySelectorAll('[data-ynpdays]').forEach(b=>b.onclick=()=>{ynPlanDays=Number(b.dataset.ynpdays)||21;ynPlanEditOpen=false;renderNotes()});
   const ynPE=$('ynPlanEditToggle');if(ynPE)ynPE.onclick=()=>{ynPlanEditOpen=!ynPlanEditOpen;renderNotes()};
   document.querySelectorAll('[data-ynpdel]').forEach(b=>b.onclick=()=>ynTogglePlanHidden(b.dataset.ynpdel));
-  const ynPR=$('ynPlanRestore');if(ynPR)ynPR.onclick=()=>ynRestorePlanHidden();
+  const ynPR=$('ynPlanRestore');if(ynPR)ynPR.onclick=()=>openHiddenPlanModal();
   const ynPI=$('ynPlanImgShare');if(ynPI)ynPI.onclick=()=>{
     const pd=ynBuildPlanData(ynPlanType,ynPlanDays,allNotes,allTodos,allPending,allCats);
     ynSharePlanReportImage(pd,ynPI);
