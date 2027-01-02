@@ -656,6 +656,13 @@ tr:last-child td{border-bottom:0}
 .yn-todo.done .yn-chk svg{opacity:1;transform:scale(1)}
 .yn-todo.done .yn-txt{text-decoration:line-through;color:var(--muted)}
 .yn-txt{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.4}
+.yn-kind-sel{font-size:11.5px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);cursor:pointer;flex-shrink:0}
+.yn-sec{margin-top:16px}
+.yn-sec-sum{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:700;font-size:14px;color:var(--ink-2)}
+.yn-sec-sum::-webkit-details-marker{display:none}
+.yn-sec[open] .yn-sec-sum{margin-bottom:8px}
+.yn-sec-lbl{display:flex;align-items:center;gap:6px}
+.yn-sec-chev{font-size:12px;color:var(--muted)}
 .yn-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center;font-size:12px;color:var(--muted)}
 .yn-note-card{
   background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);
@@ -1825,7 +1832,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ADMIN_ID='pon01281';
 const ROLE_LEVELS=['회원','임원','관리자'];
 const ROLE_RANK={'회원':1,'임원':2,'관리자':3};
-const BACKUP_KEYS=['users','invites','adminConfig','events','ynCustom','ynTodos','visits','vehicles','budget','dues2027','execAtt','duties','retreats','directory','rules'];
+const BACKUP_KEYS=['users','invites','adminConfig','events','ynCustom','ynTodos','ynKinds','visits','vehicles','budget','dues2027','execAtt','duties','retreats','directory','rules'];
 const DEFAULT_PERMS={
   dashboard:{view:'회원',edit:'임원'},
   notes:{view:'임원',edit:'임원'},
@@ -2084,6 +2091,57 @@ const ALL_NAMES=[...new Set(ORG.flatMap(g=>g.members.map(m=>m[0])))].sort();
 /* ---------- 회장단 교제록 데이터 ---------- */
 const YN=JSON.parse($('yn-seed').textContent);
 const YN_INIT_TODOS={"a_gradgift": "1", "c_1224": "0", "c_conduct": "1", "c_gift": "1", "c_mtm": "1", "c_song": "1", "n_1224pre": "1", "n_conduct26": "1", "n_meet": "1", "n_org": "1", "t_sisang": "1"};
+const YN_KIND_META={
+  dated:{label:'기한 있음',emoji:'📅',badge:'amber'},
+  ongoing:{label:'계속 챙길 일',emoji:'🔁',badge:'blue'},
+  discuss:{label:'고민·논의',emoji:'💭',badge:'purple'}
+};
+function ynEnsureKinds(){
+  if(!store.ynKinds||typeof store.ynKinds!=='object'||Array.isArray(store.ynKinds))store.ynKinds={};
+  return store.ynKinds;
+}
+function ynTodoKind(t){
+  if(!t)return 'ongoing';
+  const ov=(typeof store!=='undefined'&&store&&store.ynKinds&&typeof store.ynKinds==='object')?store.ynKinds[t.id]:null;
+  if(ov==='dated'||ov==='ongoing'||ov==='discuss')return ov;
+  if((t.due&&String(t.due).trim())||(t.dl&&String(t.dl).trim()))return 'dated';
+  const txt=String(t.t||'')+' '+String(t.note||'');
+  if(/고민|논의|협의|결정|미정|확인\s*필요|추후|상정|검토|의논|재논의|확정\s*전|미확정|상의|조율|방안/.test(txt))return 'discuss';
+  return 'ongoing';
+}
+async function ynSetTodoKind(id,kind){
+  if(!editAllowed('notes'))return false;
+  if(!(kind==='dated'||kind==='ongoing'||kind==='discuss'))return false;
+  let base=Object.assign({},ynEnsureKinds());
+  try{
+    const r=await fetch(API+'?action=kv',{cache:'no-store'});
+    const j=await r.json();
+    if(j.ok&&j.data&&j.data.ynKinds&&typeof j.data.ynKinds==='object'&&!Array.isArray(j.data.ynKinds)){
+      base=Object.assign({},j.data.ynKinds);
+    }
+  }catch(e){
+    toast('서버에 연결하지 못했어요. 잠시 후 다시 바꿔 주세요.');
+    return false;
+  }
+  const prev=Object.assign({},base);
+  base[id]=kind;
+  store.ynKinds=base;
+  renderNotes();
+  renderDashboard();
+  let ok=await kvSave('ynKinds');
+  if(!ok)ok=await kvSave('ynKinds');
+  if(ok){
+    cacheSave();
+    toast('구분을 「'+YN_KIND_META[kind].label+'」(으)로 바꿨어요.');
+    return true;
+  }
+  store.ynKinds=prev;
+  cacheSave();
+  renderNotes();
+  renderDashboard();
+  toast('저장에 실패해 원래대로 되돌렸어요.');
+  return false;
+}
 function ynEnsureMap(){
   if(!store.ynTodos||typeof store.ynTodos!=='object'||Array.isArray(store.ynTodos)){
     store.ynTodos=Object.assign({},YN_INIT_TODOS);
@@ -2206,6 +2264,10 @@ async function syncSharedNotes(opts){
     if(rc&&typeof rc==='object'&&!Array.isArray(rc)&&!ynSameJson(store.ynCustom,rc)){
       store.ynCustom=rc; changed=true;
     }
+    const rk=j.data.ynKinds;
+    if(rk&&typeof rk==='object'&&!Array.isArray(rk)&&!ynSameJson(store.ynKinds,rk)){
+      store.ynKinds=Object.assign({},rk); changed=true;
+    }
     if(!changed)return false;
     cacheSave();
     const ae=document.activeElement;
@@ -2264,6 +2326,7 @@ const store={
   adminConfig:makeDefaultAdminConfig(),
   presence:{},
   ynTodos:Object.assign({},YN_INIT_TODOS),
+  ynKinds:{},
   ynCustom:{notes:[],todos:[],catItems:[],pending:[]},
   dues2027:{},
   execAtt:{_labels:{'2026-12-27':'전체임원수련회'}},
@@ -2638,12 +2701,15 @@ function renderDashboard(){
   const allTodos=canNotes?ynAllTodos():[];
   const allNotes=canNotes?ynAllNotes():[];
   const openTodos=canNotes?allTodos.filter(t=>!ynTodoDone(t.id)):[];
+  const openDated=openTodos.filter(t=>ynTodoKind(t)==='dated');
+  const openOngoing=openTodos.filter(t=>ynTodoKind(t)==='ongoing');
+  const openDiscuss=openTodos.filter(t=>ynTodoKind(t)==='discuss');
   const pct=v=>v==null?'—':v+'%';
   const kpiCards=[
     canAtt?`<div class="card"><div class="lab">전체 출석률</div><div class="val blue">${pct(all.rate)}</div><div class="sub">대상 ${all.people}명</div></div>`:'',
     canAtt?`<div class="card"><div class="lab">동행부</div><div class="val">${pct(dong.rate)}</div><div class="sub">${dong.people}명</div></div>`:'',
     canAtt?`<div class="card"><div class="lab">온유부</div><div class="val teal">${pct(on.rate)}</div><div class="sub">${on.people}명</div></div>`:'',
-    canNotes?`<div class="card${openTodos.length>0?' flame-card':''}" data-go="notes"><div class="lab">남은 회장단 할 일</div><div class="val red">${openTodos.length}건</div><div class="sub">전체 ${allTodos.length}건 중</div></div>`:''
+    canNotes?`<div class="card${openDated.length>0?' flame-card':''}" data-go="notes"><div class="lab">기한 있는 할 일</div><div class="val red">${openDated.length}건</div><div class="sub">계속 ${openOngoing.length} · 고민 ${openDiscuss.length}</div></div>`:''
   ].filter(Boolean);
   const dashCards=[
     canEvents?`<div class="card">
@@ -2709,7 +2775,7 @@ function renderDashboard(){
 }
 
 /* ---------- 2. 회장단 교제록 (미니앱 통합 + 붙여넣기 자동 정리·일정 등록) ---------- */
-let ynTab='todos',ynWho='전체',ynCat='전체',ynQuery='',ynOpenId=YN.notes[0]?YN.notes[0].id:null;
+let ynTab='todos',ynWho='전체',ynCat='전체',ynKindFilter='all',ynQuery='',ynOpenId=YN.notes[0]?YN.notes[0].id:null;
 
 function guessYnCat(text){
   if(/수련회|집회|체육|행사|졸업|명절|시상|퀴즈|유인물|명찰|차편|간식|번개/.test(text))return '행사·수련회';
@@ -2981,7 +3047,8 @@ function renderNotes(){
 
   let bodyHtml='';
   if(ynTab==='todos'){
-    const filtered=allTodos.filter(t=>{
+    const canEditNotes=editAllowed('notes');
+    const byWhoQ=allTodos.filter(t=>{
       if(ynWho!=='전체'&&t.who!==ynWho)return false;
       if(q&&!(t.t+' '+(t.note||'')+' '+t.who+' '+(t.src||'')).toLowerCase().includes(q))return false;
       return true;
@@ -2990,31 +3057,60 @@ function renderNotes(){
       if(da!==db)return da-db;
       return (a.due||'9999').localeCompare(b.due||'9999');
     });
+    const grp={dated:[],ongoing:[],discuss:[]};
+    byWhoQ.forEach(t=>grp[ynTodoKind(t)].push(t));
+    const openOf=arr=>arr.filter(t=>!ynTodoDone(t.id)).length;
+    const kindChips=[
+      ['all',`전체 (${byWhoQ.length})`],
+      ['dated',`📅 기한 있음 (${openOf(grp.dated)}/${grp.dated.length})`],
+      ['ongoing',`🔁 계속 챙길 일 (${openOf(grp.ongoing)}/${grp.ongoing.length})`],
+      ['discuss',`💭 고민·논의 (${openOf(grp.discuss)}/${grp.discuss.length})`]
+    ].map(([k,lbl])=>`<button type="button" class="fchip" data-ynkind="${k}" aria-pressed="${ynKindFilter===k}">${lbl}</button>`).join('');
     const chips=['전체',...YN.who].map(w=>`<button type="button" class="fchip" data-ynwho="${esc(w)}" aria-pressed="${ynWho===w}">${esc(w)}</button>`).join('');
+    const renderTodoRow=t=>{
+      const done=ynTodoDone(t.id);
+      const kind=ynTodoKind(t);
+      const km=YN_KIND_META[kind];
+      const dlText=t.dl||t.due||'';
+      return `<div class="yn-todo ${done?'done':''}" data-yntodo="${esc(t.id)}" role="checkbox" aria-checked="${done}" tabindex="0">
+        <span class="yn-chk"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+        <div style="flex:1;min-width:0">
+          <div class="yn-txt">${esc(t.t)}</div>
+          <div class="yn-meta">
+            <span class="badge ${t.who==='총무'?'blue':t.who==='회장단'?'purple':'gray'}">${esc(t.who)}</span>
+            <span class="badge ${km.badge}">${km.emoji} ${km.label}</span>
+            ${dlText?`<span class="badge amber">${esc(dlText)}</span>`:''}
+            ${t.src?`<span>${esc(t.src)}</span>`:''}
+            ${t.note?`<span>· ${esc(t.note)}</span>`:''}
+          </div>
+        </div>
+        ${canEditNotes?`<select class="yn-kind-sel" data-ynkindsel="${esc(t.id)}" aria-label="할 일 구분 변경">
+          <option value="dated" ${kind==='dated'?'selected':''}>📅 기한 있음</option>
+          <option value="ongoing" ${kind==='ongoing'?'selected':''}>🔁 계속 챙길 일</option>
+          <option value="discuss" ${kind==='discuss'?'selected':''}>💭 고민·논의</option>
+        </select>`:''}
+      </div>`;
+    };
+    let listHtml='';
+    if(ynKindFilter==='all'){
+      const datedHtml=grp.dated.length?`<div style="margin-top:8px"><div style="font-size:13.5px;font-weight:700;color:var(--ink-2);margin-bottom:8px">📅 기한 있음 · 남은 ${openOf(grp.dated)}건 / 전체 ${grp.dated.length}건</div>${grp.dated.map(renderTodoRow).join('')}</div>`:'';
+      const ongoingHtml=grp.ongoing.length?`<details class="yn-sec"${!datedHtml?' open':''}><summary class="yn-sec-sum"><span class="yn-sec-lbl">🔁 계속 챙길 일 (기한 없음) · 남은 ${openOf(grp.ongoing)}건 / 전체 ${grp.ongoing.length}건</span><span class="yn-sec-chev">펼치기/접기</span></summary>${grp.ongoing.map(renderTodoRow).join('')}</details>`:'';
+      const discussHtml=grp.discuss.length?`<details class="yn-sec"><summary class="yn-sec-sum"><span class="yn-sec-lbl">💭 고민·논의 필요 · 남은 ${openOf(grp.discuss)}건 / 전체 ${grp.discuss.length}건</span><span class="yn-sec-chev">펼치기/접기</span></summary>${grp.discuss.map(renderTodoRow).join('')}</details>`:'';
+      listHtml=(datedHtml+ongoingHtml+discussHtml)||'<p class="hint">조건에 맞는 할 일이 없어요.</p>';
+    } else {
+      const selArr=grp[ynKindFilter]||[];
+      listHtml=selArr.length?selArr.map(renderTodoRow).join(''):'<p class="hint">조건에 맞는 할 일이 없어요.</p>';
+    }
     bodyHtml=`
     <div class="card">
       <div class="card-head">
-        <h3>해야 할 일 (${filtered.length}건)</h3>
-        <span class="hint">완료 ${doneCnt} · 남은 것 ${openCnt}</span>
+        <h3>해야 할 일 (기한 있음 ${openOf(grp.dated)}건 · 전체 남은 ${openCnt}건)</h3>
+        <span class="hint">완료 ${doneCnt} / 전체 ${allTodos.length}</span>
       </div>
-      <div class="bar" style="margin-bottom:16px"><i style="width:${allTodos.length?Math.round(doneCnt/allTodos.length*100):0}%"></i></div>
+      <div class="bar" style="margin-bottom:14px"><i style="width:${allTodos.length?Math.round(doneCnt/allTodos.length*100):0}%"></i></div>
+      <div class="filter-chips" style="margin-bottom:8px">${kindChips}</div>
       <div class="filter-chips">${chips}</div>
-      ${filtered.length?filtered.map(t=>{
-        const done=ynTodoDone(t.id);
-        const dlText=t.dl||t.due||'';
-        return `<div class="yn-todo ${done?'done':''}" data-yntodo="${esc(t.id)}" role="checkbox" aria-checked="${done}" tabindex="0">
-          <span class="yn-chk"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-          <div style="flex:1;min-width:0">
-            <div class="yn-txt">${esc(t.t)}</div>
-            <div class="yn-meta">
-              <span class="badge ${t.who==='총무'?'blue':t.who==='회장단'?'purple':'gray'}">${esc(t.who)}</span>
-              ${dlText?`<span class="badge amber">${esc(dlText)}</span>`:''}
-              ${t.src?`<span>${esc(t.src)}</span>`:''}
-              ${t.note?`<span>· ${esc(t.note)}</span>`:''}
-            </div>
-          </div>
-        </div>`;
-      }).join(''):'<p class="hint">조건에 맞는 할 일이 없어요.</p>'}
+      ${listHtml}
     </div>`;
   } else if(ynTab==='cats'){
     const filtered=allCats.filter(it=>{
@@ -3102,8 +3198,14 @@ function renderNotes(){
 
   document.querySelectorAll('[data-yntab]').forEach(b=>b.onclick=()=>{ynTab=b.dataset.yntab;renderNotes()});
   document.querySelectorAll('[data-ynwho]').forEach(b=>b.onclick=()=>{ynWho=b.dataset.ynwho;renderNotes()});
+  document.querySelectorAll('[data-ynkind]').forEach(b=>b.onclick=()=>{ynKindFilter=b.dataset.ynkind;renderNotes()});
   document.querySelectorAll('[data-yncat]').forEach(b=>b.onclick=()=>{ynCat=b.dataset.yncat;renderNotes()});
   document.querySelectorAll('[data-ynnote]').forEach(b=>b.onclick=()=>{ynOpenId=ynOpenId===b.dataset.ynnote?null:b.dataset.ynnote;renderNotes()});
+  document.querySelectorAll('[data-ynkindsel]').forEach(sel=>{
+    sel.onclick=e=>e.stopPropagation();
+    sel.onkeydown=e=>e.stopPropagation();
+    sel.onchange=e=>{e.stopPropagation();ynSetTodoKind(sel.dataset.ynkindsel,sel.value)};
+  });
   document.querySelectorAll('[data-yntodo]').forEach(el=>{
     const toggle=()=>{if(!editAllowed('notes'))return;ynToggleTodo(el.dataset.yntodo)};
     el.onclick=toggle;
