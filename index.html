@@ -1665,7 +1665,7 @@ html[data-theme="dark"] .dir-modal input[type=tel]{background:var(--surface-subt
   <button class="icon-btn" id="menuBtn" aria-label="메뉴 열기">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
   </button>
-  <span class="mbar-title" id="mbarTitle">대시보드</span>
+  <span class="mbar-title" id="mbarTitle">HOME</span>
   <span class="mbar-sub">광양교회 청년회</span>
 </header>
 <div class="scrim" id="scrim"></div>
@@ -1850,7 +1850,7 @@ const DEFAULT_PERMS={
   members:{view:'관리자',edit:'관리자'}
 };
 const PAGE_DESC={
-  dashboard:'대시보드',notes:'회장단 교제록',events:'교회일정',attendance:'청년회 조직도',
+  dashboard:'HOME',notes:'회장단 교제록',events:'교회일정',attendance:'청년회 조직도',
   fellowship:'교제록 작성',visits:'심방 관리',duties:'봉사 · 당번표',retreat:'행사 · 수련회 준비',
   report:'월별 출석 보고 · 전체임원모임 출석',vehicles:'차량 관리',budget:'예산 관리 (세부예산 · 입출금 · 회비)',
   rules:'청년회 규정 및 매뉴얼',directory:'청년회 주소록',members:'관리자 모드'
@@ -7679,7 +7679,7 @@ document.addEventListener('keydown',e=>{
 /* ---------- Navigation (Left Sidebar + Mobile Drawer) ---------- */
 const NAV_GROUPS=[
   {label:'주요',items:[
-    ['dashboard','대시보드'],
+    ['dashboard','HOME'],
     ['notes','회장단 교제록'],
     ['events','교회일정'],
     ['attendance','청년회 조직도']
