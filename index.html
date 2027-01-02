@@ -709,6 +709,18 @@ tr:last-child td{border-bottom:0}
 .yn-rpt-ev{font-size:10px;color:#333d4b;display:flex;gap:6px;align-items:baseline}
 .yn-rpt-ev b{color:#1b64da;font-variant-numeric:tabular-nums;flex:0 0 auto}
 .yn-rpt-foot{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#8b95a1;padding:6px 20px 10px;border-top:1px solid #eef0f3}
+.yn-rpt-head.theme-dept{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%)}
+.yn-rpt-head.theme-all{background:linear-gradient(135deg,#047857 0%,#0d9488 100%)}
+.yn-rpt-memo-lines{display:flex;flex-direction:column;gap:14px;padding:6px 2px 2px}
+.yn-rpt-memo-lines div{border-bottom:1px dashed #cbd5e1;height:14px}
+.yn-rpt-memo3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.yn-rpt-memo-box{border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;min-height:60px}
+.yn-rpt-memo-box b{display:block;font-size:9.5px;color:#4f46e5;margin-bottom:4px}
+.yn-rpt-callout{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:8px 10px;font-size:9.8px;color:#065f46;line-height:1.45}
+.yn-rpt-chk{display:inline-block;width:9px;height:9px;border:1.2px solid #94a3b8;border-radius:2px;flex:0 0 auto;margin-top:2px}
+@media print{
+  body.rt-printing .yn-rpt-head.theme-dept,body.rt-printing .yn-rpt-head.theme-all,body.rt-printing .yn-rpt-callout{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 @media print{
   body.rt-printing .yn-rpt{border:0;border-radius:0}
   body.rt-printing .yn-rpt-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -3273,68 +3285,155 @@ function ynFormatPlanText(d){
   return lines.join('\n').trim();
 }
 function ynBuildPlanReportHtml(d){
-  const b=d.buckets;
-  const evItems=d.allEv.slice(0,8);
-  const liTodo=arr=>arr.slice(0,6).map(t=>`<li><span class="yn-rpt-tag">${esc(t.who||'공통')}</span><span>${esc(t.t)}${t.due?` <b>(~${esc(t.due.slice(5))})</b>`:''}</span></li>`).join('');
-  const liRef=arr=>arr.slice(0,7).map(r=>`<li><span class="yn-rpt-tag teal">${esc(r.cat||'기준')}</span><span>${esc(r.t)}</span></li>`).join('');
-  const liPend=arr=>arr.slice(0,5).map(p=>`<li><span class="yn-rpt-tag amber">미정</span><span>${esc(p.t)}</span></li>`).join('');
+  const b=d.buckets,c=d.cur;
+  const liTodo=arr=>arr.slice(0,8).map(t=>`<li><span class="yn-rpt-chk"></span><span><span class="yn-rpt-tag">${esc(t.who||'공통')}</span> ${esc(t.t)}${t.due?` <b>(~${esc(t.due.slice(5))})</b>`:''}</span></li>`).join('')||'<li><span style="color:#8b95a1">해당 미완료 할 일이 없어요.</span></li>';
+  const liRef=(arr,tone='teal')=>arr.slice(0,8).map(r=>`<li><span class="yn-rpt-tag ${tone}">${esc(r.cat||'기준')}</span><span>${esc(r.t)}</span></li>`).join('')||'<li><span style="color:#8b95a1">등록된 기준 항목이 없어요.</span></li>';
+  const liPend=arr=>arr.slice(0,8).map(p=>`<li><span class="yn-rpt-tag amber">미정</span><span>${esc(p.t)}</span></li>`).join('')||'<li><span style="color:#8b95a1">남은 미정 안건이 없어요.</span></li>';
+  const evGrid=arr=>arr.slice(0,8).map(e=>{
+    const s=e.start||e.date||'';
+    const en=e.end&&e.end!==s?`~${e.end.slice(5)}`:'';
+    return `<div class="yn-rpt-ev"><b>${esc(s.slice(5)+en)}</b><span>${esc(e.title||'')}</span></div>`;
+  }).join('')||'<div class="yn-rpt-ev"><span>기간 내 해당 일정 없음</span></div>';
+
+  if(d.type==='dept'){
+    return `<div class="yn-rpt">
+      <div class="yn-rpt-head theme-dept">
+        <div>
+          <div class="yn-rpt-eyebrow">GWANGYANG CHURCH YOUTH · DEPT LEADERS MEETING</div>
+          <h1>부서장 모임 안건 · 공유 보고서</h1>
+        </div>
+        <div class="yn-rpt-meta">기준일 ${esc(d.today)}<br>일정 범위 앞으로 ${d.days}일</div>
+      </div>
+      <div class="yn-rpt-body">
+        <div class="yn-rpt-kpis">
+          <div class="yn-rpt-kpi purple"><div class="k">부서 챙길 할 일</div><div class="v">${c.todos.length}건</div></div>
+          <div class="yn-rpt-kpi teal"><div class="k">운영 기준·공유</div><div class="v">${c.refs.length}건</div></div>
+          <div class="yn-rpt-kpi blue"><div class="k">예정된 심방</div><div class="v">${d.visits.length}건</div></div>
+          <div class="yn-rpt-kpi"><div class="k">조율할 미정 안건</div><div class="v">${c.pending.length}건</div></div>
+        </div>
+        <div class="yn-rpt-grid2">
+          <div class="yn-rpt-sec">
+            <h2>1. 부서임원들이 챙길 할 일 <span>${c.todos.length}건</span></h2>
+            <ul class="yn-rpt-list">${liTodo(c.todos)}</ul>
+          </div>
+          <div class="yn-rpt-sec">
+            <h2>2. 예정된 심방 · 부서 일정 <span>${d.visits.length+c.events.length}건</span></h2>
+            <div class="yn-rpt-evstrip" style="grid-template-columns:1fr">
+              ${d.visits.slice(0,4).map(v=>`<div class="yn-rpt-ev"><b style="color:#6d28d9">심방 ${esc((v.date||'').slice(5))}</b><span>${esc(v.name||'')}</span></div>`).join('')}
+              ${evGrid(c.events.slice(0,5))}
+            </div>
+          </div>
+        </div>
+        <div class="yn-rpt-sec">
+          <h2>3. 부서임원이 꼭 알아야 할 기준·운영 사항 <span>${c.refs.length}건</span></h2>
+          <ul class="yn-rpt-list">${liRef(c.refs,'purple')}</ul>
+        </div>
+        <div class="yn-rpt-sec">
+          <h2>4. 부서 간 조율 · 확인할 미정 안건 <span>${c.pending.length}건</span></h2>
+          <ul class="yn-rpt-list">${liPend(c.pending)}</ul>
+        </div>
+        <div class="yn-rpt-sec">
+          <h2>부서별 공유 메모 <span>모임 중 기록용</span></h2>
+          <div class="yn-rpt-memo3">
+            <div class="yn-rpt-memo-box"><b>동행부</b></div>
+            <div class="yn-rpt-memo-box"><b>온유부</b></div>
+            <div class="yn-rpt-memo-box"><b>친교부 · 기타</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="yn-rpt-foot">
+        <span>부서장 모임 전용 양식 · 회장단·전체 공지 항목 자동 제외</span>
+        <span>${d.lastNote?`직전 교제록: ${esc(d.lastNote.title||d.lastNote.date||'')}`:''}</span>
+      </div>
+    </div>`;
+  }
+
+  if(d.type==='all'){
+    return `<div class="yn-rpt">
+      <div class="yn-rpt-head theme-all">
+        <div>
+          <div class="yn-rpt-eyebrow">GWANGYANG CHURCH YOUTH · ALL OFFICERS MEETING</div>
+          <h1>전체임원모임 안내 · 준비 보고서</h1>
+        </div>
+        <div class="yn-rpt-meta">기준일 ${esc(d.today)}<br>일정 범위 앞으로 ${d.days}일</div>
+      </div>
+      <div class="yn-rpt-body">
+        <div class="yn-rpt-kpis">
+          <div class="yn-rpt-kpi teal"><div class="k">함께 준비할 일</div><div class="v">${c.todos.length}건</div></div>
+          <div class="yn-rpt-kpi blue"><div class="k">전체 공지·안내</div><div class="v">${c.refs.length}건</div></div>
+          <div class="yn-rpt-kpi purple"><div class="k">다가오는 전체 일정</div><div class="v">${c.events.length}건</div></div>
+          <div class="yn-rpt-kpi"><div class="k">확인할 미정 안건</div><div class="v">${c.pending.length}건</div></div>
+        </div>
+        <div class="yn-rpt-sec">
+          <h2>1. 다가오는 전체 행사 · 집회 · 봉사 일정 <span>${esc(d.today.slice(5))} ~ ${esc(d.endStr.slice(5))}</span></h2>
+          <div class="yn-rpt-evstrip">${evGrid(c.events)}</div>
+        </div>
+        <div class="yn-rpt-sec">
+          <h2>2. 전체 공지 · 재안내할 사항 <span>${c.refs.length}건</span></h2>
+          <ul class="yn-rpt-list">${liRef(c.refs,'teal')}</ul>
+        </div>
+        <div class="yn-rpt-grid2">
+          <div class="yn-rpt-sec">
+            <h2>3. 함께 준비해야 할 할 일 <span>${c.todos.length}건</span></h2>
+            <ul class="yn-rpt-list">${liTodo(c.todos)}</ul>
+          </div>
+          <div class="yn-rpt-sec">
+            <h2>4. 다 같이 확인할 미정 안건 <span>${c.pending.length}건</span></h2>
+            <ul class="yn-rpt-list">${liPend(c.pending)}</ul>
+          </div>
+        </div>
+        <div class="yn-rpt-callout">
+          <b>공통 당부 체크:</b> 부서별 착석 · 출석 체크 · 월간 계획안(부서임원 모임 주 1회, 심방 월 3회) · 문자보다 전화 · 유인물 및 미공지 내용 외부 유출 금지
+        </div>
+      </div>
+      <div class="yn-rpt-foot">
+        <span>전체임원모임 전용 양식 · 지난 일정·완료 항목 자동 제외</span>
+        <span>${d.lastNote?`직전 교제록: ${esc(d.lastNote.title||d.lastNote.date||'')}`:''}</span>
+      </div>
+    </div>`;
+  }
+
+  // Default: exec (회장단 교제 전용)
   return `<div class="yn-rpt">
     <div class="yn-rpt-head">
       <div>
-        <div class="yn-rpt-eyebrow">GWANGYANG CHURCH YOUTH · 교제 계획 보고서</div>
-        <h1>청년회 교제 · 준비 계획안</h1>
+        <div class="yn-rpt-eyebrow">GWANGYANG CHURCH YOUTH · EXEC LEADERSHIP BRIEF</div>
+        <h1>회장단 교제 안건 · 결정 보고서</h1>
       </div>
       <div class="yn-rpt-meta">기준일 ${esc(d.today)}<br>일정 범위 앞으로 ${d.days}일</div>
     </div>
     <div class="yn-rpt-body">
       <div class="yn-rpt-kpis">
-        <div class="yn-rpt-kpi blue"><div class="k">회장단 할 일·결정</div><div class="v">${b.exec.todos.length+b.exec.pending.length}건</div></div>
-        <div class="yn-rpt-kpi purple"><div class="k">부서임원 챙김</div><div class="v">${b.dept.todos.length+b.dept.pending.length}건</div></div>
-        <div class="yn-rpt-kpi teal"><div class="k">전체 공지·준비</div><div class="v">${b.all.todos.length+b.all.pending.length}건</div></div>
-        <div class="yn-rpt-kpi"><div class="k">다가오는 일정</div><div class="v">${d.allEv.length}건</div></div>
+        <div class="yn-rpt-kpi blue"><div class="k">회장단 실행 할 일</div><div class="v">${c.todos.length}건</div></div>
+        <div class="yn-rpt-kpi purple"><div class="k">결정할 미정 안건</div><div class="v">${c.pending.length}건</div></div>
+        <div class="yn-rpt-kpi teal"><div class="k">부서·전체 넘길 건</div><div class="v">${b.dept.todos.length+b.all.todos.length}건</div></div>
+        <div class="yn-rpt-kpi"><div class="k">회장단 일정</div><div class="v">${c.events.length}건</div></div>
       </div>
-
       <div class="yn-rpt-sec">
-        <h2>다가오는 주요 일정 <span>${esc(d.today.slice(5))} ~ ${esc(d.endStr.slice(5))}</span></h2>
-        <div class="yn-rpt-evstrip">
-          ${evItems.length?evItems.map(e=>{
-            const s=e.start||e.date||'';
-            const en=e.end&&e.end!==s?`~${e.end.slice(5)}`:'';
-            return `<div class="yn-rpt-ev"><b>${esc(s.slice(5)+en)}</b><span>${esc(e.title||'')}</span></div>`;
-          }).join(''):'<div class="yn-rpt-ev"><span>기간 내 일정 없음</span></div>'}
-        </div>
+        <h2>1. 다가오는 회장단 · 주요 일정 <span>${esc(d.today.slice(5))} ~ ${esc(d.endStr.slice(5))}</span></h2>
+        <div class="yn-rpt-evstrip">${evGrid(c.events)}</div>
       </div>
-
       <div class="yn-rpt-grid2">
         <div class="yn-rpt-sec">
-          <h2>① 회장단이 해야 할 일 · 결정 <span>할 일 ${b.exec.todos.length} · 미정 ${b.exec.pending.length}</span></h2>
-          <ul class="yn-rpt-list">
-            ${liTodo(b.exec.todos)}
-            ${liPend(b.exec.pending)}
-            ${(!b.exec.todos.length&&!b.exec.pending.length)?liRef(b.exec.refs.slice(0,5)):''}
-          </ul>
+          <h2>2. 회장단 직접 실행 할 일 <span>${c.todos.length}건</span></h2>
+          <ul class="yn-rpt-list">${liTodo(c.todos)}</ul>
         </div>
         <div class="yn-rpt-sec">
-          <h2>② 부서임원이 챙기고 알아야 할 일 <span>할 일 ${b.dept.todos.length} · 기준 ${b.dept.refs.length}</span></h2>
-          <ul class="yn-rpt-list">
-            ${liTodo(b.dept.todos)}
-            ${d.visits.slice(0,3).map(v=>`<li><span class="yn-rpt-tag purple">심방</span><span>${esc((v.date||'').slice(5))} ${esc(v.name||'')}</span></li>`).join('')}
-            ${liRef(b.dept.refs.slice(0,5))}
-          </ul>
+          <h2>3. 결정 · 확정해야 할 미정 안건 <span>${c.pending.length}건</span></h2>
+          <ul class="yn-rpt-list">${liPend(c.pending)}</ul>
         </div>
       </div>
-
       <div class="yn-rpt-sec">
-        <h2>③ 전체 공지 · 함께 준비해야 할 일 <span>할 일 ${b.all.todos.length} · 공지 기준 ${b.all.refs.length} · 미정 ${b.all.pending.length}</span></h2>
-        <ul class="yn-rpt-list">
-          ${liTodo(b.all.todos)}
-          ${liRef(b.all.refs.slice(0,8))}
-          ${liPend(b.all.pending.slice(0,4))}
-        </ul>
+        <h2>4. 회장단 참고 · 운영 기준 <span>${c.refs.length}건</span></h2>
+        <ul class="yn-rpt-list">${liRef(c.refs,'gray')}</ul>
+      </div>
+      <div class="yn-rpt-sec">
+        <h2>결정 사항 · 메모 <span>모임 중 기록용</span></h2>
+        <div class="yn-rpt-memo-lines"><div></div><div></div><div></div></div>
       </div>
     </div>
     <div class="yn-rpt-foot">
-      <span>광양교회 청년회 통합관리 시스템 · 자동 분류 보고서</span>
+      <span>회장단 교제 전용 양식 · 지난 일정·완료 항목 자동 제외</span>
       <span>${d.lastNote?`직전 교제록: ${esc(d.lastNote.title||d.lastNote.date||'')}`:''}</span>
     </div>
   </div>`;
@@ -3342,7 +3441,7 @@ function ynBuildPlanReportHtml(d){
 function ynOpenPlanReportPreview(d){
   const wrap=rtPreviewModal(),box=$('rtPrintBox');
   box.innerHTML=`
-    <div class="modal-head"><h3>교제 계획안 보고서 (A4 1장)</h3><button type="button" class="ghost small" id="ynRptClose">닫기</button></div>
+    <div class="modal-head"><h3>${esc(d.title)} 보고서 (A4 1장)</h3><button type="button" class="ghost small" id="ynRptClose">닫기</button></div>
     <div class="rtp-preview">${ynBuildPlanReportHtml(d)}</div>
     <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px">
       <button type="button" id="ynRptClose2">닫기</button>
