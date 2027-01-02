@@ -2505,7 +2505,7 @@ async function kvLoad(){
       }
       ensureAdminConfig();ensureInvites();ensureDirectory();cacheSave();setSync(true,'시트 연결됨');
       if(typeof applyAuthConfig==='function')applyAuthConfig();
-      if(currentUser){if(typeof buildNav==='function')buildNav();if(typeof renderTopBanners==='function')renderTopBanners();}
+      if(currentUser){if(typeof buildNav==='function')buildNav();if(typeof renderTopBanners==='function')renderTopBanners();if(typeof renderDashboard==='function'&&currentPage==='dashboard')renderDashboard();}
       return true;
     }
   }catch(e){}
@@ -2617,55 +2617,46 @@ function rollKpiNumbers(root){
 }
 function renderDashboard(){
   const month=thisMonth();
-  const all=deptStat('전체',month),dong=deptStat('동행부',month),on=deptStat('온유부',month);
-  const care=careList(month,6);
-  const upcoming=store.events.filter(e=>dday(e.end||e.start)>=0).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,5);
-  const alerts=vehicleAlerts();
-  const bs=budgetSummary(month);
-  const allTodos=ynAllTodos();
-  const allNotes=ynAllNotes();
-  const openTodos=allTodos.filter(t=>!ynTodoDone(t.id));
+  const canNotes=canViewPage('notes');
+  const canEvents=canViewPage('events');
+  const canAtt=canViewPage('attendance');
+  const canVisits=canViewPage('visits');
+  const canBudget=canViewPage('budget');
+  const canVehicles=canViewPage('vehicles');
+  const canEditVisits=editAllowed('visits');
+  const all=canAtt?deptStat('전체',month):null;
+  const dong=canAtt?deptStat('동행부',month):null;
+  const on=canAtt?deptStat('온유부',month):null;
+  const care=canVisits?careList(month,6):[];
+  const upcoming=canEvents?store.events.filter(e=>dday(e.end||e.start)>=0).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,5):[];
+  const alerts=canVehicles?vehicleAlerts():[];
+  const bs=canBudget?budgetSummary(month):null;
+  const allTodos=canNotes?ynAllTodos():[];
+  const allNotes=canNotes?ynAllNotes():[];
+  const openTodos=canNotes?allTodos.filter(t=>!ynTodoDone(t.id)):[];
   const pct=v=>v==null?'—':v+'%';
-  $('page-dashboard').innerHTML=`
-  <div class="page-head">
-    <div>
-      <h2>안녕하세요, 광양교회 청년회 통합관리 시스템 입니다</h2>
-      <p>${month.replace('-','년 ')}월 현황${attLoaded?'':' · 출석 기록을 불러오는 중이에요'}</p>
-    </div>
-    <div class="row">
-      <button type="button" class="theme-toggle-btn push-btn${(window._ymPushOn)?' active':''}" id="dashPushBtn" aria-label="아침 7시 일정 알림 설정"><span class="push-dot"></span><span class="push-label">${(window._ymPushOn)?'🔔 7시 알림 켜짐':'🔔 7시 일정 알림'}</span></button>
-      <button type="button" class="theme-toggle-btn" id="dashThemeBtn" aria-label="화면 테마 전환">${document.documentElement.dataset.theme==='dark'?'☀️ 라이트모드':'🌙 다크모드'}</button>
-      <button class="soft" data-go="notes">회장단 교제록 (${allNotes.length})</button>
-      <button class="primary" data-go="events">일정 캘린더</button>
-    </div>
-  </div>
-  <div class="motto-banner">
-    <div class="motto-label">푯대말씀 · 고전 15:58</div>
-    <div class="motto-text">“그러므로 내 사랑하는 형제들아 견고하며 흔들리지 말며 항상 주의 일에 더욱 힘쓰는 자들이 되라 이는 너희 수고가 주 안에서 헛되지 않은 줄을 앎이니라”</div>
-    <div class="motto-ref">고린도전서 15장 58절</div>
-  </div>
-  <div class="grid kpi" style="margin-bottom:16px">
-    <div class="card"><div class="lab">전체 출석률</div><div class="val blue">${pct(all.rate)}</div><div class="sub">대상 ${all.people}명</div></div>
-    <div class="card"><div class="lab">동행부</div><div class="val">${pct(dong.rate)}</div><div class="sub">${dong.people}명</div></div>
-    <div class="card"><div class="lab">온유부</div><div class="val teal">${pct(on.rate)}</div><div class="sub">${on.people}명</div></div>
-    <div class="card${openTodos.length>0?' flame-card':''}" data-go="notes"><div class="lab">남은 회장단 할 일</div><div class="val red">${openTodos.length}건</div><div class="sub">전체 ${allTodos.length}건 중</div></div>
-  </div>
-  <div class="grid two">
-    <div class="card">
+  const kpiCards=[
+    canAtt?`<div class="card"><div class="lab">전체 출석률</div><div class="val blue">${pct(all.rate)}</div><div class="sub">대상 ${all.people}명</div></div>`:'',
+    canAtt?`<div class="card"><div class="lab">동행부</div><div class="val">${pct(dong.rate)}</div><div class="sub">${dong.people}명</div></div>`:'',
+    canAtt?`<div class="card"><div class="lab">온유부</div><div class="val teal">${pct(on.rate)}</div><div class="sub">${on.people}명</div></div>`:'',
+    canNotes?`<div class="card${openTodos.length>0?' flame-card':''}" data-go="notes"><div class="lab">남은 회장단 할 일</div><div class="val red">${openTodos.length}건</div><div class="sub">전체 ${allTodos.length}건 중</div></div>`:''
+  ].filter(Boolean);
+  const dashCards=[
+    canEvents?`<div class="card">
       <div class="card-head"><h3>다가오는 일정</h3><button class="ghost small" data-go="events">캘린더 보기</button></div>
       ${upcoming.length?'<div class="list">'+upcoming.map(e=>`<div class="item"><span class="badge ${evTone(e.title)}">${ddayLabel(e)}</span><div class="grow"><div class="title">${esc(e.title)}</div><div class="sub">${esc(e.start)}${e.end&&e.end!==e.start?' ~ '+esc(e.end):''}${e.time?' · '+esc(e.time):''}</div></div></div>`).join('')+'</div>':'<p class="hint">예정된 일정이 없어요.</p>'}
-    </div>
-    <div class="card">
+    </div>`:'',
+    canNotes?`<div class="card">
       <div class="card-head"><h3>최근 회장단 교제록</h3><button class="ghost small" data-go="notes">전체 보기</button></div>
       <div class="list">
         ${allNotes.slice(0,4).map(n=>`<div class="item" style="cursor:pointer" data-open-note="${esc(n.id)}"><span class="badge purple">${esc(n.date.slice(5).replace('-','.'))}</span><div class="grow"><div class="title">${esc(n.title)}</div><div class="sub">${esc((n.summary&&n.summary[0])||'').slice(0,48)}${(n.summary&&n.summary[0]||'').length>48?'…':''}</div></div></div>`).join('')}
       </div>
-    </div>
-    <div class="card">
+    </div>`:'',
+    canVisits?`<div class="card">
       <div class="card-head"><h3>챙겨야 할 분들</h3><button class="ghost small" data-go="visits">심방 관리</button></div>
-      ${care.length?'<div class="list">'+care.map(c=>`<div class="item"><div class="grow"><div class="title">${esc(c.name)}</div><div class="sub">${esc(c.dept)}</div></div><span class="badge red">결석 ${c.absent}회</span><button class="small" data-visit="${esc(c.name)}">기록</button></div>`).join('')+'</div>':'<p class="hint">이번 달 결석 기록이 아직 없어요.</p>'}
-    </div>
-    <div class="card">
+      ${care.length?'<div class="list">'+care.map(c=>`<div class="item"><div class="grow"><div class="title">${esc(c.name)}</div><div class="sub">${esc(c.dept)}</div></div><span class="badge red">결석 ${c.absent}회</span>${canEditVisits?`<button class="small" data-visit="${esc(c.name)}">기록</button>`:''}</div>`).join('')+'</div>':'<p class="hint">이번 달 결석 기록이 아직 없어요.</p>'}
+    </div>`:'',
+    canBudget?`<div class="card">
       <div class="card-head"><h3>이번 달 예산</h3><button class="ghost small" data-go="budget">상세 보기</button></div>
       <table>
         <tr><th style="width:90px">수입</th><td style="text-align:right;font-weight:700">${won(bs.income)}</td></tr>
@@ -2674,8 +2665,31 @@ function renderDashboard(){
       </table>
       ${bs.rate!=null?`<div class="bar" style="margin-top:12px"><i class="${bs.rate>100?'over':'teal'}" style="width:${Math.min(100,bs.rate)}%"></i></div>`:''}
       ${alerts.length?`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)"><div class="hint" style="margin-bottom:6px;font-weight:700;color:var(--ink-2)">차량 소모품 교체 임박</div>${alerts.map(a=>`<div class="item" style="padding:6px 0"><span class="badge ${a.d<0?'red':'amber'}">${a.d<0?(-a.d)+'일 지남':'D-'+a.d}</span><div class="grow"><div class="title" style="font-size:13.5px">${esc(a.car)} · ${esc(a.item)}</div></div></div>`).join('')}</div>`:''}
+    </div>`:(canVehicles&&alerts.length?`<div class="card">
+      <div class="card-head"><h3>차량 소모품 교체 임박</h3><button class="ghost small" data-go="vehicles">차량 관리</button></div>
+      ${alerts.map(a=>`<div class="item" style="padding:6px 0"><span class="badge ${a.d<0?'red':'amber'}">${a.d<0?(-a.d)+'일 지남':'D-'+a.d}</span><div class="grow"><div class="title" style="font-size:13.5px">${esc(a.car)} · ${esc(a.item)}</div></div></div>`).join('')}
+    </div>`:'')
+  ].filter(Boolean);
+  $('page-dashboard').innerHTML=`
+  <div class="page-head">
+    <div>
+      <h2>안녕하세요, 광양교회 청년회 통합관리 시스템 입니다</h2>
+      <p>${month.replace('-','년 ')}월 현황${canAtt&&!attLoaded?' · 출석 기록을 불러오는 중이에요':''}</p>
     </div>
-  </div>`;
+    <div class="row">
+      <button type="button" class="theme-toggle-btn push-btn${(window._ymPushOn)?' active':''}" id="dashPushBtn" aria-label="아침 7시 일정 알림 설정"><span class="push-dot"></span><span class="push-label">${(window._ymPushOn)?'🔔 7시 알림 켜짐':'🔔 7시 일정 알림'}</span></button>
+      <button type="button" class="theme-toggle-btn" id="dashThemeBtn" aria-label="화면 테마 전환">${document.documentElement.dataset.theme==='dark'?'☀️ 라이트모드':'🌙 다크모드'}</button>
+      ${canNotes?`<button class="soft" data-go="notes">회장단 교제록 (${allNotes.length})</button>`:''}
+      ${canEvents?`<button class="primary" data-go="events">일정 캘린더</button>`:''}
+    </div>
+  </div>
+  <div class="motto-banner">
+    <div class="motto-label">푯대말씀 · 고전 15:58</div>
+    <div class="motto-text">“그러므로 내 사랑하는 형제들아 견고하며 흔들리지 말며 항상 주의 일에 더욱 힘쓰는 자들이 되라 이는 너희 수고가 주 안에서 헛되지 않은 줄을 앎이니라”</div>
+    <div class="motto-ref">고린도전서 15장 58절</div>
+  </div>
+  ${kpiCards.length?`<div class="grid kpi" style="margin-bottom:16px">${kpiCards.join('')}</div>`:''}
+  ${dashCards.length?`<div class="grid two">${dashCards.join('')}</div>`:''}`;
   rollKpiNumbers($('page-dashboard'));
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
   const tb=$('dashThemeBtn');
@@ -5164,6 +5178,7 @@ function renderAdmPermsTab(cfg){
     const ok=await kvSave('adminConfig');
     buildNav();
     renderTopBanners();
+    if(typeof renderDashboard==='function'&&currentPage==='dashboard')renderDashboard();
     toast(ok?'메뉴 권한을 저장했어요.':'메뉴 권한을 저장했어요 (이 기기에만 저장됨).');
   };
   $('admPermSave').onclick=savePerms;
