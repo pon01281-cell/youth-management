@@ -656,7 +656,19 @@ tr:last-child td{border-bottom:0}
 .yn-todo.done .yn-chk svg{opacity:1;transform:scale(1)}
 .yn-todo.done .yn-txt{text-decoration:line-through;color:var(--muted)}
 .yn-txt{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.4}
-.yn-kind-sel{width:auto !important;min-width:104px;max-width:128px;flex:0 0 auto;font-size:11.5px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);cursor:pointer;align-self:flex-start}
+.yn-kind-sel{width:auto !important;min-width:96px;max-width:124px;flex:0 0 auto;font-size:11.5px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);cursor:pointer;align-self:flex-start}
+.yn-head-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.yn-head-title h3{margin:0}
+.yn-head-sub{font-size:12.5px;color:var(--muted);font-weight:500}
+.yn-seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface-subtle);border-radius:12px;padding:3px;gap:2px;margin-bottom:10px;border:1px solid var(--line-soft)}
+.yn-seg button{border:0;background:transparent;padding:8px 2px;border-radius:9px;font-family:inherit;font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25;transition:background .15s,color .15s,box-shadow .15s}
+.yn-seg button .yn-seg-cnt{font-size:11px;color:var(--muted);font-weight:700}
+.yn-seg button[aria-pressed="true"]{background:var(--card);color:var(--blue);box-shadow:0 1px 4px rgba(15,23,42,.1)}
+.yn-seg button[aria-pressed="true"] .yn-seg-cnt{color:var(--blue)}
+.yn-filter-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line-soft);margin-bottom:12px;flex-wrap:wrap}
+.yn-who-drop{display:inline-flex;align-items:center;gap:6px;background:var(--surface-subtle);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12.5px;color:var(--muted);font-weight:600}
+.yn-who-sel{width:auto !important;min-width:74px;max-width:150px;border:0 !important;background:transparent !important;padding:2px 2px !important;margin:0 !important;font-size:12.5px !important;font-weight:700 !important;color:var(--ink) !important;cursor:pointer;box-shadow:none !important;outline:none}
+.yn-count-note{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
 .yn-plan-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .yn-plan-bar .chips{display:flex;flex-wrap:wrap;gap:6px}
 .yn-plan-bar .chip{padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;background:var(--surface-subtle);color:var(--ink-2);border:1px solid var(--line);transition:background .15s,color .15s,border-color .15s}
@@ -3706,9 +3718,14 @@ function renderNotes(){
   let bodyHtml='';
   if(ynTab==='todos'){
     const canEditNotes=editAllowed('notes');
+    const WHO_ORDER=['회장단','청년회장','총무','자매부장','자매서기','친교부'];
+    const ynWhoLabel=w=>w==='김다연s'?'자매서기':w;
+    const ynWhoMatch=(tWho,sel)=>sel==='전체'||tWho===sel||(sel==='자매서기'&&tWho==='김다연s');
+    const extraWho=YN.who.map(ynWhoLabel).filter(w=>!WHO_ORDER.includes(w));
+    const whoOptions=['전체',...WHO_ORDER,...extraWho];
     const byWhoQ=allTodos.filter(t=>{
-      if(ynWho!=='전체'&&t.who!==ynWho)return false;
-      if(q&&!(t.t+' '+(t.note||'')+' '+t.who+' '+(t.src||'')).toLowerCase().includes(q))return false;
+      if(!ynWhoMatch(t.who,ynWho))return false;
+      if(q&&!(t.t+' '+(t.note||'')+' '+t.who+' '+ynWhoLabel(t.who)+' '+(t.src||'')).toLowerCase().includes(q))return false;
       return true;
     }).sort((a,b)=>{
       const da=ynTodoDone(a.id)?1:0,db=ynTodoDone(b.id)?1:0;
@@ -3718,42 +3735,44 @@ function renderNotes(){
     const grp={dated:[],ongoing:[],discuss:[]};
     byWhoQ.forEach(t=>grp[ynTodoKind(t)].push(t));
     const openOf=arr=>arr.filter(t=>!ynTodoDone(t.id)).length;
-    const kindChips=[
-      ['all',`전체 (${byWhoQ.length})`],
-      ['dated',`📅 기한 있음 (${openOf(grp.dated)}/${grp.dated.length})`],
-      ['ongoing',`🔁 계속 챙길 일 (${openOf(grp.ongoing)}/${grp.ongoing.length})`],
-      ['discuss',`💭 고민·논의 (${openOf(grp.discuss)}/${grp.discuss.length})`]
-    ].map(([k,lbl])=>`<button type="button" class="fchip" data-ynkind="${k}" aria-pressed="${ynKindFilter===k}">${lbl}</button>`).join('');
-    const chips=['전체',...YN.who].map(w=>`<button type="button" class="fchip" data-ynwho="${esc(w)}" aria-pressed="${ynWho===w}">${esc(w)}</button>`).join('');
+    const kindSegHtml=[
+      ['all','전체',openOf(byWhoQ)],
+      ['dated','기한 있음',openOf(grp.dated)],
+      ['ongoing','계속 챙길 일',openOf(grp.ongoing)],
+      ['discuss','고민·논의',openOf(grp.discuss)]
+    ].map(([k,lbl,cnt])=>`<button type="button" data-ynkind="${k}" aria-pressed="${ynKindFilter===k}"><span>${lbl}</span><span class="yn-seg-cnt">${cnt}</span></button>`).join('');
+    const whoOptsHtml=whoOptions.map(w=>`<option value="${esc(w)}" ${ynWho===w?'selected':''}>${esc(w)}</option>`).join('');
+    const selMeta={all:['전체',openOf(byWhoQ)],dated:['기한 있음',openOf(grp.dated)],ongoing:['계속 챙길 일',openOf(grp.ongoing)],discuss:['고민·논의',openOf(grp.discuss)]}[ynKindFilter]||['전체',openOf(byWhoQ)];
     const renderTodoRow=t=>{
       const done=ynTodoDone(t.id);
       const kind=ynTodoKind(t);
       const km=YN_KIND_META[kind];
+      const whoDisp=ynWhoLabel(t.who);
       const dlText=t.dl||t.due||'';
       return `<div class="yn-todo ${done?'done':''}" data-yntodo="${esc(t.id)}" role="checkbox" aria-checked="${done}" tabindex="0">
         <span class="yn-chk"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
         <div style="flex:1;min-width:0">
           <div class="yn-txt">${esc(t.t)}</div>
           <div class="yn-meta">
-            <span class="badge ${t.who==='총무'?'blue':t.who==='회장단'?'purple':'gray'}">${esc(t.who)}</span>
-            <span class="badge ${km.badge}">${km.emoji} ${km.label}</span>
+            <span class="badge ${whoDisp==='총무'?'blue':whoDisp==='회장단'?'purple':'gray'}">${esc(whoDisp)}</span>
+            ${!canEditNotes?`<span class="badge ${km.badge}">${km.emoji} ${km.label}</span>`:''}
             ${dlText?`<span class="badge amber">${esc(dlText)}</span>`:''}
             ${t.src?`<span>${esc(t.src)}</span>`:''}
             ${t.note?`<span>· ${esc(t.note)}</span>`:''}
           </div>
         </div>
         ${canEditNotes?`<select class="yn-kind-sel" data-ynkindsel="${esc(t.id)}" aria-label="할 일 구분 변경">
-          <option value="dated" ${kind==='dated'?'selected':''}>📅 기한 있음</option>
-          <option value="ongoing" ${kind==='ongoing'?'selected':''}>🔁 계속 챙길 일</option>
-          <option value="discuss" ${kind==='discuss'?'selected':''}>💭 고민·논의</option>
+          <option value="dated" ${kind==='dated'?'selected':''}>기한 있음</option>
+          <option value="ongoing" ${kind==='ongoing'?'selected':''}>계속 챙길 일</option>
+          <option value="discuss" ${kind==='discuss'?'selected':''}>고민·논의</option>
         </select>`:''}
       </div>`;
     };
     let listHtml='';
     if(ynKindFilter==='all'){
-      const datedHtml=grp.dated.length?`<div style="margin-top:8px"><div style="font-size:13.5px;font-weight:700;color:var(--ink-2);margin-bottom:8px">📅 기한 있음 · 남은 ${openOf(grp.dated)}건 / 전체 ${grp.dated.length}건</div>${grp.dated.map(renderTodoRow).join('')}</div>`:'';
-      const ongoingHtml=grp.ongoing.length?`<details class="yn-sec"${!datedHtml?' open':''}><summary class="yn-sec-sum"><span class="yn-sec-lbl">🔁 계속 챙길 일 (기한 없음) · 남은 ${openOf(grp.ongoing)}건 / 전체 ${grp.ongoing.length}건</span><span class="yn-sec-chev">펼치기/접기</span></summary>${grp.ongoing.map(renderTodoRow).join('')}</details>`:'';
-      const discussHtml=grp.discuss.length?`<details class="yn-sec"><summary class="yn-sec-sum"><span class="yn-sec-lbl">💭 고민·논의 필요 · 남은 ${openOf(grp.discuss)}건 / 전체 ${grp.discuss.length}건</span><span class="yn-sec-chev">펼치기/접기</span></summary>${grp.discuss.map(renderTodoRow).join('')}</details>`:'';
+      const datedHtml=grp.dated.length?`<div style="margin-top:4px"><div style="font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:8px">기한 있음 · 남은 ${openOf(grp.dated)}건</div>${grp.dated.map(renderTodoRow).join('')}</div>`:'';
+      const ongoingHtml=grp.ongoing.length?`<details class="yn-sec"${!datedHtml?' open':''}><summary class="yn-sec-sum"><span class="yn-sec-lbl">계속 챙길 일 · 남은 ${openOf(grp.ongoing)}건</span><span class="yn-sec-chev">펼치기/접기</span></summary>${grp.ongoing.map(renderTodoRow).join('')}</details>`:'';
+      const discussHtml=grp.discuss.length?`<details class="yn-sec"><summary class="yn-sec-sum"><span class="yn-sec-lbl">고민·논의 · 남은 ${openOf(grp.discuss)}건</span><span class="yn-sec-chev">펼치기/접기</span></summary>${grp.discuss.map(renderTodoRow).join('')}</details>`:'';
       listHtml=(datedHtml+ongoingHtml+discussHtml)||'<p class="hint">조건에 맞는 할 일이 없어요.</p>';
     } else {
       const selArr=grp[ynKindFilter]||[];
@@ -3762,15 +3781,18 @@ function renderNotes(){
     bodyHtml=`
     <div class="card">
       <div class="card-head">
-        <h3>해야 할 일 (기한 있음 ${openOf(grp.dated)}건 · 전체 남은 ${openCnt}건)</h3>
-        <div class="row" style="gap:8px;align-items:center">
-          <span class="hint">완료 ${doneCnt} / 전체 ${allTodos.length}</span>
-          ${canEditNotes?`<button type="button" class="primary small" id="ynAddTodoBtn">+ 할 일 추가</button>`:''}
+        <div class="yn-head-title">
+          <h3>해야 할 일</h3>
+          <div class="yn-head-sub">남은 ${openCnt}건 · 완료 ${doneCnt} / ${allTodos.length}</div>
         </div>
+        ${canEditNotes?`<button type="button" class="primary small" id="ynAddTodoBtn">+ 할 일 추가</button>`:''}
       </div>
       <div class="bar" style="margin-bottom:14px"><i style="width:${allTodos.length?Math.round(doneCnt/allTodos.length*100):0}%"></i></div>
-      <div class="filter-chips" style="margin-bottom:8px">${kindChips}</div>
-      <div class="filter-chips">${chips}</div>
+      <div class="yn-seg" role="group" aria-label="할 일 분류 필터">${kindSegHtml}</div>
+      <div class="yn-filter-bar">
+        <label class="yn-who-drop"><span>담당자</span><select id="ynWhoSel" class="yn-who-sel" aria-label="담당자 필터">${whoOptsHtml}</select></label>
+        <span class="yn-count-note">${selMeta[0]} · 남은 ${selMeta[1]}건</span>
+      </div>
       ${listHtml}
     </div>`;
   } else if(ynTab==='cats'){
@@ -3957,6 +3979,7 @@ function renderNotes(){
       toast('카톡 공지문을 복사했어요.');
     }catch(e){toast('복사에 실패했어요. 문구 다듬기에서 직접 복사해 주세요.')}
   };
+  const ynWS=$('ynWhoSel');if(ynWS)ynWS.onchange=()=>{ynWho=ynWS.value;renderNotes()};
   document.querySelectorAll('[data-ynwho]').forEach(b=>b.onclick=()=>{ynWho=b.dataset.ynwho;renderNotes()});
   document.querySelectorAll('[data-ynkind]').forEach(b=>b.onclick=()=>{ynKindFilter=b.dataset.ynkind;renderNotes()});
   document.querySelectorAll('[data-yncat]').forEach(b=>b.onclick=()=>{ynCat=b.dataset.yncat;renderNotes()});
@@ -3995,7 +4018,7 @@ function openAddTodoModal(){
             <option value="ongoing">🔁 계속 챙길 일</option>
             <option value="discuss">💭 고민·논의</option>
           </select></label>
-          <label class="f">담당자<select id="atWho">${['회장단','총무',...YN.who.filter(w=>w!=='회장단'&&w!=='총무')].map(w=>`<option value="${esc(w)}">${esc(w)}</option>`).join('')}</select></label>
+          <label class="f">담당자<select id="atWho">${['회장단','청년회장','총무','자매부장','자매서기','친교부'].map(w=>`<option value="${esc(w)}">${esc(w)}</option>`).join('')}</select></label>
         </div>
         <label class="f">기한 날짜 (선택)<input type="date" id="atDue"></label>
         <label class="f">메모 (선택)<input type="text" id="atNote" placeholder="참고 사항이 있으면 적어 주세요"></label>
