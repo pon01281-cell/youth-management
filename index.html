@@ -684,7 +684,8 @@ tr:last-child td{border-bottom:0}
 @media(max-width:560px){.yn-plan-sum{grid-template-columns:1fr}}
 
 /* 교제 계획안 A4 1장 보고서 스타일 */
-.yn-rpt{background:#fff;color:#191f28;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;border-radius:12px;overflow:hidden;border:1px solid #e5e8eb}
+.yn-rpt{background:#fff;color:#191f28;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;border-radius:12px;overflow:hidden;border:1px solid #e5e8eb;-webkit-text-size-adjust:none!important;text-size-adjust:none!important}
+.yn-rpt,.yn-rpt *{-webkit-text-size-adjust:none!important;text-size-adjust:none!important;box-sizing:border-box}
 .yn-rpt-head{background:linear-gradient(135deg,#1b64da 0%,#3182f6 100%);color:#fff;padding:18px 22px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .yn-rpt-eyebrow{font-size:10px;font-weight:800;letter-spacing:.08em;color:#dbeafe;margin-bottom:4px}
 .yn-rpt-head h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.02em;color:#fff}
@@ -702,15 +703,17 @@ tr:last-child td{border-bottom:0}
 .yn-rpt-sec h2 span{font-size:9.5px;font-weight:700;color:#6b7684}
 .yn-rpt-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .yn-rpt-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3.5px}
-.yn-rpt-list li{font-size:10px;line-height:1.38;color:#333d4b;display:flex;gap:6px;align-items:flex-start}
-.yn-rpt-tag{flex:0 0 auto;font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:4px;background:#e8f3ff;color:#1b64da;margin-top:1px}
+.yn-rpt-list li{font-size:11px!important;line-height:1.48!important;color:#333d4b;display:flex;gap:6px;align-items:flex-start;max-height:999999px}
+.yn-rpt-list li>span:not(.yn-rpt-tag):not(.yn-rpt-chk){font-size:11px!important;line-height:1.48!important;flex:1;min-width:0;max-height:999999px}
+.yn-rpt-tag{flex:0 0 auto;font-size:9px!important;line-height:1.3!important;font-weight:800;padding:1.5px 5px;border-radius:4px;background:#e8f3ff;color:#1b64da;margin-top:2px;white-space:nowrap}
 .yn-rpt-tag.amber{background:#fff4e0;color:#b26200}
 .yn-rpt-tag.teal{background:#e5f7f0;color:#0b875b}
 .yn-rpt-tag.purple{background:#f1edff;color:#5a3ea8}
 .yn-rpt-tag.gray{background:#eef0f3;color:#4e5968}
-.yn-rpt-evstrip{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px}
-.yn-rpt-ev{font-size:10px;color:#333d4b;display:flex;gap:6px;align-items:baseline}
-.yn-rpt-ev b{color:#1b64da;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.yn-rpt-evstrip{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 12px}
+.yn-rpt-ev{font-size:11px!important;line-height:1.42!important;color:#333d4b;display:flex;gap:6px;align-items:baseline;max-height:999999px}
+.yn-rpt-ev b{color:#1b64da;font-size:10.5px!important;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.yn-rpt-ev span{font-size:11px!important;line-height:1.42!important}
 .yn-rpt-foot{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#8b95a1;padding:6px 20px 10px;border-top:1px solid #eef0f3}
 .yn-rpt-head.theme-dept{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%)}
 .yn-rpt-head.theme-all{background:linear-gradient(135deg,#047857 0%,#0d9488 100%)}
@@ -719,7 +722,7 @@ tr:last-child td{border-bottom:0}
 .yn-rpt-memo3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
 .yn-rpt-memo-box{border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;min-height:60px}
 .yn-rpt-memo-box b{display:block;font-size:9.5px;color:#4f46e5;margin-bottom:4px}
-.yn-rpt-callout{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:8px 10px;font-size:9.8px;color:#065f46;line-height:1.45}
+.yn-rpt-callout{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:8px 10px;font-size:10.5px!important;color:#065f46;line-height:1.48!important;max-height:999999px}
 .yn-rpt-chk{display:inline-block;width:9px;height:9px;border:1.2px solid #94a3b8;border-radius:2px;flex:0 0 auto;margin-top:2px}
 @media print{
   body.rt-printing .yn-rpt-head.theme-dept,body.rt-printing .yn-rpt-head.theme-all,body.rt-printing .yn-rpt-callout{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -3213,11 +3216,13 @@ async function ynSharePlanReportImage(d,btn){
   try{
     const h2c=await ynLoadHtml2Canvas();
     host=document.createElement('div');
-    host.style.cssText='position:fixed;left:-9999px;top:0;width:760px;background:#fff;z-index:-1';
+    host.style.cssText='position:fixed;left:-9999px;top:0;width:760px;background:#fff;z-index:-1;-webkit-text-size-adjust:none;text-size-adjust:none;font-size:11px;line-height:1.48';
     host.innerHTML=ynBuildPlanReportHtml(d);
     document.body.appendChild(host);
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const target=host.firstElementChild||host;
-    const canvas=await h2c(target,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+    const canvas=await h2c(target,{scale:2,width:760,windowWidth:760,backgroundColor:'#ffffff',useCORS:true,logging:false});
     const blob=await new Promise(res=>canvas.toBlob(res,'image/png'));
     if(!blob)throw new Error('blob failed');
     const fname=`청년회_${d.title.replace(/\s+/g,'_')}_${d.today}.png`;
