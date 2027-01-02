@@ -1479,6 +1479,20 @@ html[data-theme="dark"] .mem-live-pill{background:rgba(18,184,134,.18);color:#4e
 .rt-day-lbl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:800;color:var(--ink);margin:16px 0 8px}
 .rt-day-lbl .badge{font-size:10.5px;padding:2px 7px;border-radius:7px}
 .rt-day-lbl [data-rtttadd]{margin-left:auto;min-height:30px;padding:5px 10px;font-size:12.5px}
+.rt-tt-rows{display:flex;flex-direction:column;gap:10px;margin:4px 0 10px}
+.rt-tt-entry{border:1px solid var(--line);border-radius:14px;background:var(--surface-subtle);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.rt-tt-entry-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted)}
+.rt-tt-entry-head .small{min-height:26px;padding:2px 8px;font-size:11.5px}
+.rt-tt-timebar{display:flex;align-items:center;gap:6px}
+.rt-tt-timebar .rt-tt-tf{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rt-tt-timebar .rt-tt-tf span{font-size:11px;font-weight:700;color:var(--muted)}
+.rt-tt-timebar input[type="time"]{width:100%;min-height:42px;padding:8px 8px;font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.rt-tt-timebar .rt-tt-tilde{color:var(--muted);font-weight:800;padding-top:16px;flex:0 0 auto}
+.rt-tt-entry-meta{display:grid;grid-template-columns:1fr 110px;gap:8px}
+.rt-tt-entry-meta input{width:100%;min-height:40px;padding:8px 10px;font-size:13.5px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.rt-tt-hint{font-size:12px;color:var(--muted);line-height:1.45;margin:0 0 8px}
+.rt-tt-addrow{width:100%;border-style:dashed;border-color:var(--blue);color:var(--blue-text);font-weight:800;min-height:42px}
+@media(max-width:460px){.rt-tt-entry-meta{grid-template-columns:1fr}}
 .rt-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .rt-tbl{width:100%;border-collapse:collapse;font-size:13.5px;color:var(--ink-2)}
 .rt-tbl th{background:var(--surface-subtle);color:var(--ink-3);font-size:12px;font-weight:800;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -6666,32 +6680,118 @@ function openOverviewModal(ev){
   };
   wrap.classList.add('on');
 }
+function parseTtTimeRange(str){
+  const s=String(str||'').trim();
+  let m=s.match(/^(\d{1,2}):(\d{2})\s*[~-]\s*(\d{1,2}):(\d{2})$/);
+  if(m)return{start:`${m[1].padStart(2,'0')}:${m[2]}`,end:`${m[3].padStart(2,'0')}:${m[4]}`,raw:''};
+  m=s.match(/^(\d{1,2}):(\d{2})\s*[~-]\s*$/);
+  if(m)return{start:`${m[1].padStart(2,'0')}:${m[2]}`,end:'',raw:''};
+  m=s.match(/^(\d{1,2}):(\d{2})$/);
+  if(m)return{start:`${m[1].padStart(2,'0')}:${m[2]}`,end:'',raw:''};
+  return{start:'',end:'',raw:s};
+}
+function fmtTtTimeRange(start,end){
+  const a=String(start||'').trim(),b=String(end||'').trim();
+  if(a&&b)return `${a}~${b}`;
+  if(a)return `${a}~`;
+  if(b)return `~${b}`;
+  return '';
+}
 function openTimetableModal(ev,row,presetDay){
   if(!editAllowed('retreat'))return;
   const wrap=rtModal(),box=$('rtModalBox');
   const days=[...new Set((ev.timetable||[]).map(r=>r.day).filter(Boolean))];
+  const isEdit=!!row;
+  const initParsed=isEdit?parseTtTimeRange(row.time):{start:'',end:'',raw:''};
+  const makeEntryHtml=(idx,data,total)=>`
+    <div class="rt-tt-entry" data-rtentry>
+      ${isEdit?'':`<div class="rt-tt-entry-head"><span>시간 ${idx+1}</span>${total>1?'<button type="button" class="small danger" data-rtdelrow>삭제</button>':''}</div>`}
+      <div class="rt-tt-timebar">
+        <label class="rt-tt-tf"><span>시작</span><input type="time" data-t="start" value="${esc(data.start||'')}"></label>
+        <span class="rt-tt-tilde">~</span>
+        <label class="rt-tt-tf"><span>종료 (선택)</span><input type="time" data-t="end" value="${esc(data.end||'')}"></label>
+      </div>
+      ${data.raw?`<label class="f" style="margin:0"><span style="font-size:11.5px;color:var(--muted)">기존 시간 텍스트 (시간을 선택하면 대체돼요)</span><input type="text" data-t="raw" value="${esc(data.raw)}"></label>`:''}
+      <div class="rt-tt-entry-meta">
+        <input type="text" data-t="content" placeholder="${idx===0?'내용 (예: 접수)':'내용 (비우면 위와 같음)'}" value="${esc(data.content||'')}">
+        <input type="text" data-t="note" placeholder="비고 (선택)" value="${esc(data.note||'')}">
+      </div>
+    </div>`;
   box.innerHTML=`
-    <div class="modal-head"><h3>${row?'일정 수정':'일정 추가'}</h3><button type="button" class="ghost small" data-rtmclose>닫기</button></div>
-    <label class="f">날짜 구분<input type="text" id="rtTtDay" list="rtTtDayList" placeholder="예: 1월 22일 (금)" value="${esc(row?row.day||'':(presetDay||days[0]||''))}"></label>
+    <div class="modal-head"><h3>${isEdit?'일정 수정':'일정 추가'}</h3><button type="button" class="ghost small" data-rtmclose>닫기</button></div>
+    <label class="f">날짜 구분<input type="text" id="rtTtDay" list="rtTtDayList" placeholder="예: 1월 22일 (금)" value="${esc(isEdit?row.day||'':(presetDay||days[0]||''))}"></label>
     <datalist id="rtTtDayList">${days.map(d=>`<option value="${esc(d)}"></option>`).join('')}</datalist>
-    <div class="grid two">
-      <label class="f">시간<input type="text" id="rtTtTime" placeholder="예: 19:20~19:30" value="${esc(row?row.time||'':'')}"></label>
-      <label class="f">비고<input type="text" id="rtTtNote" placeholder="예: 단합 / 야식" value="${esc(row?row.note||'':'')}"></label>
-    </div>
-    <label class="f">내용<input type="text" id="rtTtContent" placeholder="예: 접수" value="${esc(row?row.content||'':'')}"></label>
-    <div class="row" style="justify-content:flex-end;margin-top:8px">
+    <div class="rt-tt-rows" id="rtTtRows">${makeEntryHtml(0,{start:initParsed.start,end:initParsed.end,raw:initParsed.raw,content:isEdit?row.content||'':'',note:isEdit?row.note||'':''},1)}</div>
+    ${isEdit?'':`<button type="button" class="rt-tt-addrow" id="rtTtAddRow">+ 시간 추가</button><p class="rt-tt-hint" style="margin-top:6px">시간 칸을 누르면 스크롤로 시·분을 고를 수 있어요. 여러 시간을 넣어 한 번에 저장할 수 있고, 내용을 비우면 바로 위 일정 내용과 같게 들어가요.</p>`}
+    <div class="row" style="justify-content:flex-end;margin-top:10px">
       <button type="button" data-rtmclose>취소</button>
       <button type="button" class="primary" id="rtTtSave">저장</button>
     </div>`;
+  const rowsWrap=$('rtTtRows');
+  const syncEntryLabels=()=>{
+    const entries=[...rowsWrap.querySelectorAll('[data-rtentry]')];
+    entries.forEach((el,i)=>{
+      const head=el.querySelector('.rt-tt-entry-head');
+      if(head){
+        const lbl=head.querySelector('span');if(lbl)lbl.textContent=`시간 ${i+1}`;
+        let del=head.querySelector('[data-rtdelrow]');
+        if(entries.length>1&&!del){
+          del=document.createElement('button');
+          del.type='button';del.className='small danger';del.setAttribute('data-rtdelrow','');del.textContent='삭제';
+          head.appendChild(del);
+        }else if(entries.length<=1&&del){del.remove()}
+        if(del)del.onclick=()=>{el.remove();syncEntryLabels()};
+      }
+      const cIn=el.querySelector('[data-t="content"]');
+      if(cIn)cIn.placeholder=i===0?'내용 (예: 접수)':'내용 (비우면 위와 같음)';
+    });
+  };
+  syncEntryLabels();
+  const addBtn=$('rtTtAddRow');
+  if(addBtn){
+    addBtn.onclick=()=>{
+      const entries=[...rowsWrap.querySelectorAll('[data-rtentry]')];
+      const prev=entries[entries.length-1];
+      const nextStart=prev?(prev.querySelector('[data-t="end"]')?.value||''):'';
+      const tmp=document.createElement('div');
+      tmp.innerHTML=makeEntryHtml(entries.length,{start:nextStart,end:'',raw:'',content:'',note:''},entries.length+1);
+      const newEl=tmp.firstElementChild;
+      rowsWrap.appendChild(newEl);
+      syncEntryLabels();
+      newEl.scrollIntoView({behavior:'smooth',block:'nearest'});
+      const focusEl=newEl.querySelector(nextStart?'[data-t="end"]':'[data-t="start"]');
+      if(focusEl)focusEl.focus();
+    };
+  }
   box.querySelectorAll('[data-rtmclose]').forEach(b=>b.onclick=()=>wrap.classList.remove('on'));
   $('rtTtSave').onclick=async()=>{
     const day=$('rtTtDay').value.trim()||days[0]||'일정';
-    const content=$('rtTtContent').value.trim();
-    if(!content){toast('내용을 입력해 주세요.');return}
-    const rec={day,time:$('rtTtTime').value.trim(),content,note:$('rtTtNote').value.trim()};
-    if(row)Object.assign(row,rec);
-    else ev.timetable.push(Object.assign({id:'tt_'+uid()},rec));
-    await kvSave('retreats');wrap.classList.remove('on');renderRetreat();toast(row?'일정을 수정했어요.':'일정을 추가했어요.');
+    const entries=[...rowsWrap.querySelectorAll('[data-rtentry]')];
+    const records=[];
+    let lastContent='',lastNote='';
+    for(let i=0;i<entries.length;i++){
+      const el=entries[i];
+      const start=el.querySelector('[data-t="start"]')?.value||'';
+      const end=el.querySelector('[data-t="end"]')?.value||'';
+      const raw=el.querySelector('[data-t="raw"]')?.value.trim()||'';
+      const time=fmtTtTimeRange(start,end)||raw;
+      let content=el.querySelector('[data-t="content"]')?.value.trim()||'';
+      let note=el.querySelector('[data-t="note"]')?.value.trim()||'';
+      if(!time&&!content&&!note&&entries.length>1)continue;
+      if(!content&&lastContent)content=lastContent;
+      if(!note&&lastNote&&!(el.querySelector('[data-t="content"]')?.value.trim()))note=lastNote;
+      if(!content){toast(`시간 ${i+1}의 내용을 입력해 주세요.`);el.querySelector('[data-t="content"]')?.focus();return}
+      lastContent=content;lastNote=note;
+      records.push({day,time,content,note});
+    }
+    if(!records.length){toast('추가할 일정을 입력해 주세요.');return}
+    if(isEdit){
+      Object.assign(row,records[0]);
+    }else{
+      records.forEach(rec=>ev.timetable.push(Object.assign({id:'tt_'+uid()},rec)));
+    }
+    await kvSave('retreats');wrap.classList.remove('on');renderRetreat();
+    toast(isEdit?'일정을 수정했어요.':(records.length>1?`일정 ${records.length}개를 추가했어요.`:'일정을 추가했어요.'));
   };
   wrap.classList.add('on');
 }
