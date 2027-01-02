@@ -1882,7 +1882,7 @@ html[data-theme="dark"] .dir-modal input[type=tel]{background:var(--surface-subt
         <img src="./logo.png?v=0102b" alt="광양교회 청년회 마크">
       </div>
       <h1>광양교회 청년회</h1>
-      <p id="authSubtitle">로그인하고 청년회 시스템을 이용하세요</p>
+      <p id="authSubtitle" hidden></p>
     </div>
 
     <div class="seg" role="tablist" aria-label="인증 방식" style="margin-bottom:18px">
@@ -2058,7 +2058,7 @@ function applyAuthConfig(){
   if(w)w.hidden=!cfg.inviteOnly;
   if(i)i.required=!!cfg.inviteOnly;
   const sf=$('signupForm');
-  if(sf&&!sf.hidden&&$('authSubtitle'))$('authSubtitle').textContent=cfg.inviteOnly?'초대 코드로 가입하고 바로 시작하세요':'간단한 정보로 가입하고 바로 시작하세요';
+  if(sf&&!sf.hidden&&$('authSubtitle')){$('authSubtitle').textContent=cfg.inviteOnly?'초대 코드로 가입':'';$('authSubtitle').hidden=!cfg.inviteOnly;}
 }
 function renderTopBanners(){
   const pb=$('previewBanner');
@@ -2571,7 +2571,7 @@ function setAuthMode(mode){
   $('loginForm').hidden=mode!=='login';
   $('signupForm').hidden=mode!=='signup';
   if(mode==='login')prefillLoginId();
-  $('authSubtitle').textContent=mode==='login'?'로그인하고 청년회 시스템을 이용하세요':(ensureAdminConfig().inviteOnly?'초대 코드로 가입하고 바로 시작하세요':'간단한 정보로 가입하고 바로 시작하세요');
+  const _as=mode==='login'?'':(ensureAdminConfig().inviteOnly?'초대 코드로 가입':'');$('authSubtitle').textContent=_as;$('authSubtitle').hidden=!_as;
 }
 function initAuth(){
   document.querySelectorAll('input[name=authMode]').forEach(r=>r.onchange=()=>setAuthMode(r.value));
@@ -2856,7 +2856,7 @@ function renderDashboard(){
   <div class="page-head">
     <div>
       <h2>안녕하세요, 광양교회 청년회 통합관리 시스템 입니다</h2>
-      <p>${month.replace('-','년 ')}월 현황${canAtt&&!attLoaded?' · 출석 기록을 불러오는 중이에요':''}</p>
+      ${canAtt&&!attLoaded?'<p>출석 기록을 불러오는 중이에요</p>':''}
     </div>
     <div class="row">
       <button type="button" class="theme-toggle-btn push-btn${(window._ymPushOn)?' active':''}" id="dashPushBtn" aria-label="아침 7시 일정 알림 설정"><span class="push-dot"></span><span class="push-label">${(window._ymPushOn)?'🔔 7시 알림 켜짐':'🔔 7시 일정 알림'}</span></button>
@@ -3936,7 +3936,7 @@ function renderNotes(){
   <div class="page-head">
     <div>
       <h2>회장단 교제록</h2>
-      <p>교제록 ${allNotes.length}건 · 할 일 ${openCnt}건 남음 · 미정 ${allPending.length}건 · 실시간 동기화 · v0101</p>
+      <p>교제록 ${allNotes.length}건 · 남음 ${openCnt}건 · 미정 ${allPending.length}건</p>
     </div>
     <div class="row">
       ${canEditPage('notes')?'<button type="button" class="primary" id="ynPasteBtn" onclick="openPasteNoteModal()">+ 교제록 붙여넣기</button>':'<span class="adm-ro-note">🔒 읽기 전용 · 임원 이상 수정 가능</span>'}
@@ -4250,7 +4250,7 @@ function renderEvents(){
   <div class="page-head">
     <div>
       <h2>교회일정</h2>
-      <p>날짜를 누르면 상세 일정을 보고 바로 추가·수정할 수 있어요</p>
+      
     </div>
     <div class="row">
       <div class="segbar">
@@ -4403,7 +4403,7 @@ function renderAttendance(){
   const allOpen=[o.dong,o.onyu,o.fellow,o.college].every(d=>orgOpenDepts[d.name]);
   $('page-attendance').innerHTML=`
   <div class="page-head">
-    <div><h2>청년회 조직도</h2><p>부서 카드를 누르면 부서원이 펼쳐져요</p></div>
+    <div><h2>청년회 조직도</h2></div>
     <div class="row">
       <button type="button" class="small" id="orgToggleAllBtn">${allOpen?'모두 접기':'모두 펼치기'}</button>
       <input type="search" id="orgSearchInput" placeholder="이름 검색 (예: 최재영)" value="${esc(orgSearch)}" style="width:185px;background:#fff">
@@ -4485,7 +4485,7 @@ const fval=id=>$(id).value.trim();
 function renderFellowship(){
   $('page-fellowship').innerHTML=`
   <div class="page-head">
-    <div><h2>교제록 작성</h2><p id="menuHint">전체교제 교제록 포스터를 작성해요</p></div>
+    <div><h2>교제록 작성</h2><p id="menuHint" hidden></p></div>
     <div class="segbar" role="group" aria-label="교제록 메뉴">
       <button type="button" data-menu="전체" aria-pressed="true">전체교제</button>
       <button type="button" data-menu="동행부" aria-pressed="false">동행부</button>
@@ -4614,7 +4614,7 @@ function syncChips(){
 function setMenu(m,fill){
   MENU=m;
   document.querySelectorAll('[data-menu]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.menu===m));
-  $('menuHint').textContent=m==='전체'?'전체교제 교제록 포스터를 작성해요':m+' 교제록 포스터를 작성해요';
+  $('menuHint').textContent='';$('menuHint').hidden=true;
   const isDept=m!=='전체';
   document.querySelectorAll('input[name=type]').forEach(r=>r.checked=r.value===(isDept?'부서별교제':'전체교제'));
   $('dept').value=isDept?m:'';
@@ -4917,7 +4917,7 @@ function renderVisits(){
   }
   $('page-visits').innerHTML=`
   <div class="page-head">
-    <div><h2>심방 관리</h2><p>캘린더 날짜를 눌러 심방 일정을 바로 입력하고, 지체별 이력을 챙겨요</p></div>
+    <div><h2>심방 관리</h2></div>
     ${canEditPage('visits')?'<button type="button" class="primary" id="vcalAddToday">+ 오늘 심방 입력</button>':'<span class="adm-ro-note">🔒 읽기 전용 · 임원 이상 수정 가능</span>'}
   </div>
   <div class="card">
@@ -4987,7 +4987,7 @@ function renderVehicles(){
   }).join('');
   $('page-vehicles').innerHTML=`
   <div class="page-head">
-    <div><h2>차량 관리</h2><p>소모품 교체 주기와 세차 기록을 한곳에서 관리해요</p></div>
+    <div><h2>차량 관리</h2></div>
     <div class="segbar">${Object.keys(store.vehicles).map(car=>`<button type="button" data-car="${esc(car)}" aria-pressed="${car===carTab}">${esc(car)}</button>`).join('')}</div>
   </div>
   <div class="veh-mgr">
@@ -4995,7 +4995,7 @@ function renderVehicles(){
       <div class="veh-mgr-lbl">차량 관리 담당자 (스타리아 · 트럭 공통)</div>
       <div class="veh-mgr-names"><span><i class="rk">정</i>최재영b</span><span class="sep">|</span><span><i class="rk">부</i>남재봉b</span></div>
     </div>
-    <div class="hint">소모품 교체 · 세차 기록 관리</div>
+    
   </div>
   <div class="veh-trip">
     <div>${nextTrip?`<b>다가오는 운송 일정</b> · ${esc(nextTrip.start)}${nextTrip.end&&nextTrip.end!==nextTrip.start?'~'+esc(nextTrip.end.slice(5)):''} ${esc(nextTrip.title)} — `:''}수련회·집회 차량편성은 <b>행사 · 수련회 준비</b>에서 확인해요.</div>
@@ -5103,7 +5103,7 @@ function renderRules(){
   if(rulesEdit){
     $('page-rules').innerHTML=`
     <div class="page-head">
-      <div><h2>청년회 규정 및 메뉴얼</h2><p>수정 후 저장하면 전체 기기에 반영돼요</p></div>
+      <div><h2>청년회 규정 및 메뉴얼</h2></div>
     </div>
     <div class="card">
       <label class="f">규정 내용<textarea id="rulesText" style="min-height:460px;font-size:13.5px;line-height:1.65">${esc(editText)}</textarea></label>
@@ -5127,7 +5127,7 @@ function renderRules(){
     }).join('');
     $('page-rules').innerHTML=`
     <div class="page-head">
-      <div><h2>청년회 규정 및 메뉴얼</h2><p>${esc(RULES_DOC.title)} · 원문 그대로 문단과 표로 정리했어요</p></div>
+      <div><h2>청년회 규정 및 메뉴얼</h2></div>
       ${canEditPage('rules')?'<button type="button" class="primary" id="rulesEditBtn">규정 수정</button>':'<span class="adm-ro-note">🔒 읽기 전용 · 관리자만 수정 가능</span>'}
     </div>
     <div class="rules-toc">${toc}</div>
@@ -5139,7 +5139,7 @@ function renderRules(){
     const blocks=rawText.split(/\n(?=\d+\.\s+|제\d+조|부칙)/).filter(s=>s.trim());
     $('page-rules').innerHTML=`
     <div class="page-head">
-      <div><h2>청년회 규정 및 메뉴얼</h2><p>문단별로 정리해 보고 바로 수정할 수 있어요</p></div>
+      <div><h2>청년회 규정 및 메뉴얼</h2></div>
       ${canEditPage('rules')?'<button type="button" class="primary" id="rulesEditBtn">규정 수정</button>':'<span class="adm-ro-note">🔒 읽기 전용 · 관리자만 수정 가능</span>'}
     </div>
     ${blocks.map(a=>{const lines=a.split('\n');return `<section class="rules-sec"><h3 class="rules-sec-head">${esc(lines[0])}</h3>${lines.slice(1).filter(l=>l.trim()).map(renderRulesLine).join('')}</section>`}).join('')}`;
@@ -5436,7 +5436,7 @@ function renderBudget(){
           </div>
           ${canEdit?`<button type="button" class="small" data-txedit="${esc(i.id)}">수정</button>`:''}
         </div>`;
-      }).join('')+'</div>':'<p class="hint" style="padding:24px 0;text-align:center">아직 기록된 입출금 내역이 없어요. 위 <b>+ 수입·지출 기록</b> 버튼으로 바로 넣어 보세요!</p>'}
+      }).join('')+'</div>':'<p class="hint" style="padding:24px 0;text-align:center">기록된 입출금 내역이 없어요.</p>'}
     </div>
   `:renderDuesTabHtml();
 
@@ -5554,7 +5554,7 @@ function renderReport(){
   const pct=v=>v==null?'—':v+'%';
   $('page-report').innerHTML=`
   <div class="page-head noprint">
-    <div><h2>월별 출석 보고</h2><p>인쇄하거나 PDF로 저장해 공유할 수 있어요</p></div>
+    <div><h2>월별 출석 보고</h2></div>
     <div class="row">
       <input type="month" id="reportMonth" value="${reportMonth}" style="width:auto;background:#fff">
       <button id="reportRefresh">새로고침</button>
@@ -5874,7 +5874,7 @@ function renderMembers(){
   <div class="page-head">
     <div>
       <h2>관리자 모드<span class="adm-badge">관리자 전용</span></h2>
-      <p>회원·초대 코드, 메뉴별 권한, 백업, 공지와 서버 상태를 관리해요</p>
+      
     </div>
     <div class="row">
       <label class="adm-preview-lbl">👁️ 시점 보기
@@ -5938,7 +5938,7 @@ function renderAdmMembersTab(cfg,users,invites,activeCnt){
       </label>
       <label class="f">만료일<input type="date" id="invExp" value="${dateAddDays(todayStr(),7)}"></label>
     </div>
-    <p class="hint" style="margin-bottom:12px">코드는 <b>GY-2027-XXXX</b> 형식으로 만들어지고 <b>1회용</b>이에요. 만료일이 지나면 자동으로 쓸 수 없어요.</p>
+    <p class="hint" style="margin-bottom:12px"><b>1회용</b> · 만료 후 자동 무효</p>
     <button type="button" class="primary" id="invCreateBtn">+ 초대 코드 발급</button>
     <div id="invResult"></div>
   </div>
@@ -5955,7 +5955,7 @@ function renderAdmMembersTab(cfg,users,invites,activeCnt){
           ${st.key==='active'?`<button type="button" class="small soft" data-invcopy="${esc(inv.code)}">카톡 문구 복사</button><button type="button" class="small danger" data-invrevoke="${esc(inv.code)}">폐기</button>`:''}
         </div>
       </div>`;
-    }).join('')}</div>`:'<p class="hint">아직 발급한 초대 코드가 없어요. 위에서 첫 초대 코드를 만들어 보세요.</p>'}
+    }).join('')}</div>`:'<p class="hint">발급한 초대 코드가 없어요.</p>'}
   </div>
   ${admMemberCardHtml(users)}`;
 
@@ -6068,7 +6068,7 @@ function admMemberCardHtml(users){
         </div>
       </div>`;
     }).join(''):'<p class="hint" style="padding:20px 0;text-align:center">조건에 맞는 회원이 없어요.</p>'}
-    <p class="hint" style="margin-top:14px">※ 실시간 접속은 약 25초 주기로 갱신되며, 최근 90초 내 활동한 회원을 표시해요.</p>
+    <p class="hint" style="margin-top:14px">※ 최근 90초 활동 기준 · 25초마다 갱신</p>
   </div>`;
 }
 function bindAdmMemberCard(root){
@@ -6172,7 +6172,7 @@ function renderAdmBackupTab(){
       <button type="button" class="primary" id="admBackupBtn">⬇ 전체 JSON 백업 다운로드</button>
       <label class="adm-file-lbl">⬆ 백업 파일로 복원<input type="file" id="admRestoreFile" accept=".json,application/json"></label>
     </div>
-    <p class="hint" style="margin-top:12px">백업 파일 이름: <b>youth-mgmt-backup-${todayStr()}.json</b> · 복원하면 현재 서버 데이터를 덮어쓰니 먼저 백업을 받아 두세요.</p>
+    <p class="hint" style="margin-top:12px">복원 시 현재 서버 데이터를 덮어써요. 먼저 백업을 받아 두세요.</p>
     <div id="admRestoreMsg"></div>
   </div>`;
   $('admBackupBtn').onclick=()=>downloadBackup();
@@ -6363,7 +6363,7 @@ function renderDuesTabHtml(){
   }).join('');
   return `
   <div class="card">
-    <div class="card-head"><h3>2027 회비 계좌</h3><span class="hint">번호 복사 버튼으로 바로 복사</span></div>
+    <div class="card-head"><h3>2027 회비 계좌</h3></div>
     <div class="dues-acc-grid">${accHtml}</div>
   </div>
   <div class="card">
@@ -6374,7 +6374,7 @@ function renderDuesTabHtml(){
       <div class="dsum part"><div class="k">부분</div><div class="v">${stat['부분']}</div></div>
       <div class="dsum mi"><div class="k">미납</div><div class="v">${stat['미납']}</div></div>
     </div>
-    <p class="hint" style="margin-bottom:10px">${canEdit?'카드를 누르면 <b>미납 → 부분 → 완납</b> 순으로 바뀌고 바로 저장돼요. · 명단은 2027 조직도 기준(군복무 제외)이에요.':'🔒 읽기 전용 · 임원 이상만 납부 상태를 변경할 수 있어요. · 명단은 2027 조직도 기준(군복무 제외)이에요.'}</p>
+    <p class="hint" style="margin-bottom:10px">${canEdit?'누르면 <b>미납 → 부분 → 완납</b> · 군복무 제외':'🔒 읽기 전용 · 임원 이상 수정 가능 · 군복무 제외'}</p>
     ${list.length?`<div class="dues-grid">${cards}</div>`:'<p class="hint">표시할 인원이 없어요.</p>'}
   </div>`;
 }
@@ -6542,7 +6542,7 @@ function renderExecAttHtml(){
       <div class="exec-bar">
         <div>
           <div style="font-size:16px;font-weight:800;color:var(--ink)">${esc(execFullLabel(execSelDate))}</div>
-          <div class="hint">전체임원 ${total}명 · ${canEditPage('report')?'칩을 누르면 미입력 → 출석 → 결석 순으로 바뀌어요':'읽기 전용 · 임원 이상만 출석을 수정할 수 있어요'}</div>
+          <div class="hint">전체임원 ${total}명 · ${canEditPage('report')?'누르면 미입력 → 출석 → 결석':'읽기 전용 · 임원 이상 수정 가능'}</div>
         </div>
         <div class="row" style="gap:6px">
           <span class="badge blue">출석 ${p}</span><span class="badge red">결석 ${a}</span><span class="badge gray">미입력 ${un}</span>
@@ -6667,7 +6667,7 @@ function renderDuties(){
     </div>
     <div class="card">
       <div class="card-head"><h3>2027년 고정 조편성 (1~9조)</h3><span class="hint">총 27명 · 매주 일요일 순환</span></div>
-      <p class="hint" style="margin-bottom:12px">1월 3일(1조)부터 12월 26일까지 1~9조가 자동으로 돌아가며 편성돼요.</p>
+      <p class="hint" style="margin-bottom:12px">1/3(1조)부터 9주 순환</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
         ${WASH_2027.map(g=>{
           const active=thisWeek.no===g.no;
@@ -6743,7 +6743,7 @@ function renderDuties(){
         ${canEdit?`<button type="button" class="small" data-pkedit="${esc(k.id)}">수정</button>
         <button type="button" class="small" data-pkdone="${esc(k.id)}">${k.done?'완료 해제':'완료'}</button>
         <button type="button" class="small danger" data-pkdel="${esc(k.id)}">삭제</button>`:''}
-      </div>`).join(''):'<p class="hint">아직 등록된 주차봉사가 없어요. 위 입력란에서 추가해 보세요.</p>'}
+      </div>`).join(''):'<p class="hint">등록된 주차봉사가 없어요.</p>'}
     </div>`;
   } else {
     const wk=[...d.weekly].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
@@ -6763,7 +6763,7 @@ function renderDuties(){
         <div class="grow"><div class="t">${esc(w.date||'-')}</div>
         <div class="s">찬양 <b style="color:var(--ink)">${esc(w.praise||'미정')}</b> · 암송 <b style="color:var(--ink)">${esc(w.recite||'미정')}</b> · 기도 <b style="color:var(--ink)">${esc(w.pray||'미정')}</b>${w.memo?' · '+esc(w.memo):''}</div></div>
         ${canEdit?`<button type="button" class="small danger" data-wkdel="${esc(w.id)}">삭제</button>`:''}
-      </div>`).join(''):'<p class="hint" style="margin-top:12px">아직 등록된 주간 순서 당번이 없어요.</p>'}
+      </div>`).join(''):'<p class="hint" style="margin-top:12px">등록된 주간 순서 당번이 없어요.</p>'}
     </div>
     <div class="card">
       <div class="card-head"><h3>부서별 기도제목 취합</h3><span class="hint">${pr.length}건</span></div>
@@ -6787,7 +6787,7 @@ function renderDuties(){
     </div>`;
   }
   $('page-duties').innerHTML=`
-  <div class="page-head"><div><h2>봉사 · 당번표</h2><p>설거지 봉사 · 대집회 주차봉사 · 주간 순서와 기도부탁을 한곳에서 관리해요</p></div></div>
+  <div class="page-head"><div><h2>봉사 · 당번표</h2></div></div>
   ${canEdit?'':'<div class="adm-ro-note adm-ro-bar">🔒 읽기 전용 · 임원 이상만 수정할 수 있어요.</div>'}${seg}${body}`;
   document.querySelectorAll('#page-duties [data-dtab]').forEach(b=>b.onclick=()=>{dutiesTab=b.dataset.dtab;renderDuties()});
   if(dutiesTab==='wash'){
@@ -7146,10 +7146,10 @@ function retreatCarHtml(ev){
         <div class="ret-seg-title">${esc(sg.label||'구간')}<span class="badge ${isBack?'teal':'blue'}">${isBack?'복귀':'출발'}</span>${sg.date?`<span class="hint">${esc(sg.date)}</span>`:''}${sg.memo?`<span class="hint">· ${esc(sg.memo)}</span>`:''}</div>
         <div class="row" style="gap:6px"><span class="badge dark">${n}명 · ${vc}대</span><button type="button" class="small" data-rtaddveh="${esc(sg.id)}">+ 차량</button><button type="button" class="small" data-rtseg="${esc(sg.id)}">구간 수정</button><button type="button" class="small danger" data-rtdelseg="${esc(sg.id)}">구간 삭제</button></div>
       </div>
-      ${vehs?`<div class="ret-vehs">${vehs}</div>`:'<p class="hint" style="margin-top:8px">아직 등록된 차량이 없어요. 「+ 차량」으로 추가해 주세요.</p>'}
+      ${vehs?`<div class="ret-vehs">${vehs}</div>`:'<p class="hint" style="margin-top:8px">등록된 차량이 없어요.</p>'}
     </div>`;
   }).join('');
-  return `<div class="card">${sumHtml}${segs||'<p class="hint">아직 등록된 구간이 없어요. 「+ 구간 추가」로 시작해 주세요.</p>'}</div>`;
+  return `<div class="card">${sumHtml}${segs||'<p class="hint">등록된 구간이 없어요.</p>'}</div>`;
 }
 function retreatPeopleHtml(ev){
   const {out,back}=retreatCounts(ev);
@@ -7205,7 +7205,7 @@ function retreatLegacyBudgetHtml(ev){
       ${items.length?items.map(i=>`<div class="duty-item">
         <div class="grow"><div class="t">${esc(i.label||'항목')}</div><div class="s">예산 ${won(i.plan)} · 실지출 ${won(i.actual)}${i.memo?' · '+esc(i.memo):''}</div></div>
         <button type="button" class="small danger" data-rtbidel="${esc(i.id)}">삭제</button>
-      </div>`).join(''):'<p class="hint">아직 등록된 기존 예산 항목이 없어요.</p>'}
+      </div>`).join(''):'<p class="hint">등록된 예산 항목이 없어요.</p>'}
     </div>
   </div>`;
 }
@@ -7222,7 +7222,7 @@ function retreatPrepHtml(ev){
         <span class="chk-txt" style="font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.45">${esc(p.label)}</span>
       </div>
       <button type="button" class="small danger" data-rtprepdel="${esc(p.id)}">삭제</button>
-    </div>`).join(''):'<p class="hint">아직 등록된 준비물이 없어요.</p>'}
+    </div>`).join(''):'<p class="hint">등록된 준비물이 없어요.</p>'}
   </div>`;
 }
 function retreatOverviewHtml(ev,canEdit){
@@ -7231,7 +7231,7 @@ function retreatOverviewHtml(ev,canEdit){
   if(!hasOverview){
     return `<div class="card">
       <div class="card-head"><h3>행사 개요</h3>${canEdit?'<button type="button" class="small" id="rtOvEdit">개요 입력</button>':''}</div>
-      <p class="rt-ov-empty">아직 개요가 없어요.${canEdit?' 「개요 입력」으로 목적·주제·일시·강사·장소 등을 채워 주세요.':''}</p>
+      <p class="rt-ov-empty">등록된 개요가 없어요.</p>
     </div>`;
   }
   const dateText=o.dateLabel||(ev.dateStart?(ev.dateStart+(ev.dateEnd?' ~ '+ev.dateEnd:'')):'');
@@ -7253,7 +7253,7 @@ function retreatTimetableHtml(ev,canEdit){
   if(!groups.length){
     return `<div class="card">
       <div class="card-head"><h3>시간표</h3><span class="hint">0개 일정</span></div>
-      <p class="rt-ov-empty">아직 시간표가 없어요.${canEdit?' 「+ 일정 추가」로 첫 일정을 넣어 주세요.':''}</p>
+      <p class="rt-ov-empty">등록된 시간표가 없어요.</p>
       ${canEdit?'<div class="row" style="justify-content:center"><button type="button" class="primary" id="rtTtAdd">+ 일정 추가</button></div>':''}
     </div>`;
   }
@@ -7294,7 +7294,7 @@ function retreatRolesHtml(ev,canEdit){
         <div class="rt-role-owner">${esc(r.owner||'담당자 미정')}</div>
       </div>
       ${canEdit?`<div class="rt-role-acts"><button type="button" class="small" data-rtroleedit="${esc(r.id)}">수정</button><button type="button" class="small danger" data-rtroledel="${esc(r.id)}">삭제</button></div>`:''}
-    </div>`).join(''):`<p class="rt-ov-empty">아직 담당자가 없어요.${canEdit?' 「+ 담당자 추가」로 일정별 담당자를 넣어 주세요.':''}</p>`}
+    </div>`).join(''):`<p class="rt-ov-empty">등록된 담당자가 없어요.</p>`}
     ${canEdit?'<div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="primary" id="rtRoleAdd">+ 담당자 추가</button></div>':''}
   </div>`;
 }
@@ -7487,7 +7487,7 @@ function openTimetableModal(ev,row,presetDay){
     <label class="f">날짜 구분<input type="text" id="rtTtDay" list="rtTtDayList" placeholder="예: 1월 22일 (금)" value="${esc(isEdit?row.day||'':(presetDay||days[0]||''))}"></label>
     <datalist id="rtTtDayList">${days.map(d=>`<option value="${esc(d)}"></option>`).join('')}</datalist>
     <div class="rt-tt-rows" id="rtTtRows">${makeEntryHtml(0,{start:initParsed.start,end:initParsed.end,raw:initParsed.raw,content:isEdit?row.content||'':'',note:isEdit?row.note||'':''},1)}</div>
-    ${isEdit?'':`<button type="button" class="rt-tt-addrow" id="rtTtAddRow">+ 시간 추가</button><p class="rt-tt-hint" style="margin-top:6px">시간 칸을 누르면 스크롤로 시·분을 고를 수 있어요. 여러 시간을 넣어 한 번에 저장할 수 있고, 내용을 비우면 바로 위 일정 내용과 같게 들어가요.</p>`}
+    ${isEdit?'':`<button type="button" class="rt-tt-addrow" id="rtTtAddRow">+ 시간 추가</button><p class="rt-tt-hint" style="margin-top:6px">내용 비우면 위 일정과 동일</p>`}
     <div class="row" style="justify-content:flex-end;margin-top:10px">
       <button type="button" data-rtmclose>취소</button>
       <button type="button" class="primary" id="rtTtSave">저장</button>
@@ -7982,7 +7982,7 @@ function openRetreatPrintPreview(ev){
   box.innerHTML=`
     <div class="modal-head"><h3>계획안 미리보기 · A4</h3><button type="button" class="ghost small" data-rtpmclose>닫기</button></div>
     <div class="rtp-preview" id="rtPrintPreview">${buildRetreatPrintHtml(ev)}</div>
-    <p class="hint" style="margin:10px 0 0">「인쇄 · PDF로 저장」을 누르면 인쇄 창이 열려요. 인쇄 화면에서 대상을 「PDF로 저장」으로 고르면 A4 세로 PDF로 저장돼요.</p>
+    <p class="hint" style="margin:10px 0 0">인쇄 창에서 대상 → 「PDF로 저장」 선택</p>
     <div class="row" style="justify-content:flex-end;margin-top:12px">
       <button type="button" data-rtpmclose>닫기</button>
       <button type="button" class="primary" id="rtPrintGo">인쇄 · PDF로 저장</button>
@@ -8043,7 +8043,7 @@ function renderRetreat(){
   else body=retreatCarTabHtml(ev,canEdit);
   $('page-retreat').innerHTML=`
   <div class="page-head">
-    <div><h2>행사 · 수련회 준비</h2><p>행사별 개요 · 시간표 · 담당자 · 예산 · 차량을 한 화면에서 챙겨요</p></div>
+    <div><h2>행사 · 수련회 준비</h2></div>
     <div class="row">${canEdit?'':'<span class="adm-ro-note">🔒 읽기 전용 · 임원 이상 수정 가능</span>'}</div>
   </div>
   <div class="exec-dates">${pills}${canEdit?'<button type="button" class="dchip" id="rtNewBtn">+ 새 행사</button>':''}</div>
@@ -8559,7 +8559,7 @@ function renderDirectory(){
     .map(([k,label])=>`<button type="button" class="fchip" data-dirfilter="${k}" aria-pressed="${dirFilter===k}">${label}</button>`).join('');
   root.innerHTML=`
   <div class="page-head">
-    <div><h2>청년회 주소록</h2><p>청년회 인원의 연락처·소속·봉사·직분 정보를 한눈에 보고, 전화·문자로 바로 연결해요</p></div>
+    <div><h2>청년회 주소록</h2></div>
     <div class="row">
       ${canEdit?'<button type="button" class="primary" id="dirAddBtn">+ 인원 추가</button>':''}
       <button type="button" id="dirCsvBtn">CSV 내보내기</button>
